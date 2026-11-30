@@ -29,11 +29,13 @@ One word in running text. Studio·Saathi (middle dot) only inside a designed log
 - EN (**offered**): StudioSaathi is your production companion in Varta Vishva's Creator's Space. It
   turns your story into an audio play or an illustrated video, from start to finish, guiding you at
   each step and asking for your OK at each one.
-- GU (**offered**): સ્ટુડિયોસાથી એટલે વાર્તા વિશ્વના ક્રિએટર્સ સ્પેસમાં આપનો નિર્માણ-સાથી: આપની વાર્તાને
-  શ્રાવ્ય નાટક કે ચિત્રમય વિડિયો સુધી પહોંચાડે, દરેક પગલે માર્ગદર્શન આપે અને આપની સંમતિ લે.
-- HI (**draft**, translated from the Gujarati): स्टूडियोसाथी यानी वार्ता विश्व के क्रिएटर्स स्पेस में आपका
-  निर्माण-साथी: आपकी कहानी को श्रव्य नाटक या चित्रमय वीडियो तक पहुँचाए, हर कदम पर मार्गदर्शन दे और आपकी
-  सहमति ले।
+- GU (**approved 30 Nov**, everyday words): સ્ટુડિયોસાથી એટલે વાર્તા વિશ્વના ક્રિએટર્સ સ્પેસમાં આપનો
+  પ્રોડક્શન-સાથી: આપની વાર્તાને ઓડિયો નાટક કે ઇલસ્ટ્રેટેડ વિડિયો સુધી પહોંચાડે, દરેક સ્ટેપ પર ગાઈડ કરે અને
+  આપની મંજૂરી લે. (Offered 29 Nov: «…નિર્માણ-સાથી… શ્રાવ્ય નાટક કે ચિત્રમય વિડિયો… દરેક પગલે
+  માર્ગદર્શન આપે અને આપની સંમતિ લે.»)
+- HI (**approved 30 Nov**, everyday words): स्टूडियोसाथी यानी वार्ता विश्व के क्रिएटर्स स्पेस में आपका
+  प्रोडक्शन-साथी: आपकी कहानी को ऑडियो नाटक या इलस्ट्रेटेड वीडियो तक पहुँचाए, हर स्टेप पर गाइड करे और आपकी
+  मंज़ूरी ले।
 
 ## Lockup line with its small-caps whisper
 

@@ -47,6 +47,11 @@ The owner: "product under the space under the universe of Varta Vishva". Source:
   TOGETHER / «શબ્દથી સ્ક્રીન સુધી, સાથે». The Hindi lockup and the Hindi definition are
   drafts until the owner approves them (`docs/STUDIOSAATHI_COPY.md`).
 - The Ramayana videos are unchanged: no StudioSaathi or Varta Vishva lines are added to them.
+- **Everyday Gujarati and Hindi** (owner, 30 Nov 2026): English words that are part of daily
+  speech are written in Gujarati or Devanagari script, not replaced by formal words: «ઓડિયો» (never
+  «ધ્વનિ» for audio), «સેમ્પલ», «નેરેશન», «ક્રેડિટ», «પેમેન્ટ», «સાઉન્ડ ઇફેક્ટ્સ», «પ્રાઇવસી પોલિસી»,
+  «રિક્વેસ્ટ», «ઓપ્શનલ»; Hindi «सैंपल», «नैरेशन», «क्रेडिट», «पेमेंट», «साउंड», «प्राइवेसी पॉलिसी»,
+  «रिक्वेस्ट», «ऑप्शनल». Kept: અનુવાદ, દૃશ્ય, સુધારા, પ્રકાશિત, સંમતિ. Never Gujarati in English letters.
 
 ---
 
@@ -1613,7 +1618,7 @@ reviewed by a lawyer before launch; the list below is the content, not legal tex
 
 ## 8. Refund policy (shown before every payment)
 
-Matches the live terms (`/creators/terms` §3, TERMS_VERSION 2026-11-27.1). If they ever
+Matches the live terms (`/creators/terms` §3, TERMS_VERSION 2026-11-30.1). If they ever
 differ, the live terms are what writers agreed to; fix this section.
 
 - **Nothing is charged before the plan:** a story refused by our checks or by the reviewer

@@ -156,8 +156,8 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
     const what =
       p.kind === "sample"
         ? {
-            gu: `તમારા નમૂનાના ${rupees} મળી ગયા. નમૂનો હવે બને છે; તૈયાર થશે ત્યારે ઇમેઇલ કરીશું.`,
-            hi: `आपके नमूने के ${rupees} मिल गए। नमूना अब बन रहा है; तैयार होने पर हम ईमेल करेंगे।`,
+            gu: `તમારા સેમ્પલના ${rupees} મળી ગયા. સેમ્પલ હવે બને છે; તૈયાર થશે ત્યારે ઇમેઇલ કરીશું.`,
+            hi: `आपके सैंपल के ${rupees} मिल गए। सैंपल अब बन रहा है; तैयार होने पर हम ईमेल करेंगे।`,
             en: `We have received ${rupees} for your sample. It is being made now; we'll email you when it is ready.`,
           }
         : {
@@ -166,7 +166,7 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
             en: `We have received your advance of ${rupees}. Work on your story now begins.`,
           };
     const subjects = {
-      sample: { gu: "નમૂનાની ચુકવણી મળી · Sample payment received", hi: "नमूने का भुगतान मिला · Sample payment received", en: "Creator's Space: sample payment received" },
+      sample: { gu: "સેમ્પલનું પેમેન્ટ મળ્યું · Sample payment received", hi: "सैंपल का पेमेंट मिला · Sample payment received", en: "Creator's Space: sample payment received" },
       advance: { gu: "એડવાન્સ મળી ગયું · Advance received", hi: "अग्रिम मिल गया · Advance received", en: "Creator's Space: your advance is received" },
     }[p.kind === "sample" ? "sample" : "advance"];
     await sendEmail({

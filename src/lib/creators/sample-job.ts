@@ -141,11 +141,11 @@ export async function sendSample(id: string) {
   const fee = (row.quote as { sample?: number } | null)?.sample ?? 499;
   const sent = await sendEmail({
     to: row.email,
-    subject: gu ? "તમારી વાર્તાનો નમૂનો તૈયાર છે · Your sample is ready" : "Your Creator's Space sample is ready",
+    subject: gu ? "તમારી વાર્તાનું સેમ્પલ તૈયાર છે · Your sample is ready" : "Your Creator's Space sample is ready",
     text: [
       `Dear ${row.name},`,
       "",
-      gu ? "તમારી વાર્તાનો 30–60 સેકન્ડનો નમૂનો તૈયાર છે." : "",
+      gu ? "તમારી વાર્તાનું 30–60 સેકન્ડનું સેમ્પલ તૈયાર છે." : "",
       "Your 30–60 second sample is ready.",
       "",
       "Listen here (sign in with the same email; we send a short code):",

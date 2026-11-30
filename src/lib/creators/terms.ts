@@ -19,7 +19,10 @@
 // date, effective from the day Varta Vishva Directors opens (creators.flow.directed.opens_on).
 // 2026-11-27.1: Gujarati plan-approval tick says "સામગ્રીમાં ફેરફાર" (content change), as the FAQ;
 // meaning unchanged.
-export const TERMS_VERSION = "2026-11-27.1";
+// 2026-11-30.1: Gujarati and Hindi in everyday words (owner, 30 Nov 2026): સેમ્પલ / सैंपल,
+// નેરેશન / नैरेशन, ક્રેડિટ / क्रेडिट, પેમેન્ટ / पेमेंट, સાઉન્ડ / साउंड, પ્રાઇવસી પોલિસી /
+// प्राइवेसी पॉलिसी, રિક્વેસ્ટ / रिक्वेस्ट, ઓપ્શનલ / ऑप्शनल; meaning unchanged.
+export const TERMS_VERSION = "2026-11-30.1";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;
@@ -34,15 +37,15 @@ export const SUMMARY: Record<ConsentLang, string[]> = {
     "Voices and pictures are made with AI tools. Only errors you flag are corrected; our mistakes are fixed free.",
   ],
   gu: [
-    "ક્રિએટર્સ સ્પેસ એક પેઇડ સ્ટુડિયો સેવા છે. 30–60 સેકન્ડના નમૂનાના ₹499 (વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999), પ્લાન મંજૂર કર્યા પછી; આગળ વધો તો તે પૂરી કિંમતમાંથી બાદ થાય છે, નમૂના પછી અટકો તો પાછા મળતા નથી.",
-    "નમૂના પછી બાકીની રકમ બે ભાગમાં: આશરે અડધી એડવાન્સ, બાકીની અંતિમ ફાઇલો ડાઉનલોડ કરતાં પહેલાં. ડાઉનલોડ પછી રિફંડ નથી.",
+    "ક્રિએટર્સ સ્પેસ એક પેઇડ સ્ટુડિયો સેવા છે. 30–60 સેકન્ડના સેમ્પલના ₹499 (વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999), પ્લાન મંજૂર કર્યા પછી; આગળ વધો તો તે પૂરી કિંમતમાંથી બાદ થાય છે, સેમ્પલ પછી અટકો તો પાછા મળતા નથી.",
+    "સેમ્પલ પછી બાકીની રકમ બે ભાગમાં: આશરે અડધી એડવાન્સ, બાકીની અંતિમ ફાઇલો ડાઉનલોડ કરતાં પહેલાં. ડાઉનલોડ પછી રિફંડ નથી.",
     "ડિલિવરીના 7 દિવસ પછી બધી ફાઇલો કાયમ માટે ડિલીટ થાય છે. તમારી નકલ સાચવી રાખજો.",
     "તૈયાર કામ ઑનલાઇન અને ઑફલાઇન પ્રકાશન માટે છે (YouTube, Spotify, વેબસાઇટ, સોશિયલ મીડિયા, અંગત ઉપયોગ). ફિલ્મ, ટીવી પ્રસારણ, સિનેમા કે ગેમ માટે નહીં, સિવાય કે રિલીઝ પહેલાં સંગીત બદલવાનું ઍડ-ઑન મળી ગયું હોય.",
     "અવાજો અને ચિત્રો AI સાધનોથી બને છે. તમે જણાવેલી ભૂલો જ સુધારાય છે; અમારી ભૂલો મફતમાં સુધારાય છે.",
   ],
   hi: [
-    "क्रिएटर्स स्पेस एक सशुल्क स्टूडियो सेवा है। 30–60 सेकंड के नमूने के ₹499 (वार्ता विश्व के निर्देशकों के साथ ₹999), योजना स्वीकार करने के बाद; आगे बढ़ें तो यह पूरी कीमत में से घटता है, नमूने के बाद रुकें तो वापस नहीं मिलता।",
-    "नमूने के बाद बाकी रकम दो हिस्सों में: लगभग आधी अग्रिम, बाकी अंतिम फ़ाइलें डाउनलोड करने से पहले। डाउनलोड के बाद कोई रिफ़ंड नहीं।",
+    "क्रिएटर्स स्पेस एक सशुल्क स्टूडियो सेवा है। 30–60 सेकंड के सैंपल के ₹499 (वार्ता विश्व के निर्देशकों के साथ ₹999), योजना स्वीकार करने के बाद; आगे बढ़ें तो यह पूरी कीमत में से घटता है, सैंपल के बाद रुकें तो वापस नहीं मिलता।",
+    "सैंपल के बाद बाकी रकम दो हिस्सों में: लगभग आधी अग्रिम, बाकी अंतिम फ़ाइलें डाउनलोड करने से पहले। डाउनलोड के बाद कोई रिफ़ंड नहीं।",
     "डिलीवरी के 7 दिन बाद सभी फ़ाइलें हमेशा के लिए मिटा दी जाती हैं। अपनी प्रति सँभालकर रखें।",
     "तैयार काम ऑनलाइन और ऑफ़लाइन प्रकाशन के लिए लाइसेंस है (YouTube, Spotify, वेबसाइट, सोशल मीडिया, निजी उपयोग)। फ़िल्म, टीवी प्रसारण, सिनेमा या गेम के लिए नहीं, जब तक रिलीज़ से पहले संगीत बदलने का ऐड-ऑन न मिल जाए।",
     "आवाज़ें और चित्र AI टूल से बनते हैं। केवल आपकी बताई गलतियाँ सुधारी जाती हैं; हमारी गलतियाँ मुफ़्त में सुधारी जाती हैं।",
@@ -66,8 +69,8 @@ export const CONSENT_TEXT: Record<ConsentKind, Record<ConsentLang, string>> = {
   },
   rights_origin: {
     en: "This story is my own work, or I hold the rights to it. What I declare about its origin and credits is true and complete.",
-    gu: "આ વાર્તા મારી પોતાની રચના છે, અથવા તેના હક મારી પાસે છે. તેના મૂળ અને શ્રેય વિશે મેં આપેલી માહિતી સાચી અને પૂરી છે.",
-    hi: "यह कहानी मेरी अपनी रचना है, या इसके अधिकार मेरे पास हैं। इसके स्रोत और श्रेय के बारे में मेरी दी गई जानकारी सही और पूरी है।",
+    gu: "આ વાર્તા મારી પોતાની રચના છે, અથવા તેના હક મારી પાસે છે. તેના મૂળ અને ક્રેડિટ વિશે મેં આપેલી માહિતી સાચી અને પૂરી છે.",
+    hi: "यह कहानी मेरी अपनी रचना है, या इसके अधिकार मेरे पास हैं। इसके स्रोत और क्रेडिट के बारे में मेरी दी गई जानकारी सही और पूरी है।",
   },
   data_processing: {
     en: "I agree to my story being processed by AI service providers (Anthropic, ElevenLabs) to make my order. jambuch.in deletes my story and files from its storage 7 days after delivery.",
@@ -81,8 +84,8 @@ export const CONSENT_TEXT: Record<ConsentKind, Record<ConsentLang, string>> = {
   },
   own_voice: {
     en: "This is my own voice. I consent to it being used to narrate this order only; the voice model is deleted with the order.",
-    gu: "આ મારો પોતાનો અવાજ છે. ફક્ત આ ઓર્ડરના વાચન માટે તેના ઉપયોગની હું સંમતિ આપું છું; ઓર્ડર સાથે વૉઇસ મોડેલ ડિલીટ થશે.",
-    hi: "यह मेरी अपनी आवाज़ है। मैं केवल इस ऑर्डर के वाचन के लिए इसके उपयोग की सहमति देता/देती हूँ; ऑर्डर के साथ वॉइस मॉडल मिटा दिया जाएगा।",
+    gu: "આ મારો પોતાનો અવાજ છે. ફક્ત આ ઓર્ડરના નેરેશન માટે તેના ઉપયોગની હું સંમતિ આપું છું; ઓર્ડર સાથે વૉઇસ મોડેલ ડિલીટ થશે.",
+    hi: "यह मेरी अपनी आवाज़ है। मैं केवल इस ऑर्डर के नैरेशन के लिए इसके उपयोग की सहमति देता/देती हूँ; ऑर्डर के साथ वॉइस मॉडल मिटा दिया जाएगा।",
   },
   publication_choice: {
     en: "I have chosen whether jambuch.in may publish the finished work, and I understand I can withdraw permission at any time.",
@@ -104,6 +107,6 @@ export const CONSENT_TEXT: Record<ConsentKind, Record<ConsentLang, string>> = {
 // Interface words around the ticks.
 export const CONSENT_UI: Record<ConsentLang, { heading: string; fullTerms: string; privacy: string; allRequired: string }> = {
   en: { heading: "Before you send", fullTerms: "Read the full terms and refund policy", privacy: "Privacy policy: who handles your story and for how long", allRequired: "Please tick all four boxes to continue." },
-  gu: { heading: "મોકલતાં પહેલાં", fullTerms: "પૂરી શરતો અને રિફંડ નીતિ વાંચો", privacy: "ગોપનીયતા નીતિ: તમારી વાર્તા કોણ સંભાળે છે અને કેટલો સમય", allRequired: "આગળ વધવા માટે ચારેય ખાનાં પર ટીક કરો." },
-  hi: { heading: "भेजने से पहले", fullTerms: "पूरी शर्तें और रिफ़ंड नीति पढ़ें", privacy: "गोपनीयता नीति: आपकी कहानी कौन संभालता है और कितने समय तक", allRequired: "आगे बढ़ने के लिए चारों बॉक्स पर टिक करें।" },
+  gu: { heading: "મોકલતાં પહેલાં", fullTerms: "પૂરી શરતો અને રિફંડ નીતિ વાંચો", privacy: "પ્રાઇવસી પોલિસી: તમારી વાર્તા કોણ સંભાળે છે અને કેટલો સમય", allRequired: "આગળ વધવા માટે ચારેય ખાનાં પર ટીક કરો." },
+  hi: { heading: "भेजने से पहले", fullTerms: "पूरी शर्तें और रिफ़ंड नीति पढ़ें", privacy: "प्राइवेसी पॉलिसी: आपकी कहानी कौन संभालता है और कितने समय तक", allRequired: "आगे बढ़ने के लिए चारों बॉक्स पर टिक करें।" },
 };

@@ -479,7 +479,7 @@ function SignInStep({ lang, signedIn, age18, setAge18 }: { lang: Lang; signedIn:
     gu: "અમે તમારા ઇમેઇલ પર એક નાનો કોડ મોકલીએ છીએ; પાસવર્ડની જરૂર નથી. સાઇન ઇન પહેલાં કંઈ વંચાતું કે બનતું નથી.",
     hi: "हम आपके ईमेल पर एक छोटा कोड भेजते हैं; पासवर्ड की ज़रूरत नहीं। साइन इन से पहले कुछ पढ़ा या बनाया नहीं जाता।",
   };
-  const WAIT: Record<Lang, string> = { en: "Signed in. Preparing your request…", gu: "સાઇન ઇન થયું. તમારી વિનંતી તૈયાર કરીએ છીએ…", hi: "साइन इन हो गया। आपका अनुरोध तैयार कर रहे हैं…" };
+  const WAIT: Record<Lang, string> = { en: "Signed in. Preparing your request…", gu: "સાઇન ઇન થયું. તમારી રિક્વેસ્ટ તૈયાર કરીએ છીએ…", hi: "साइन इन हो गया। आपकी रिक्वेस्ट तैयार कर रहे हैं…" };
   if (signedIn && age18) return <p className={c.working}>{WAIT[lang]}</p>;
   return (
     <>
@@ -498,8 +498,8 @@ function YouStep({ id, lang, name, whatsapp, onDone }: { id: string | null; lang
   const [wa, setWa] = useState(whatsapp);
   const [error, setError] = useState("");
   const L = {
-    name: { en: "Your name, as it should appear in the credits", gu: "તમારું નામ, જેમ શ્રેયમાં દેખાવું જોઈએ", hi: "आपका नाम, जैसा श्रेय में दिखना चाहिए" },
-    wa: { en: "WhatsApp number (optional)", gu: "WhatsApp નંબર (વૈકલ્પિક)", hi: "WhatsApp नंबर (वैकल्पिक)" },
+    name: { en: "Your name, as it should appear in the credits", gu: "તમારું નામ, જેમ ક્રેડિટમાં દેખાવું જોઈએ", hi: "आपका नाम, जैसा क्रेडिट में दिखना चाहिए" },
+    wa: { en: "WhatsApp number (optional)", gu: "WhatsApp નંબર (ઓપ્શનલ)", hi: "WhatsApp नंबर (ऑप्शनल)" },
   };
   return (
     <>

@@ -60,8 +60,8 @@ export async function sampleSettings(): Promise<SampleSettings> {
 
 // The spoken watermark at the start and end (brief §6: samples are watermarked).
 const TAG_TEXT: Record<string, string> = {
-  gu: "Creator's Space નમૂનો. jambuch.in",
-  hi: "Creator's Space नमूना. jambuch.in",
+  gu: "Creator's Space સેમ્પલ. jambuch.in",
+  hi: "Creator's Space सैंपल. jambuch.in",
   en: "Creator's Space sample. jambuch.in",
 };
 

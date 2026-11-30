@@ -150,7 +150,7 @@ export const QUESTIONS: Question[] = [
       {
         id: "audio",
         label: { en: "Audio story", gu: "ઑડિયો વાર્તા", hi: "ऑडियो कहानी" },
-        hint: { en: "Narration, with music and sounds if you like", gu: "વાચન, ઇચ્છો તો સંગીત અને અવાજો સાથે", hi: "वाचन, चाहें तो संगीत और ध्वनियों के साथ" },
+        hint: { en: "Narration, with music and sounds if you like", gu: "નેરેશન, ઇચ્છો તો સંગીત અને અવાજો સાથે", hi: "नैरेशन, चाहें तो संगीत और साउंड के साथ" },
       },
       {
         id: "stills",
@@ -283,8 +283,8 @@ export const QUESTIONS: Question[] = [
     label: { en: "Your co-writers’ names", gu: "સહ-લેખકોનાં નામ", hi: "सह-लेखकों के नाम" },
     help: {
       en: "They will appear in the credits. By continuing you confirm your co-writers agree to this.",
-      gu: "તેમનાં નામ શ્રેયમાં આવશે. આગળ વધીને તમે ખાતરી આપો છો કે સહ-લેખકો આ માટે સંમત છે.",
-      hi: "उनके नाम श्रेय में आएँगे। आगे बढ़कर आप पुष्टि करते हैं कि सह-लेखक इसके लिए सहमत हैं।",
+      gu: "તેમનાં નામ ક્રેડિટમાં આવશે. આગળ વધીને તમે ખાતરી આપો છો કે સહ-લેખકો આ માટે સંમત છે.",
+      hi: "उनके नाम क्रेडिट में आएँगे। आगे बढ़कर आप पुष्टि करते हैं कि सह-लेखक इसके लिए सहमत हैं।",
     },
     rows: 2,
     maxLength: 400,
@@ -365,8 +365,8 @@ export const QUESTIONS: Question[] = [
             kind: "needs_human",
             message: {
               en: "Thank you. Because this is for a festival, TV or cinema, the music has to be replaced with a broadcast-licensed track. Our team will look at your request and write to you, usually within two working days.",
-              gu: "આભાર. આ ઉત્સવ, ટીવી કે સિનેમા માટે હોવાથી સંગીત પ્રસારણ-લાઇસન્સવાળા સંગીતથી બદલવું પડે. અમારી ટીમ તમારી વિનંતી જોઈને તમને લખશે, સામાન્ય રીતે બે કામકાજી દિવસમાં.",
-              hi: "धन्यवाद। यह उत्सव, टीवी या सिनेमा के लिए है, इसलिए संगीत प्रसारण-लाइसेंस वाले संगीत से बदलना होगा। हमारी टीम आपका अनुरोध देखकर आपको लिखेगी, आमतौर पर दो कार्य-दिवसों में।",
+              gu: "આભાર. આ ઉત્સવ, ટીવી કે સિનેમા માટે હોવાથી સંગીત પ્રસારણ-લાઇસન્સવાળા સંગીતથી બદલવું પડે. અમારી ટીમ તમારી રિક્વેસ્ટ જોઈને તમને લખશે, સામાન્ય રીતે બે કામકાજી દિવસમાં.",
+              hi: "धन्यवाद। यह उत्सव, टीवी या सिनेमा के लिए है, इसलिए संगीत प्रसारण-लाइसेंस वाले संगीत से बदलना होगा। हमारी टीम आपकी रिक्वेस्ट देखकर आपको लिखेगी, आमतौर पर दो कार्य-दिवसों में।",
             },
           }
         : null,
@@ -394,7 +394,7 @@ export const QUESTIONS: Question[] = [
       {
         id: "elders",
         label: { en: "Elders", gu: "વડીલો", hi: "बुज़ुर्ग" },
-        hint: { en: "Larger captions, slightly slower narration", gu: "મોટાં કૅપ્શન, થોડું ધીમું વાચન", hi: "बड़े कैप्शन, थोड़ा धीमा वाचन" },
+        hint: { en: "Larger captions, slightly slower narration", gu: "મોટાં કૅપ્શન, થોડું ધીમું નેરેશન", hi: "बड़े कैप्शन, थोड़ा धीमा नैरेशन" },
       },
     ],
     default: "adults",
@@ -405,7 +405,7 @@ export const QUESTIONS: Question[] = [
     kind: "text",
     optional: true,
     label: { en: "A particular community?", gu: "કોઈ ખાસ સમાજ?", hi: "कोई ख़ास समुदाय?" },
-    help: { en: "Optional.", gu: "વૈકલ્પિક.", hi: "वैकल्पिक।" },
+    help: { en: "Optional.", gu: "ઓપ્શનલ.", hi: "ऑप्शनल।" },
     rows: 1,
     maxLength: 200,
   },
@@ -444,8 +444,8 @@ export const QUESTIONS: Question[] = [
         label: { en: "Varta Vishva Directors", gu: "વાર્તા વિશ્વ દિગ્દર્શકો દ્વારા", hi: "वार्ता विश्व के निर्देशकों द्वारा" },
         hint: {
           en: "Our director calls you within 2 days, then directs your story scene by scene. The sample is ₹999.",
-          gu: "અમારા દિગ્દર્શક 2 દિવસમાં તમને ફોન કરશે, પછી તમારી વાર્તાને દૃશ્યે દૃશ્યે દિગ્દર્શિત કરશે. નમૂનાના ₹999.",
-          hi: "हमारे निर्देशक 2 दिनों में आपको फ़ोन करेंगे, फिर आपकी कहानी को दृश्य-दर-दृश्य निर्देशित करेंगे। नमूने के ₹999।",
+          gu: "અમારા દિગ્દર્શક 2 દિવસમાં તમને ફોન કરશે, પછી તમારી વાર્તાને દૃશ્યે દૃશ્યે દિગ્દર્શિત કરશે. સેમ્પલના ₹999.",
+          hi: "हमारे निर्देशक 2 दिनों में आपको फ़ोन करेंगे, फिर आपकी कहानी को दृश्य-दर-दृश्य निर्देशित करेंगे। सैंपल के ₹999।",
         },
       },
     ],
@@ -484,9 +484,9 @@ export const QUESTIONS: Question[] = [
     kind: "single",
     label: { en: "What they hear", gu: "શું સંભળાશે", hi: "क्या सुनाई देगा" },
     options: [
-      { id: "narration", label: { en: "Narration only", gu: "ફક્ત વાચન", hi: "केवल वाचन" } },
-      { id: "music", label: { en: "Narration + background music", gu: "વાચન + પાર્શ્વ સંગીત", hi: "वाचन + पृष्ठभूमि संगीत" } },
-      { id: "music_sfx", label: { en: "Narration + music + sound effects", gu: "વાચન + સંગીત + ધ્વનિ અસરો", hi: "वाचन + संगीत + ध्वनि प्रभाव" } },
+      { id: "narration", label: { en: "Narration only", gu: "ફક્ત નેરેશન", hi: "केवल नैरेशन" } },
+      { id: "music", label: { en: "Narration + background music", gu: "નેરેશન + પાર્શ્વ સંગીત", hi: "नैरेशन + पृष्ठभूमि संगीत" } },
+      { id: "music_sfx", label: { en: "Narration + music + sound effects", gu: "નેરેશન + સંગીત + સાઉન્ડ ઇફેક્ટ્સ", hi: "नैरेशन + संगीत + साउंड इफ़ेक्ट्स" } },
     ],
   },
   {
@@ -508,13 +508,13 @@ export const QUESTIONS: Question[] = [
     stage: 3,
     kind: "multi",
     optional: true,
-    label: { en: "Voice add-ons (optional)", gu: "અવાજ ઍડ-ઑન (વૈકલ્પિક)", hi: "आवाज़ ऐड-ऑन (वैकल्पिक)" },
+    label: { en: "Voice add-ons (optional)", gu: "અવાજ ઍડ-ઑન (ઓપ્શનલ)", hi: "आवाज़ ऐड-ऑन (ऑप्शनल)" },
     options: [
       { id: "exclusive_voice", label: { en: "A narrator voice made only for you", gu: "ફક્ત તમારા માટે બનાવેલો વાચક-અવાજ", hi: "केवल आपके लिए बनी वाचक-आवाज़" } },
       {
         id: "own_voice",
         label: { en: "My own voice", gu: "મારો પોતાનો અવાજ", hi: "मेरी अपनी आवाज़" },
-        hint: { en: "We ask for a recording and your consent after the sample", gu: "નમૂના પછી રેકોર્ડિંગ અને તમારી સંમતિ માંગીશું", hi: "नमूने के बाद रिकॉर्डिंग और आपकी सहमति माँगेंगे" },
+        hint: { en: "We ask for a recording and your consent after the sample", gu: "સેમ્પલ પછી રેકોર્ડિંગ અને તમારી સંમતિ માંગીશું", hi: "सैंपल के बाद रिकॉर्डिंग और आपकी सहमति माँगेंगे" },
       },
     ],
   },
@@ -524,7 +524,7 @@ export const QUESTIONS: Question[] = [
     kind: "single",
     label: { en: "How it’s spoken", gu: "કેવી રીતે બોલાશે", hi: "कैसे बोला जाएगा" },
     options: [
-      { id: "plain", label: { en: "Plain reading (clear and steady)", gu: "સાદું વાચન (સ્પષ્ટ અને સ્થિર)", hi: "सादा वाचन (स्पष्ट और स्थिर)" } },
+      { id: "plain", label: { en: "Plain reading (clear and steady)", gu: "સાદું નેરેશન (સ્પષ્ટ અને સ્થિર)", hi: "सादा नैरेशन (स्पष्ट और स्थिर)" } },
       {
         id: "dramatised",
         label: { en: "Dramatised (emotion, pauses, whispers)", gu: "નાટ્યાત્મક (લાગણી, વિરામ, ધીમા સ્વર)", hi: "नाटकीय (भाव, विराम, फुसफुसाहट)" },
@@ -537,7 +537,7 @@ export const QUESTIONS: Question[] = [
     stage: 3,
     kind: "single",
     label: { en: "Also in a second language?", gu: "બીજી ભાષામાં પણ?", hi: "दूसरी भाषा में भी?" },
-    help: { en: "You approve the translation before it is narrated.", gu: "વાચન પહેલાં તમે અનુવાદ મંજૂર કરો.", hi: "वाचन से पहले आप अनुवाद स्वीकार करें।" },
+    help: { en: "You approve the translation before it is narrated.", gu: "નેરેશન પહેલાં તમે અનુવાદ મંજૂર કરો.", hi: "नैरेशन से पहले आप अनुवाद स्वीकार करें।" },
     options: [
       { id: "none", label: { en: "No", gu: "ના", hi: "नहीं" } },
       { id: "gu", label: { en: "Gujarati", gu: "ગુજરાતી", hi: "गुजराती" } },
@@ -647,7 +647,7 @@ export const QUESTIONS: Question[] = [
     stage: 6,
     kind: "multi",
     optional: true,
-    label: { en: "What kind of sounds?", gu: "કેવા અવાજો?", hi: "कैसी ध्वनियाँ?" },
+    label: { en: "What kind of sounds?", gu: "કેવા અવાજો?", hi: "कैसे साउंड?" },
     options: [
       { id: "sound:rain", label: { en: "Rain", gu: "વરસાદ", hi: "बारिश" } },
       { id: "sound:birds-morning", label: { en: "Birds", gu: "પક્ષીઓ", hi: "पक्षी" } },
@@ -664,7 +664,7 @@ export const QUESTIONS: Question[] = [
     stage: 6,
     kind: "text",
     optional: true,
-    label: { en: "Anything else about music and sound?", gu: "સંગીત અને અવાજ વિશે બીજું કંઈ?", hi: "संगीत और ध्वनि के बारे में कुछ और?" },
+    label: { en: "Anything else about music and sound?", gu: "સંગીત અને અવાજ વિશે બીજું કંઈ?", hi: "संगीत और साउंड के बारे में कुछ और?" },
     help: {
       en: "We can’t copy a specific artist’s or film’s style, but we’ll match the feel.",
       gu: "કોઈ ખાસ કલાકાર કે ફિલ્મની શૈલીની નકલ ન કરી શકીએ, પણ એવી જ લાગણી લાવીશું.",
@@ -682,9 +682,9 @@ export const QUESTIONS: Question[] = [
     label: { en: "Anything to avoid?", gu: "શું ટાળવું?", hi: "क्या टालना है?" },
     options: [
       { id: "avoid:no-blood", label: { en: "No blood", gu: "લોહી નહીં", hi: "खून नहीं" } },
-      { id: "avoid:no-scary-sounds", label: { en: "No frightening images or sounds", gu: "ડરામણાં ચિત્રો કે અવાજ નહીં", hi: "डरावने चित्र या ध्वनि नहीं" } },
+      { id: "avoid:no-scary-sounds", label: { en: "No frightening images or sounds", gu: "ડરામણાં ચિત્રો કે અવાજ નહીં", hi: "डरावने चित्र या साउंड नहीं" } },
       { id: "avoid:no-deity-face", label: { en: "Don’t show god’s face", gu: "ભગવાનનો ચહેરો ન બતાવો", hi: "भगवान का चेहरा न दिखाएँ" } },
-      { id: "avoid:no-mixed-language", label: { en: "No words from other languages in the narration", gu: "વાચનમાં બીજી ભાષાના શબ્દો નહીં", hi: "वाचन में दूसरी भाषा के शब्द नहीं" } },
+      { id: "avoid:no-mixed-language", label: { en: "No words from other languages in the narration", gu: "નેરેશનમાં બીજી ભાષાના શબ્દો નહીં", hi: "नैरेशन में दूसरी भाषा के शब्द नहीं" } },
       { id: "avoid:no-violence-shown", label: { en: "No violence shown", gu: "હિંસા ન બતાવો", hi: "हिंसा न दिखाएँ" } },
     ],
   },
@@ -717,7 +717,7 @@ export const QUESTIONS: Question[] = [
     kind: "special",
     special: "pictures",
     optional: true,
-    label: { en: "Your own pictures (optional)", gu: "તમારાં પોતાનાં ચિત્રો (વૈકલ્પિક)", hi: "आपके अपने चित्र (वैकल्पिक)" },
+    label: { en: "Your own pictures (optional)", gu: "તમારાં પોતાનાં ચિત્રો (ઓપ્શનલ)", hi: "आपके अपने चित्र (ऑप्शनल)" },
     showIf: (a) => isVideo(a),
   },
   {
@@ -802,8 +802,8 @@ export const UI: Record<string, L> = {
   typicalPrice: { en: "Typical price", gu: "સામાન્ય કિંમત", hi: "सामान्य कीमत" },
   rangeNote: {
     en: "A range only, not a quote. Your fixed price comes with your plan, before anything is made. The 30–60 second sample of your story costs ₹499 (₹999 with Varta Vishva Directors), taken off the full price if you go ahead.",
-    gu: "ફક્ત અંદાજ, ભાવપત્રક નહીં. તમારી નક્કી કિંમત પ્લાન સાથે આવશે, કંઈ પણ બને તે પહેલાં. તમારી વાર્તાના 30–60 સેકન્ડના નમૂનાના ₹499 (વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999); આગળ વધો તો પૂરી કિંમતમાંથી બાદ થાય છે.",
-    hi: "केवल अनुमान, कोटेशन नहीं। आपकी तय कीमत योजना के साथ आएगी, कुछ भी बनने से पहले। आपकी कहानी के 30–60 सेकंड के नमूने के ₹499 (वार्ता विश्व के निर्देशकों के साथ ₹999); आगे बढ़ें तो पूरी कीमत में से घटते हैं।",
+    gu: "ફક્ત અંદાજ, ભાવપત્રક નહીં. તમારી નક્કી કિંમત પ્લાન સાથે આવશે, કંઈ પણ બને તે પહેલાં. તમારી વાર્તાના 30–60 સેકન્ડના સેમ્પલના ₹499 (વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999); આગળ વધો તો પૂરી કિંમતમાંથી બાદ થાય છે.",
+    hi: "केवल अनुमान, कोटेशन नहीं। आपकी तय कीमत योजना के साथ आएगी, कुछ भी बनने से पहले। आपकी कहानी के 30–60 सेकंड के सैंपल के ₹499 (वार्ता विश्व के निर्देशकों के साथ ₹999); आगे बढ़ें तो पूरी कीमत में से घटते हैं।",
   },
 };
 

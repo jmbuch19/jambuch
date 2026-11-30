@@ -39,6 +39,23 @@ Fixed on the branch:
   live site already said paid; no code change was needed.
 - Brief §0 and §6A: "he" → "the reviewer" (roles, not persons, §1A).
 
+Later the same day (owner): Gujarati and Hindi should be everyday speech, "Guglish" and "Hinglish":
+English words already part of daily Gujarati/Hindi, written in Gujarati/Devanagari script (not Gujarati
+in English letters: a first reading did that and was reverted, commit a0b2ba4). "Audio is ઓડિયો, not ધ્વનિ".
+Owner approved every swap, terms included ("Seems perfact"):
+- GU: ધ્વનિ → સાઉન્ડ (ધ્વનિ અસરો → સાઉન્ડ ઇફેક્ટ્સ), નમૂનો → સેમ્પલ, વાચન → નેરેશન, શ્રેય → ક્રેડિટ, ચુકવણી → પેમેન્ટ,
+  વૈકલ્પિક → ઓપ્શનલ, ગોપનીયતા (નીતિ) → પ્રાઇવસી (પોલિસી), વિનંતી → રિક્વેસ્ટ, શ્રાવ્ય નાટક → ઓડિયો નાટક.
+- HI: ध्वनि → साउंड (ध्वनि प्रभाव → साउंड इफ़ेक्ट्स), नमूना → सैंपल, वाचन → नैरेशन, श्रेय → क्रेडिट, भुगतान → पेमेंट,
+  वैकल्पिक → ऑप्शनल, गोपनीयता (नीति) → प्राइवेसी (पॉलिसी), अनुरोध → रिक्वेस्ट.
+- About 200 places in the Creator's Space pages, emails and Claude prompts. Gender fixed where the word
+  changes it (GU «તમારો નમૂનો» → «તમારું સેમ્પલ», «ચુકવણી મળી» → «પેમેન્ટ મળ્યું»; HI «आपका अनुरोध» →
+  «आपकी रिक्वेस्ट», «सामान्य ध्वनियाँ» → «आम साउंड»). Hindi नैरेशन and पेमेंट are masculine throughout.
+- Kept (already everyday): અનુવાદ, દૃશ્ય, સુધારા, પ્રકાશિત, સંમતિ; approved lines unchanged.
+- **TERMS_VERSION 2026-11-30.1** (wording only, meaning unchanged): writers re-tick on their next order.
+- StudioSaathi definition approved in GU and HI in everyday words (`docs/STUDIOSAATHI_COPY.md`); the
+  GU one is on `/creators`. Not touched: the Ramayana podcast description («શ્રાવ્ય નાટક»,
+  `src/lib/podcast.ts`), outside Creator's Space.
+
 Still the owner's call (not changed):
 1. **Studio-made** as the service mode's name, beside StudioSaathi. Renaming it touches the terms
    and the writer's consent (TERMS_VERSION), so it waits for a decision.
