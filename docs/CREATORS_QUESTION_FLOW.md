@@ -313,7 +313,7 @@ goes into the script approval step.
 2. Under it: the **fixed quote** (full price, ₹499 sample, advance, final),
    delivery estimate (worst case), and what's included.
 3. The writer can **edit the plan** (up to 3 rounds of changes before the sample;
-   each change re-quotes). After that: "Let's discuss" → Studio Saathi /
+   each change re-quotes). After that: "Let's discuss" → StudioSaathi /
    `needs_human`.
 4. Button: **"Approve plan and pay ₹499 for my sample"** (Razorpay).
    The approved plan + script + pronunciation list = the **baseline** (6E).

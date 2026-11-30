@@ -14,12 +14,39 @@ and ask.
 A **paid studio service** on jambuch.in. A writer uploads a story, chooses what
 they want made (audio, illustrated video, Shorts, a second language), gets an
 instant fixed quote, pays for a short sample, approves it, pays for the full
-production, and downloads the finished files. An AI assistant guides the writer,
-automated checks guard quality, and the reviewer steps in only for exceptions
-(section 6A); for the first 10 orders he reviews everything himself.
+production, and downloads the finished files. **StudioSaathi** (§0A), our agentic
+product, guides the writer and produces the work; automated checks guard quality,
+and the reviewer steps in only for exceptions (section 6A); for the first 10 orders
+the reviewer checks everything.
 
 It is **separate from the Courtyard** (which is free and promises "no money is
 made from your work here"). Never mix the two in copy, data or navigation.
+
+---
+
+## 0A. Names: universe, space, product (owner's decision, 29 Nov 2026)
+
+The owner: "product under the space under the universe of Varta Vishva". Source:
+`jambuch-audio-pilot/docs/decisions.md`, "29 Nov 2026: the product's name is StudioSaathi".
+
+| Level | Name | Gujarati | Hindi | What it is |
+|---|---|---|---|---|
+| Universe | **Varta Vishva** | «વાર્તા વિશ્વ» | «वार्ता विश्व» | The whole world of our stories: the channel, the studio, the legal entity (§1A) |
+| Space | **Creator's Space** | «ક્રિએટર્સ સ્પેસ» | «क्रिएटर्स स्पेस» | The area of the site where creators submit and follow their work (`/creators`) |
+| Product | **StudioSaathi** | «સ્ટુડિયોસાથી» | «स्टूडियोसाथी» | The agentic product inside the space: it guides, helps and produces the creator's work end to end (the assistant in §6A, the order pipeline, the decision board) |
+
+- **StudioSaathi is one word** in running text, in every language. The old "Studio Saathi"
+  (two words) is retired. A separator (a middle dot, Studio·Saathi) may appear only in a
+  designed logo.
+- **Logo: not approved.** Direction only (one S a film reel, the other a musical
+  instrument). Never put a logo on the live site until the owner approves one; a text
+  wordmark or a marked placeholder is fine on a branch.
+- **Approved lines:** main line «તમારી વાર્તા, અમારો સાથ.» / "Your story. Our company." /
+  «आपकी कहानी, हमारा साथ।». Lockup line "You pen the page, Saathi sets the stage." /
+  «લખો તમે, જીવંત કરે સાથી.», with a small-caps whisper under it: FROM WORD TO SCREEN,
+  TOGETHER / «શબ્દથી સ્ક્રીન સુધી, સાથે». The Hindi lockup and the Hindi definition are
+  drafts until the owner approves them (`docs/STUDIOSAATHI_COPY.md`).
+- The Ramayana videos are unchanged: no StudioSaathi or Varta Vishva lines are added to them.
 
 ---
 
@@ -40,7 +67,7 @@ made from your work here"). Never mix the two in copy, data or navigation.
 | Languages | Gujarati, Hindi, English |
 | Publication choice | One required choice per order: **"Download only"** or **"Download and allow jambuch.in to publish"** (section 6B). Replaces the old showcase opt-in |
 | File retention | **Single creations: 7 days, then automatic permanent deletion** of all creative files (section 6B), with warnings. **Continuous stories (series): files are kept in paid Series Storage** while the writer pays for it (section 6D) |
-| Inactivity | A writer who doesn't approve their script within **14 days**: reminders on day 7 and 12; on day 14 the order is cancelled and files deleted (nothing to refund: the sample is free) |
+| Inactivity | A writer who doesn't approve their script within **14 days**: reminders on day 7 and 12; on day 14 the order is cancelled and files deleted (nothing to refund: no sample has been made or paid for yet) |
 | Long stories | Accepted. Split into **episodes** of max ~20,000 characters at natural breaks; one sample for the series; each episode quoted and paid separately |
 | Refunds | None after the clean download (full policy in section 8) |
 
@@ -213,7 +240,7 @@ find disrespectful; sacred imagery follows the brief's "avoid" list.
 | Night tint (deep blue) | Moonlit, mysterious | Ghost stories, night scenes, mysteries |
 
 How suggestions are made:
-- Studio Saathi reads the story and the brief (purpose, audience, mood, period)
+- StudioSaathi reads the story and the brief (purpose, audience, mood, period)
   and suggests **2–3 style + colour pairings with a one-line reason each**
   (e.g. "Sepia watercolour: your story is a memory of your grandmother's village
   in the 1960s"). The writer may also choose freely.
@@ -284,7 +311,7 @@ baseline for corrections (6E).
 | Delivery estimate | Fastest | Medium | Longest (setting) |
 
 ### Service mode: two choices for writers (owner's decision, 26 Nov 2026)
-1. **Studio-made** (stored as `self_serve`): Studio Saathi guides, the automatic studio
+1. **Studio-made** (stored as `self_serve`): StudioSaathi guides, the automatic studio
    produces, the reviewer checks (the first 10 orders, then 1 in 5; Premium never studio-made).
    Sample ₹499 (`sample_fee_inr`).
 2. **Varta Vishva Directors** (stored as `directed`; replaces "Assisted" and the proposed
@@ -296,8 +323,9 @@ baseline for corrections (6E).
    - The director makes the work in the engine on their own PC (§6J), with the same care as
      the Ramayana chapters, and the reviewer checks it before delivery.
    - **Credit line** on every directed work: "Directed by <director name>, Varta Vishva
-     Directors · AI-assisted voices and illustrations". Studio-made: "Made by Varta Vishva
-     Studio · AI-assisted voices and illustrations".
+     Directors · AI-assisted voices and illustrations". Studio-made: "Made by StudioSaathi,
+     Varta Vishva · AI-assisted voices and illustrations" (was "Made by Varta Vishva Studio"
+     until 30 Nov 2026; `STUDIO_CREDIT` in `src/lib/creators/team.ts`).
    - **Price:** the director's hours instead of review hours: 2.5 h audio, 4 h video, 5 h
      Premium video (`directed_hours`, scaled by length past 12 minutes) × ₹1,000/h, plus the
      director's extra retakes (`directed_retake`: voice 1.5×, paintings 1.3× per still).
@@ -375,7 +403,7 @@ without guidance in the pronunciation list. Setting this honestly up front avoid
 disappointment and correction disputes.
 
 ### The creative plan (Claude turns the brief into one page; writer approves it)
-- Studio Saathi reads the story, the configurator choices and the brief, and
+- StudioSaathi reads the story, the configurator choices and the brief, and
   writes a **one-page creative plan**: purpose and audience, mood, look and
   period, character descriptions (with the reference-sheet plan), music and sound
   plan, pacing, text approach (as written / shaped, target length), what will be
@@ -418,8 +446,9 @@ disappointment and correction disputes.
    (section 7C). Required before any quote.
 4. **Rights and terms:** required ticks (section 7). Name, email, WhatsApp number;
    email verified by one-time code.
-5. **Instant quote:** fixed price for the full production (the 30–60 s sample is free), the
-   advance and the final payment, delivery estimate. "Make my free sample".
+5. **Instant quote:** fixed price for the full production (the 30–60 s sample is paid,
+   ₹499 / ₹999 directed, since 25 Nov 2026), the advance and the final payment, delivery
+   estimate.
 5a. **Approve the script:** the prepared script (and translation and performance
    directions, if chosen) and the pronunciation list. No narration until approved.
    14-day inactivity rule applies (section 1).
@@ -495,7 +524,7 @@ price          = 2 × tool_cost + review_hours × ₹1,000
 price          = price ÷ (1 − gateway_fee_rate)     # Razorpay fee + its GST (setting)
 price          = max(price, ₹999), rounded UP to nearest ₹99
                  # if GST_ENABLED: show and charge GST on top, invoice shows both
-sample_fee     = ₹0 (the 30–60 s sample is free; 22 Nov 2026)
+sample_fee     = ₹499 studio-made / ₹999 directed (paid since 25 Nov 2026; was ₹0 on 22 Nov)
 advance        = 50% of price, rounded to ₹1
 final_payment  = price − advance
 ```
@@ -633,7 +662,7 @@ What does NOT carry over: Ramayana-only rules (Ravana's heads, Sita's dress, the
 Nalinkant Chhaya tribute, the Ramayana narrator voice, the Story Tube brand).
 
 ### The two halves
-1. **On the site (Vercel + Supabase): Studio Saathi** (section 6A) takes the brief,
+1. **On the site (Vercel + Supabase): StudioSaathi** (section 6A) takes the brief,
    gets consent (the story is sent to AI services; the writer keeps ownership;
    nothing is published without their approval), and calls the Claude API to draft
    the **creative direction as structured JSON** that maps one-to-one onto the
@@ -692,7 +721,7 @@ Built into the engine from day one, not learned again per job:
    (ffmpeg present? speed? cost?). Needs an Anthropic API key or `ant auth login`.
 2. **Direction prototype** (`scripts/direct.mjs` in the audio repo): story in, draft
    mood map + engine direction out; measured against Ramayana ch53's hand-made one.
-3. Studio Saathi on /creators with the free-sample flow, then cloud production + payment.
+3. StudioSaathi on /creators with the free-sample flow, then cloud production + payment.
 
 ---
 
@@ -860,7 +889,7 @@ painting list), shot list and picture prompts, picture checks before the preview
 the second screening before delivery, credits and YouTube/Spotify texts.
 
 **Never batched** (a writer is waiting): screening at submission, follow-up
-questions, style tags, Studio Saathi chat, the creative plan shown for approval,
+questions, style tags, StudioSaathi chat, the creative plan shown for approval,
 corrections while the writer waits.
 
 ### How it runs
@@ -915,7 +944,7 @@ use the worst case for every step whose `batch` flag is on.
 
 ## 6A. Autopilot mode (the team stays out unless needed)
 
-### The AI assistant ("Studio Saathi") on /creators
+### StudioSaathi's chat on /creators (switch `studio_saathi`)
 A chat panel (Claude API) beside the order form that talks with the writer:
 explains the bouquet, reads the uploaded story, suggests a package, style,
 voices and episode split, answers questions about the process, and walks them
@@ -938,7 +967,7 @@ Hard rules for the assistant (put in its system prompt and enforce in code):
 ### Safeguards (owner's decision, 24 Nov 2026; built in `/creators/start`)
 1. **Sign-in comes first.** A writer signs in with a one-time code by email
    (Supabase email OTP) **before** any Claude call: before the screening, before
-   Studio Saathi's follow-up questions, not only before the sample. Limits per
+   StudioSaathi's follow-up questions, not only before the sample. Limits per
    account: **at most 3 open requests** and **at most 5 new requests a day**
    (rolling 24 h; refused and abandoned attempts count toward the daily limit).
    Cloudflare **Turnstile on every submit** (and on asking for a sign-in code).
@@ -949,7 +978,7 @@ Hard rules for the assistant (put in its system prompt and enforce in code):
    our guidelines prohibit, and **real people named in a harmful way**. A clear
    case is **refused** with the reason shown to the writer; a borderline case
    becomes **`needs_human`** (emailed to the on-duty reviewer, without the story; no questions are
-   asked and nothing is made until he decides). No answer from the checker counts
+   asked and nothing is made until the reviewer decides). No answer from the checker counts
    as `needs_human`, never as clear.
 3. **The writer's words never reach a generation prompt.** Free-text answers
    about style (look, colour, music, sound, voice, mood, pace, things to avoid)
@@ -1285,7 +1314,7 @@ durations, deletion) is plain code, so it behaves the same every time.
 | A new wish that wasn't in the brief or plan | Content change | See below |
 | A word missing from the pronunciation list that the writer now wants said differently | Content change (first time free, then added to the list) | Free once |
 
-- Studio Saathi proposes the classification for each flag; the writer sees it
+- StudioSaathi proposes the classification for each flag; the writer sees it
   before submitting. The writer can contest any flag → it goes to the reviewer, whose
   decision is final.
 - **Our mistakes are always free, with no limit on the number of rounds.**
@@ -1327,8 +1356,9 @@ switch; it follows the story's language by default), and the **full terms are on
 click away** (`/creators/terms`, opens in a new tab).
 
 Above the boxes, a **5-line plain summary**:
-1. Paid studio service; the 30–60 s sample is free, everything after it is paid
-   (minimum ₹999). (Confirmed on 24 Nov 2026 that the sample stays free; superseded 25 Nov 2026: the sample is paid.)
+1. Paid studio service; the 30–60 s sample is paid (₹499; ₹999 directed), counted toward
+   the advance; the full piece costs at least ₹999. (The free sample of 22–24 Nov 2026 was
+   superseded on 25 Nov 2026.)
 2. 50% advance after sample approval, 50% before the clean download; no refund
    after the download.
 3. All files are permanently deleted 7 days after delivery.
@@ -1754,7 +1784,7 @@ episode, stage, tool, model, units, credits, ₹, retry yes/no).
   autopilot vs reviewed.
 - **Funnel behaviour:** where writers stop on the order form; quote-to-sample
   conversion by price band.
-- **Assistant (Studio Saathi):** conversations, hand-overs to the reviewer and their
+- **Assistant (StudioSaathi):** conversations, hand-overs to the reviewer and their
   reasons, questions it couldn't answer (to improve the landing page).
 - **Retention:** downloads made before day 7 vs files deleted unclaimed;
   publication choice A vs B; withdrawals.
@@ -1863,6 +1893,6 @@ mode with the owner paying the test sample.
 | 6 | Vercel Pro; second (client) ElevenLabs subscription; client Claude API key; worker service on Google Cloud Run (or similar) | Accounts |
 | 7 | Listening test of plain-reading voices (Gujarati, Hindi, English) before enabling a cheaper provider | the owner |
 | 8 | Calibrate pricing settings against 2–3 real Ramayana episodes | the owner + Claude Code (Phase 1) |
-| 9 | Series Storage monthly minimum price; capacity limit; Studio Saathi chat limits | the owner |
+| 9 | Series Storage monthly minimum price; capacity limit; StudioSaathi chat limits | the owner |
 | 9a | Music replacement add-on: price, and which music/effect sources are cleared for film, TV, cinema and games | the owner + provider terms |
 | 10 | Move billing to Sarjan Digital OPC when incorporated: new seller details, new invoice series, terms party name | CA + lawyer |

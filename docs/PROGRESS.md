@@ -1,5 +1,53 @@
 # Creator's Space — progress
 
+## 30 Nov 2026 — StudioSaathi names carried to the website (office PC, branch `studiosaathi`)
+
+Source: `jambuch-audio-pilot/docs/decisions.md`, every 29 Nov 2026 section (home PC), and its
+handoff `docs/handoff/2026-11-30-office-pc.md`. Owner's go-ahead today: "All four".
+
+Done on the branch (not merged, not deployed; merging is the owner's call):
+- **Rename:** "Studio Saathi" → **StudioSaathi** everywhere (brief, FAQ brief, question flow, the
+  four Claude prompts in `src/lib/creators/claude.ts`, the live FAQ answer in GU and HI
+  «સ્ટુડિયોસાથી» / «स्टूडियोसाथी», the admin heading). 23 lines in 6 files; the
+  `studio_saathi` switch name in code is unchanged.
+- **Brief §0A added:** Varta Vishva (universe) → Creator's Space (space) → StudioSaathi (product),
+  with Gujarati and Hindi forms, one-word rule, approved lines, logo not approved, Ramayana videos
+  unchanged.
+- **Intro block on `/creators`** (under the hero): text wordmark, main line, definition, lockup
+  cards with the small-caps whisper; English and Gujarati; site colours and fonts, no logo.
+  Checked locally (renders; typecheck and lint clean).
+- **`docs/STUDIOSAATHI_COPY.md`:** every line with its status (approved / offered / draft), Hindi
+  drafts for the definition and the lockup (two options), and the open questions.
+
+Owner, same day: "change whatever needs our attention to smallest details and commit and push".
+Fixed on the branch:
+- **"Varta Vishva Studio" retired** (a fourth name outside the three levels): the live FAQ question
+  is now "What is Creator's Space?" (GU «ક્રિએટર્સ સ્પેસ શું છે?», HI «क्रिएटर्स स्पेस क्या है?») and its
+  answer opens "Creator's Space is the studio of Varta Vishva."; the FAQ eyebrow reads
+  "Varta Vishva · Creator's Space"; the FAQ brief's title and question match.
+- **Studio-made credit line** (`STUDIO_CREDIT`): "Made by Varta Vishva Studio · …" → "Made by
+  StudioSaathi, Varta Vishva · AI-assisted voices and illustrations". Orders already made keep the
+  line stored on them. Not in the terms, so TERMS_VERSION is unchanged.
+- **StudioSaathi is the whole product, the switch is only its chat:** brief §0 now names
+  StudioSaathi; §6A's heading is "StudioSaathi's chat on /creators (switch `studio_saathi`)"; the FAQ
+  brief's "until switched on" rule now says "StudioSaathi chat". So the intro block may show
+  without the switch: the questions and the plan it describes are live.
+- **The Claude prompts** introduce StudioSaathi as "the production companion in Varta Vishva's
+  Creator's Space" (was "the assistant of Creator's Space").
+- **Stale "free sample" lines in the brief** (§1 Inactivity, the instant-quote step, the pricing
+  block, the 5-line terms summary): all now say paid, ₹499 / ₹999 directed, since 25 Nov. The
+  live site already said paid; no code change was needed.
+- Brief §0 and §6A: "he" → "the reviewer" (roles, not persons, §1A).
+
+Still the owner's call (not changed):
+1. **Studio-made** as the service mode's name, beside StudioSaathi. Renaming it touches the terms
+   and the writer's consent (TERMS_VERSION), so it waits for a decision.
+2. **vartavishva.in:** decisions.md calls Creator's Space "the area of jambuch.in"; brief §2.12 still
+   plans the move. Is the move still planned?
+3. The definition (EN, GU) as final; the Hindi definition and lockup (A or B); Gujarati register
+   «તમારી» in the main line vs «આપની» in the definition (`docs/STUDIOSAATHI_COPY.md`).
+4. The definition says "audio play", the rest of `/creators` says "audio story". Kept as offered.
+
 ## 27 Nov 2026 — decision board referenced in the brief (§6K)
 
 - Brief §6K added: the creator dashboard follows the engine repo's `docs/decision-board.md`

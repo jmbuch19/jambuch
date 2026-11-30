@@ -102,7 +102,9 @@ export async function directedStart(): Promise<string | null> {
 export function directedCredit(directorName: string) {
   return `Directed by ${directorName}, Varta Vishva Directors · AI-assisted voices and illustrations`;
 }
-export const STUDIO_CREDIT = "Made by Varta Vishva Studio · AI-assisted voices and illustrations";
+// "Varta Vishva Studio" retired 29 Nov 2026: the product is StudioSaathi (brief §0A). Orders made
+// before 30 Nov keep the credit line stored on them.
+export const STUDIO_CREDIT = "Made by StudioSaathi, Varta Vishva · AI-assisted voices and illustrations";
 
 // A directed order gets the cleared director with the fewest open directed orders (the admin
 // can change it). With no team rows yet, nobody is set and the alert goes to ADMIN_EMAIL.

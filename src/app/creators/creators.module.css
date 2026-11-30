@@ -584,3 +584,75 @@
 .faqItem ol {
   margin: 0.4rem 0;
 }
+
+/* StudioSaathi intro (draft, 30 Nov 2026). Site colours only: the logo and its
+   palette are not approved yet (docs/CREATORS_SPACE_BRIEF.md §0A). */
+.saathi {
+  background: var(--paper-alt);
+  border-radius: var(--radius);
+  padding: 32px clamp(18px, 4vw, 36px);
+  border-bottom: none;
+  margin: 8px 0;
+}
+
+.wordmark {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  color: var(--accent);
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.wordmarkGu {
+  font-size: 0.6em;
+  color: var(--saffron);
+}
+
+.mainLine {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.mainLineGu {
+  font-size: 1.2rem;
+  color: var(--saffron);
+  margin: 2px 0 20px;
+}
+
+.lockups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.lockup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--saffron);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.whisper,
+.whisperGu {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.whisper {
+  font-variant-caps: all-small-caps;
+  font-size: 0.95rem;
+}

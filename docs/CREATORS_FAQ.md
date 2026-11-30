@@ -1,4 +1,4 @@
-# Varta Vishva Studio — FAQ for writers
+# Creator's Space — FAQ for writers
 
 For Claude Code: put this at `docs/CREATORS_FAQ.md` and build it into the FAQ
 page of the studio (vartavishva.in), grouped by the headings below, each
@@ -21,15 +21,19 @@ only "our director calls you within 2 days" until `directed_approvals` is on; pa
 "the rest of the first half (your sample fee is already counted)"; refunds as in the live terms
 (3-day sample refund, one free remake, duplicate payments; the directed start-date refund from
 the opening day); the 14-day rule only for unfinished requests; the providers' answer
-summarises the privacy page with a link; no GST, Studio Saathi, certificates, voice notes,
+summarises the privacy page with a link; no GST, StudioSaathi chat, certificates, voice notes,
 level examples, voice previews or Series Storage until each is switched on.
+
+Names (owner's decision, 29 Nov 2026; brief §0A): Varta Vishva → Creator's Space → StudioSaathi.
+"Varta Vishva Studio" is retired; the live FAQ asks "What is Creator's Space?" since 30 Nov 2026.
+StudioSaathi (the product) may be named anywhere; only its chat waits for the `studio_saathi` switch.
 
 ---
 
 ## About the studio
 
-**What is Varta Vishva Studio?**
-We turn your written stories into narrated audio stories and illustrated
+**What is Creator's Space?**
+Creator's Space is the studio of Varta Vishva. We turn your written stories into narrated audio stories and illustrated
 videos, in Gujarati, Hindi or English. You write; we give your story a voice,
 pictures, music and sound.
 
@@ -355,5 +359,5 @@ exact date.
 
 ## Still have a question?
 
-Ask Studio Saathi, our assistant on the page, or write to us at
+Ask StudioSaathi, our assistant on the page, or write to us at
 [studio email]. We reply within [2] working days.

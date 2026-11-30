@@ -240,7 +240,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           )}
           {!!draft.followups.length && (
             <>
-              <h2 className={a.gapTop}>Studio Saathi’s questions</h2>
+              <h2 className={a.gapTop}>StudioSaathi’s questions</h2>
               <ul>
                 {draft.followups.flatMap((rd) =>
                   rd.questions.map((q) => (

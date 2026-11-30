@@ -1,7 +1,7 @@
 // The writers' FAQ (/creators/faq), from docs/CREATORS_FAQ.md with the owner's corrections of
 // 26 Nov 2026. Rules:
 //  - The FAQ only promises what is live: every answer about a feature (voice notes, level
-//    examples, voice previews, Studio Saathi, deletion certificates, Series Storage, directors'
+//    examples, voice previews, StudioSaathi, deletion certificates, Series Storage, directors'
 //    approval steps, GST) appears only when that feature's switch is on (creators.flow).
 //  - Every price, time and limit comes from settings or the code's own constants (the same
 //    numbers the quote and the terms use), never typed here.
@@ -61,13 +61,15 @@ export function faqSections(c: FaqCtx): FaqSection[] {
       items: [
         {
           id: "what",
-          q: t("What is Varta Vishva Studio?", "વાર્તા વિશ્વ સ્ટુડિયો શું છે?", "वार्ता विश्व स्टूडियो क्या है?"),
+          // Names (owner's decision, 29 Nov 2026): Varta Vishva → Creator's Space → StudioSaathi.
+          // "Varta Vishva Studio" is retired (docs/CREATORS_SPACE_BRIEF.md §0A).
+          q: t("What is Creator's Space?", "ક્રિએટર્સ સ્પેસ શું છે?", "क्रिएटर्स स्पेस क्या है?"),
           a: [
             {
               p: t(
-                "We turn your written stories into narrated audio stories and illustrated videos, in Gujarati, Hindi or English. You write; we give your story a voice, pictures, music and sound.",
-                "અમે તમારી લખેલી વાર્તાઓને વાચન સાથેની ઑડિયો વાર્તાઓ અને ચિત્રો સાથેના વીડિયોમાં ફેરવીએ છીએ, ગુજરાતી, હિન્દી કે અંગ્રેજીમાં. તમે લખો; અમે તમારી વાર્તાને અવાજ, ચિત્રો, સંગીત અને ધ્વનિ આપીએ છીએ.",
-                "हम आपकी लिखी कहानियों को वाचन वाली ऑडियो कहानियों और चित्रों वाले वीडियो में बदलते हैं, गुजराती, हिन्दी या अंग्रेज़ी में। आप लिखें; हम आपकी कहानी को आवाज़, चित्र, संगीत और ध्वनि देते हैं।",
+                "Creator's Space is the studio of Varta Vishva. We turn your written stories into narrated audio stories and illustrated videos, in Gujarati, Hindi or English. You write; we give your story a voice, pictures, music and sound.",
+                "ક્રિએટર્સ સ્પેસ એ વાર્તા વિશ્વનો સ્ટુડિયો છે. અમે તમારી લખેલી વાર્તાઓને વાચન સાથેની ઑડિયો વાર્તાઓ અને ચિત્રો સાથેના વીડિયોમાં ફેરવીએ છીએ, ગુજરાતી, હિન્દી કે અંગ્રેજીમાં. તમે લખો; અમે તમારી વાર્તાને અવાજ, ચિત્રો, સંગીત અને ધ્વનિ આપીએ છીએ.",
+                "क्रिएटर्स स्पेस वार्ता विश्व का स्टूडियो है। हम आपकी लिखी कहानियों को वाचन वाली ऑडियो कहानियों और चित्रों वाले वीडियो में बदलते हैं, गुजराती, हिन्दी या अंग्रेज़ी में। आप लिखें; हम आपकी कहानी को आवाज़, चित्र, संगीत और ध्वनि देते हैं।",
               ),
             },
           ],
@@ -1051,9 +1053,9 @@ export function faqSections(c: FaqCtx): FaqSection[] {
                 const saathi = f.studio_saathi;
                 const mail = c.contact;
                 return {
-                  en: `${saathi ? "Ask Studio Saathi, our assistant on the page, or w" : "W"}rite to us${mail ? ` at ${mail}` : " through the contact address on our home page"}. We reply within ${c.replyDays} working days.`,
-                  gu: `${saathi ? "પેજ પરના અમારા સહાયક સ્ટુડિયો સાથીને પૂછો, અથવા " : ""}અમને લખો${mail ? ` (${mail})` : " (અમારા હોમ પેજ પરના સંપર્ક સરનામે)"}. અમે ${c.replyDays} કામકાજી દિવસમાં જવાબ આપીએ છીએ.`,
-                  hi: `${saathi ? "पेज पर हमारे सहायक स्टूडियो साथी से पूछें, या " : ""}हमें लिखें${mail ? ` (${mail})` : " (हमारे होम पेज पर दिए संपर्क पते पर)"}। हम ${c.replyDays} कार्य-दिवसों में उत्तर देते हैं।`,
+                  en: `${saathi ? "Ask StudioSaathi, our assistant on the page, or w" : "W"}rite to us${mail ? ` at ${mail}` : " through the contact address on our home page"}. We reply within ${c.replyDays} working days.`,
+                  gu: `${saathi ? "પેજ પરના અમારા સહાયક સ્ટુડિયોસાથીને પૂછો, અથવા " : ""}અમને લખો${mail ? ` (${mail})` : " (અમારા હોમ પેજ પરના સંપર્ક સરનામે)"}. અમે ${c.replyDays} કામકાજી દિવસમાં જવાબ આપીએ છીએ.`,
+                  hi: `${saathi ? "पेज पर हमारे सहायक स्टूडियोसाथी से पूछें, या " : ""}हमें लिखें${mail ? ` (${mail})` : " (हमारे होम पेज पर दिए संपर्क पते पर)"}। हम ${c.replyDays} कार्य-दिवसों में उत्तर देते हैं।`,
                 }[l];
               }),
             },

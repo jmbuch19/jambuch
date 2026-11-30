@@ -97,7 +97,7 @@ export default async function FaqPage({ searchParams }: { searchParams: Promise<
       <LibraryHeader cta={{ href: "/creators/start", label: "Start your story" }} />
       <main className={`${c.page} ${c.terms} ${c.faq}`} lang={lang}>
         <section className={c.block}>
-          <p className={h.eyebrow}>Creator’s Space · Varta Vishva Studio</p>
+          <p className={h.eyebrow}>Varta Vishva · Creator’s Space</p>
           <h1 className={`${c.h2} ${gu}`}>{hd.title}</h1>
           <p className={`${c.text} ${gu}`}>{hd.lede}</p>
           <p className={c.small}>

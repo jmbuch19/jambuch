@@ -55,6 +55,42 @@ export default async function CreatorsPage() {
           </div>
         </section>
 
+        {/* StudioSaathi intro (draft, 30 Nov 2026, branch only until the owner approves the copy).
+            Names and lines: docs/CREATORS_SPACE_BRIEF.md §0A; drafts and Hindi: docs/STUDIOSAATHI_COPY.md.
+            A text wordmark only: no logo until one is approved. */}
+        <section className={`${c.block} ${c.saathi}`} aria-labelledby="saathi">
+          <p className={h.eyebrow}>Varta Vishva · Creator’s Space</p>
+          <h2 id="saathi" className={c.wordmark}>
+            StudioSaathi
+            <span lang="gu" className={`gu ${c.wordmarkGu}`}>
+              સ્ટુડિયોસાથી
+            </span>
+          </h2>
+          <p className={c.mainLine}>Your story. Our company.</p>
+          <p lang="gu" className={`gu ${c.mainLineGu}`}>
+            તમારી વાર્તા, અમારો સાથ.
+          </p>
+          <p className={c.lede}>
+            StudioSaathi is your production companion in Varta Vishva’s Creator’s Space. It turns your story into an
+            audio play or an illustrated video, from start to finish, guiding you at each step and asking for your OK at
+            each one.
+          </p>
+          <p lang="gu" className={`gu ${c.text}`}>
+            સ્ટુડિયોસાથી એટલે વાર્તા વિશ્વના ક્રિએટર્સ સ્પેસમાં આપનો નિર્માણ-સાથી: આપની વાર્તાને શ્રાવ્ય નાટક કે ચિત્રમય
+            વિડિયો સુધી પહોંચાડે, દરેક પગલે માર્ગદર્શન આપે અને આપની સંમતિ લે.
+          </p>
+          <div className={c.lockups}>
+            <p className={c.lockup}>
+              You pen the page, Saathi sets the stage.
+              <span className={c.whisper}>From word to screen, together</span>
+            </p>
+            <p lang="gu" className={`gu ${c.lockup}`}>
+              લખો તમે, જીવંત કરે સાથી.
+              <span className={c.whisperGu}>શબ્દથી સ્ક્રીન સુધી, સાથે</span>
+            </p>
+          </div>
+        </section>
+
         <section className={c.block} aria-labelledby="make">
           <h2 id="make" className={c.h2}>
             What we make
