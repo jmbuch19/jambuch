@@ -47,9 +47,6 @@ The owner: "product under the space under the universe of Varta Vishva". Source:
   TOGETHER / «શબ્દથી સ્ક્રીન સુધી, સાથે». The Hindi lockup and the Hindi definition are
   drafts until the owner approves them (`docs/STUDIOSAATHI_COPY.md`).
 - The Ramayana videos are unchanged: no StudioSaathi or Varta Vishva lines are added to them.
-- **English pages: Gujarati in English letters** (owner, 30 Nov 2026). A Gujarati line on an
-  English page is transliterated ("Tamari varta, amaro saath."), in italics, `lang="gu-Latn"`.
-  The Gujarati versions of pages keep the Gujarati script. Do not change the Gujarati text itself.
 
 ---
 

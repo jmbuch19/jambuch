@@ -606,9 +606,9 @@
   gap: 4px 16px;
 }
 
-/* Gujarati lines on English pages, in English letters (owner, 30 Nov 2026). */
-.translit {
-  font-style: italic;
+.wordmarkGu {
+  font-size: 0.6em;
+  color: var(--saffron);
 }
 
 .mainLine {
