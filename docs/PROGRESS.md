@@ -48,6 +48,16 @@ Still the owner's call (not changed):
    «તમારી» in the main line vs «આપની» in the definition (`docs/STUDIOSAATHI_COPY.md`).
 4. The definition says "audio play", the rest of `/creators` says "audio story". Kept as offered.
 
+Later the same day (owner): "should not use native Gujarati everywhere. A transliteration is fine
+wherever possible"; then "Do not change Gujarati text altogether and script".
+- English `/creators`: every Gujarati-script line is now in English letters (hero line, main line,
+  lockup and whisper, the directors card); the Gujarati wordmark and the long Gujarati definition
+  are off the English page. Gujarati pages (FAQ `?lang=gu`, the question flow, the terms) unchanged.
+- Owner's note: in Gujarati, audio is «ઓડિયો», not «ધ્વનિ». Checked: the site has no «ધ્વનિ» for
+  audio; each one means "sound" (sound effects), and one is the voice name Dhwani. The site writes
+  «ઑડિયો» (10 times). Per the owner's later note, no Gujarati text was changed. The offered GU
+  definition and the podcast description say «શ્રાવ્ય નાટક» (audio play): left for the owner.
+
 ## 27 Nov 2026 — decision board referenced in the brief (§6K)
 
 - Brief §6K added: the creator dashboard follows the engine repo's `docs/decision-board.md`

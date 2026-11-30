@@ -44,11 +44,26 @@ One word in running text. Studio·Saathi (middle dot) only inside a designed log
   - B, close to the English (pen and stage): कलम आपकी, मंच साथी का।
   - Whisper, both options: शब्द से स्क्रीन तक, साथ-साथ
 
+## English pages: Gujarati in English letters (owner, 30 Nov 2026)
+
+On English pages, a Gujarati line is written in English letters (transliteration), not in
+Gujarati script. The Gujarati versions of pages keep the Gujarati script, unchanged. The owner
+also said not to change the Gujarati text itself.
+
+| On the English page | Gujarati original |
+|---|---|
+| Tamari varta, amaro saath. | main line (GU above) |
+| Lakho tame, jivant kare Saathi. | lockup (GU above) |
+| Shabdthi screen sudhi, saathe | whisper (GU above) |
+| Tamari varta — sambhalay ane dekhay. | hero line of /creators |
+| Varta Vishva digdarshako dvara | the directors card |
+
 ## Where it sits on /creators (branch only)
 
 A section right under the hero: eyebrow "Varta Vishva · Creator's Space", the text wordmark
-StudioSaathi (Gujarati beside it), the main line, the definition (EN + GU), then the two lockup
-cards (EN, GU) with the whisper under each. Site colours and fonts only; no logo, no Baloo fonts,
+StudioSaathi, the main line with its Gujarati in English letters, the English definition (the
+Gujarati definition is left for the Gujarati page), then the two lockup cards (EN, and GU in
+English letters) with the whisper under each. Transliterated lines are in italics. Site colours and fonts only; no logo, no Baloo fonts,
 since the logo and its palette are not approved. Hindi is not shown: the page has no Hindi yet.
 
 ## Questions for the owner

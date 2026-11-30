@@ -37,8 +37,10 @@ export default async function CreatorsPage() {
         <section className={c.hero}>
           <p className={h.eyebrow}>Creator’s Space · a paid studio service</p>
           <h1 className={c.title}>Your story, heard and seen.</h1>
-          <p className={`gu ${c.titleGu}`} lang="gu">
-            તમારી વાર્તા — સંભળાય અને દેખાય.
+          {/* English page: Gujarati lines in English letters (owner, 30 Nov 2026). The Gujarati
+              script stays for the Gujarati versions of pages. */}
+          <p className={`${c.titleGu} ${c.translit}`} lang="gu-Latn">
+            Tamari varta — sambhalay ane dekhay.
           </p>
           <p className={c.lede}>
             Send us your story in Gujarati, Hindi or English. We turn it into a narrated audio story or an illustrated
@@ -62,31 +64,24 @@ export default async function CreatorsPage() {
           <p className={h.eyebrow}>Varta Vishva · Creator’s Space</p>
           <h2 id="saathi" className={c.wordmark}>
             StudioSaathi
-            <span lang="gu" className={`gu ${c.wordmarkGu}`}>
-              સ્ટુડિયોસાથી
-            </span>
           </h2>
           <p className={c.mainLine}>Your story. Our company.</p>
-          <p lang="gu" className={`gu ${c.mainLineGu}`}>
-            તમારી વાર્તા, અમારો સાથ.
+          <p lang="gu-Latn" className={`${c.mainLineGu} ${c.translit}`}>
+            Tamari varta, amaro saath.
           </p>
           <p className={c.lede}>
             StudioSaathi is your production companion in Varta Vishva’s Creator’s Space. It turns your story into an
             audio play or an illustrated video, from start to finish, guiding you at each step and asking for your OK at
             each one.
           </p>
-          <p lang="gu" className={`gu ${c.text}`}>
-            સ્ટુડિયોસાથી એટલે વાર્તા વિશ્વના ક્રિએટર્સ સ્પેસમાં આપનો નિર્માણ-સાથી: આપની વાર્તાને શ્રાવ્ય નાટક કે ચિત્રમય
-            વિડિયો સુધી પહોંચાડે, દરેક પગલે માર્ગદર્શન આપે અને આપની સંમતિ લે.
-          </p>
           <div className={c.lockups}>
             <p className={c.lockup}>
               You pen the page, Saathi sets the stage.
               <span className={c.whisper}>From word to screen, together</span>
             </p>
-            <p lang="gu" className={`gu ${c.lockup}`}>
-              લખો તમે, જીવંત કરે સાથી.
-              <span className={c.whisperGu}>શબ્દથી સ્ક્રીન સુધી, સાથે</span>
+            <p lang="gu-Latn" className={`${c.lockup} ${c.translit}`}>
+              Lakho tame, jivant kare Saathi.
+              <span className={c.whisperGu}>Shabdthi screen sudhi, saathe</span>
             </p>
           </div>
         </section>
@@ -139,8 +134,8 @@ export default async function CreatorsPage() {
             </article>
             <article className={c.card}>
               <h3>Varta Vishva Directors</h3>
-              <p lang="gu" className="gu">
-                વાર્તા વિશ્વ દિગ્દર્શકો દ્વારા
+              <p lang="gu-Latn" className={c.translit}>
+                Varta Vishva digdarshako dvara
               </p>
               <p>
                 One of our directors calls you within 2 days, then directs your story scene by scene: every voice, sound,
