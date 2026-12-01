@@ -16,7 +16,8 @@ export type FlowSettings = {
   claude_cap_usd: number;
   voice_notes: boolean;
   max_plan_rounds: number;
-  max_followup_rounds: number;
+  max_followup_rounds: number; // before 1 Dec 2026: rounds of up to 5 questions (unused now)
+  max_saathi_questions: number; // Saathi asks one question at a time, at most this many (owner, 1 Dec 2026)
   examples: Record<string, string>;
   payments_enabled: boolean; // off until the before-launch list (brief §2) is done
   // Owner's decision, 25 Nov 2026: the reviewer checks the first 10 orders and every Premium
@@ -46,6 +47,7 @@ export const FLOW_DEFAULTS: FlowSettings = {
   voice_notes: false,
   max_plan_rounds: 3,
   max_followup_rounds: 2,
+  max_saathi_questions: 5,
   examples: {},
   payments_enabled: false,
   review: { first_orders_reviewed: 10, premium_always: true, audit_every: 5 },
@@ -111,7 +113,8 @@ export function usd(u: Usage, prices: ClaudePrices | null) {
   // Unknown price: count it at Opus input/output so the cap still bites.
   const input = m?.input ?? 5;
   const output = m?.output ?? 25;
-  return (u.input * input + u.output * output) / 1_000_000;
+  // Cache writes cost 1.25× input; reads at most 0.1× (0.05× on Opus 5.5: counted high, so the cap bites).
+  return (u.input * input + (u.cacheWrite ?? 0) * input * 1.25 + (u.cacheRead ?? 0) * input * 0.1 + u.output * output) / 1_000_000;
 }
 
 // Collects the usage of one step's calls, then writes it to the row.
@@ -198,6 +201,20 @@ export function followupsText(d: Draft) {
   return d.followups
     .flatMap((r) => r.questions.map((q) => `Q: ${q.question}\nA: ${r.answers[q.id] === "__decide" ? "You decide" : r.answers[q.id] || "(skipped)"}`))
     .join("\n\n");
+}
+
+// Saathi's reading of the story, for the plan (owner, 1 Dec 2026). Quotes were checked against the story.
+export function judgmentText(d: Draft) {
+  const j = d.judgment;
+  if (!j) return "";
+  return [
+    `Genre: ${j.primary_genre}${j.secondary_genres.length ? ` (also ${j.secondary_genres.join(", ")})` : ""} · tone: ${j.tone} · when and where: ${j.period_place} · suitable for: ${j.suitable_for} · confidence ${j.confidence.toFixed(2)}`,
+    ...j.supporting_quotes.map((q) => `Proof: “${q.quote}” — ${q.why}`),
+    ...j.counter_quotes.map((q) => `Against: “${q.quote}” — ${q.why}`),
+    ...j.tonal_pivots.map((p) => `Turns from ${p.from} to ${p.to} at: “${p.quote}”`),
+    ...j.must_land_moments.map((m) => `Must land (${m.kind}): “${m.quote}”`),
+    ...j.for_you_decide.map((x) => `Writer left “${x.choice}” to us: ${x.proposal}. Why: ${x.why}`),
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------- quote
@@ -318,6 +335,9 @@ export function orderPack(r: PackRow, d: Draft, consents: { terms_version: strin
     reference_images: d.pictures,
     pronunciation: d.pronunciation.map((p) => ({ ...p, audio_r2_key: null })),
     followup_answers_quoted: d.followups.flatMap((rd) => rd.questions.map((q) => ({ q: q.question, a: rd.answers[q.id] ?? "" }))),
+    // Saathi's reading (1 Dec 2026): genre, tone, audience, turns and must-land moments, each with
+    // an exact quote checked against the story; the engine's production cards start from this.
+    saathi_judgment: d.judgment ?? null,
     approved_plan_r2_key: r.plan_version ? `creators/${r.id}/plan-${r.plan_version}.md` : null,
     approved_script_r2_key: null,
     budget: {

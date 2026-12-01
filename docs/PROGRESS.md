@@ -1,5 +1,31 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 — Saathi reads with proof, one question at a time (branch `saathi-reads`)
+
+The owner shared a full StudioSaathi prompt (identity, doctrine, 4 stages, JSON contract) and, on
+review, said: "Go ahead, one question at a time". Built on top of `saathi-explains`:
+- **`saathiRead`** replaces the old follow-up rounds (up to 5 questions at once): the first call
+  judges the story (genre, tone, when and where, suitable for, confidence, 2–4 proof quotes and up to
+  2 against, tonal pivots, must-land moments, proposals for "You decide" choices, pronunciation) and
+  asks at most one question; each later call asks at most one more. Limit
+  `creators.flow.max_saathi_questions`, default 5. Each question carries Saathi's one-line reason,
+  shown to the writer ("Why Saathi asks: …").
+- **Quotes checked in code** (`quoteIn`): any quote not found in the story is dropped.
+- **Kept from the old instructions, missing from the shared prompt:** untrusted story, no price or
+  dates, level limits, what we can't make, "we" voice, everyday Gujarati and Hindi, Hindi itself.
+- **Plan:** gets the reading as `<judgment>`, plus the doctrine ("sounds are the soul of the story",
+  "abruptness kills joy"), the genre playbooks, gentle handling for children and family, dialect
+  authenticity; up to 500 words (was 450).
+- **Order pack:** `saathi_judgment` for the engine. Admin request page shows the reading (low
+  confidence marked) and each question's reason.
+- **Cost:** the instructions and story are prompt-cached between questions; the meter now counts
+  cache writes (1.25×) and reads (0.1×, counted high) so the per-draft cap stays honest.
+- **Engine part (Production Cards, stage 4):** not built here; handoff for the home PC with the
+  owner's playbooks and the points to verify (loudness −14 vs −16 LUFS, peak −1 vs −3 dB, ducking
+  depth, numbers as settings): `docs/handoff/2026-12-01-to-home-pc.md`.
+- Not yet run against the live API: the preview has no AI keys. First real run is the owner's next
+  live test after merging.
+
 ## 30 Nov 2026 — StudioSaathi names carried to the website (office PC, branch `studiosaathi`)
 
 Source: `jambuch-audio-pilot/docs/decisions.md`, every 29 Nov 2026 section (home PC), and its

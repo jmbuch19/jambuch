@@ -83,7 +83,14 @@ const W: Record<string, L> = {
   chooseMyself: { en: "Choose myself", gu: "હું જાતે પસંદ કરીશ", hi: "मैं खुद चुनूँगा/चुनूँगी" },
   style: { en: "Painting style", gu: "ચિત્રશૈલી", hi: "चित्र शैली" },
   colour: { en: "Colour", gu: "રંગ", hi: "रंग" },
-  thinking: { en: "Thinking about your story…", gu: "તમારી વાર્તા વિશે વિચારીએ છીએ…", hi: "आपकी कहानी पर सोच रहे हैं…" },
+  thinking: { en: "Saathi is reading your story…", gu: "સાથી તમારી વાર્તા વાંચે છે…", hi: "साथी आपकी कहानी पढ़ रहा है…" },
+  qNum: { en: "Saathi’s question {n}", gu: "સાથીનો પ્રશ્ન {n}", hi: "साथी का सवाल {n}" },
+  whyAsk: { en: "Why Saathi asks: {s}", gu: "સાથી કેમ પૂછે છે: {s}", hi: "साथी क्यों पूछ रहा है: {s}" },
+  oneByOne: {
+    en: "Saathi asks one question at a time, only while something important about your story is still open.",
+    gu: "સાથી એક વખતે એક જ પ્રશ્ન પૂછે છે, ફક્ત તમારી વાર્તા વિશે કંઈ મહત્વનું બાકી હોય ત્યાં સુધી.",
+    hi: "साथी एक बार में एक ही सवाल पूछता है, सिर्फ़ तब तक जब तक आपकी कहानी के बारे में कुछ ज़रूरी बाकी हो।",
+  },
   name: { en: "Name", gu: "નામ", hi: "नाम" },
   role: { en: "Role", gu: "ભૂમિકા", hi: "भूमिका" },
   main: { en: "Main", gu: "મુખ્ય", hi: "मुख्य" },
@@ -918,11 +925,17 @@ export function FollowUpsStep({ id, lang, cd, setCd, onDone, onFinal }: StepProp
 
   if (!cd.followups_done && round?.questions.length) {
     const ready = round.questions.every((q) => picks[q.id] || own[q.id]?.trim());
+    // One question at a time (owner, 1 Dec 2026), with Saathi's reason for asking it.
+    const n = cd.followups.reduce((k, rd) => k + rd.questions.length, 0);
     return (
       <>
+        <p className={c.small}>
+          {w("qNum", lang, { n })} · {w("oneByOne", lang)}
+        </p>
         {round.questions.map((q) => (
           <fieldset key={q.id} className={c.consent}>
             <legend>{q.question}</legend>
+            {q.why && <p className={c.formNote}>{w("whyAsk", lang, { s: q.why })}</p>}
             <div className={c.opts}>
               {[...q.options, "__decide"].map((o) => (
                 <button key={o} type="button" className={`${c.opt} ${picks[q.id] === o ? c.optOn : ""}`} onClick={() => setPicks({ ...picks, [q.id]: o })}>

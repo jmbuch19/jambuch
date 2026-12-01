@@ -238,6 +238,45 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               </ul>
             </>
           )}
+          {draft.judgment && (
+            <>
+              <h2 className={a.gapTop}>StudioSaathi’s reading</h2>
+              <p>
+                {draft.judgment.primary_genre}
+                {draft.judgment.secondary_genres.length ? ` (also ${draft.judgment.secondary_genres.join(", ")})` : ""} · {draft.judgment.tone} ·{" "}
+                {draft.judgment.period_place} · suitable for <b>{draft.judgment.suitable_for}</b> · confidence {draft.judgment.confidence.toFixed(2)}
+                {draft.judgment.confidence < 0.78 && <b> (low: check the plan)</b>}
+              </p>
+              <ul>
+                {draft.judgment.supporting_quotes.map((q, i) => (
+                  <li key={`s${i}`}>
+                    Proof: “{q.quote}” <span className={a.mutedSmall}>{q.why}</span>
+                  </li>
+                ))}
+                {draft.judgment.counter_quotes.map((q, i) => (
+                  <li key={`c${i}`}>
+                    Against: “{q.quote}” <span className={a.mutedSmall}>{q.why}</span>
+                  </li>
+                ))}
+                {draft.judgment.tonal_pivots.map((p, i) => (
+                  <li key={`p${i}`}>
+                    Turns {p.from} → {p.to}: “{p.quote}”
+                  </li>
+                ))}
+                {draft.judgment.must_land_moments.map((m, i) => (
+                  <li key={`m${i}`}>
+                    Must land ({m.kind}): “{m.quote}”
+                  </li>
+                ))}
+                {draft.judgment.for_you_decide.map((x, i) => (
+                  <li key={`d${i}`}>
+                    Left to us, “{x.choice}”: {x.proposal} <span className={a.mutedSmall}>{x.why}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className={a.mutedSmall}>Every quote above was checked against the story; any Saathi could not show exactly was dropped.</p>
+            </>
+          )}
           {!!draft.followups.length && (
             <>
               <h2 className={a.gapTop}>StudioSaathi’s questions</h2>
@@ -246,6 +285,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                   rd.questions.map((q) => (
                     <li key={q.id}>
                       {q.question}
+                      {q.why && <span className={a.mutedSmall}> (why: {q.why})</span>}
                       <br />
                       <b>{rd.answers[q.id] === "__decide" ? "You decide" : rd.answers[q.id] || "(no answer)"}</b>
                     </li>

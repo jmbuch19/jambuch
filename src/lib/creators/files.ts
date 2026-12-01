@@ -1,5 +1,6 @@
 import "server-only";
 import { deleteForever, listPrivate, readPrivate, uploadPrivate } from "@/lib/r2";
+import type { Judgment } from "./claude";
 
 // A request's creative files in the private R2 bucket (docs/CREATORS_SPACE_BRIEF.md §6B,
 // §6H; docs/CREATORS_QUESTION_FLOW.md §13). Nothing here is public, and none of it is
@@ -31,7 +32,8 @@ export type Character = {
   sacred: "" | "show_face" | "symbols_only";
 };
 
-export type FollowUpQ = { id: string; topic: string; question: string; options: string[] };
+// "why": Saathi's one sentence on why it asks (owner, 1 Dec 2026). One question per round since then.
+export type FollowUpQ = { id: string; topic: string; question: string; options: string[]; why?: string };
 export type FollowUpRound = { questions: FollowUpQ[]; answers: Record<string, string> };
 export type Episode = { start: number; title: string };
 export type LookSuggestion = { style: string; colour: string; reason: string };
@@ -46,6 +48,7 @@ export type Draft = {
   followups: FollowUpRound[];
   followups_done: boolean;
   pronunciation: Pronunciation[];
+  judgment?: Judgment | null; // Saathi's reading of the story, quotes checked (stage 7)
   episodes: Episode[];
   pictures: string[]; // keys under ref/
   flagged: boolean; // the firewall saw instruction-like text somewhere

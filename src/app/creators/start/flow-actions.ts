@@ -11,7 +11,7 @@ import { signedPrivateUrl, uploadPrivate } from "@/lib/r2";
 import {
   claudeReady,
   episodeTitles,
-  followUpRound,
+  saathiRead,
   screenStory,
   fixSuggestions,
   FIXABLE,
@@ -46,6 +46,7 @@ import {
   claudePrices,
   flowSettings,
   followupsText,
+  judgmentText,
   makeQuote,
   meterFor,
   notesText,
@@ -812,9 +813,12 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
       d.flagged ||= c.flagged;
     }
   }
-  const lastAsked = !!cur && cur.questions.length > 0;
-  const rounds = d.followups.length;
-  if (d.followups_done || rounds >= settings.max_followup_rounds || (rounds > 0 && !lastAsked)) {
+  // One question at a time (owner, 1 Dec 2026): each round holds at most one question. The first
+  // call also reads and judges the whole story; later calls only decide whether one more question
+  // is worth asking. Done when Saathi has nothing important left, or at the setting's limit.
+  const asked = d.followups.reduce((n, rd) => n + rd.questions.length, 0);
+  const lastEmpty = !!cur && cur.questions.length === 0;
+  if (d.followups_done || lastEmpty || asked >= settings.max_saathi_questions) {
     d.followups_done = true;
     await saveDraft(id, d);
     await update(id, { state: "questions", current_step: "followups" });
@@ -828,32 +832,35 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
   const story = await readStory(id);
   const { notes } = cleanNotes(d.text);
   const level = String(r.answers.level ?? "standard");
-  const m = meterFor(`followups_${rounds + 1}`, prices);
+  const m = meterFor(`saathi_q${asked + 1}`, prices);
   let got = null;
   try {
-    got = await followUpRound({
+    got = await saathiRead({
       story,
       choices: choicesText(r.answers, ctxOf(r, d)) + (d.characters.length ? `\nCharacters:\n${charactersText(d.characters)}` : ""),
       notes: notesText({ ...d, text: notes }),
       previous: d.followups.flatMap((rd) => rd.questions.map((q) => ({ question: q.question, answer: rd.answers[q.id] === "__decide" ? "You decide" : rd.answers[q.id] ?? "" }))),
+      judgment: d.judgment ?? null,
       lang: uiLang(r.answers),
-      round: rounds + 1,
+      asked,
+      maxQuestions: settings.max_saathi_questions,
       limits: `${level} level: about ${level === "premium" ? "1 picture per 28 seconds" : level === "standard" ? "1 picture per 50 seconds" : "1 picture or none"}; up to ${LEVEL_LIMITS[level]?.characters ?? 3} character voices`,
       meter: m.meter,
     });
   } catch (e) {
-    console.error("creators follow-ups failed:", e instanceof Error ? e.message : e);
+    console.error("creators saathi read failed:", e instanceof Error ? e.message : e);
   }
   await m.save(id, r.claude_cost);
   if (!got) {
-    // No questions is a fine outcome; a failed call just moves on to the plan.
+    // No answer is not a failure for the writer: the plan follows from their own choices.
     d.followups_done = true;
     await saveDraft(id, d);
     return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
   }
-  d.followups.push({ questions: got.questions.map((q, i) => ({ id: `r${rounds + 1}q${i + 1}`, ...q })), answers: {} });
-  if (!d.pronunciation.length) d.pronunciation = got.pronunciation;
-  if (!got.questions.length) d.followups_done = true;
+  if (got.judgment) d.judgment = got.judgment;
+  if (!d.pronunciation.length && got.pronunciation.length) d.pronunciation = got.pronunciation;
+  d.followups.push({ questions: got.question ? [{ id: `q${asked + 1}`, ...got.question }] : [], answers: {} });
+  if (!got.question) d.followups_done = true;
   await saveDraft(id, d);
   await update(id, { state: "questions", current_step: "followups" });
   return { rounds: d.followups, done: d.followups_done, pronunciation: d.pronunciation };
@@ -949,6 +956,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
       notes: notesText({ ...d, text: notes }),
       characters: charactersText(d.characters),
       followups: followupsText(d),
+      judgment: judgmentText(d),
       facts,
       lang: uiLang(r.answers),
       change: changeText?.text,

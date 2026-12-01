@@ -985,6 +985,26 @@ use the worst case for every step whose `batch` flag is on.
 
 ## 6A. Autopilot mode (the team stays out unless needed)
 
+### StudioSaathi reads the story, one question at a time (owner's decision, 1 Dec 2026)
+After the content check and the questionnaire, Saathi (`saathiRead` in `src/lib/creators/claude.ts`):
+- **Reads and judges** the whole story: genre (one main, up to two more), tone, when and where, who it
+  suits (children / family / general / mature), a confidence score, **2–4 exact quotes as proof** and
+  up to 2 against, the **places where the story turns** (comedy to grief…), the **must-land
+  moments** (punchline, reveal, death, devotional climax), and a proposal with reasons for each
+  choice the writer left as "You decide". **Code checks every quote against the story** and drops any
+  that isn't there.
+- **Asks one question at a time**, each with one sentence on why, only while something important is
+  open: choices that disagree with the story, a turn the choices don't cover, an unsure reading, and
+  the earlier triggers (dialect, endings, few pictures, children and hard scenes…). At most
+  `creators.flow.max_saathi_questions` (default 5). No question: straight to the plan.
+- The **plan** uses the reading, with the doctrine ("sounds are the soul of the story…", "abruptness
+  kills joy"), the comedy / drama / suspense playbooks, gentle handling for children and family, and
+  dialect authenticity. The reading goes into the order pack (`saathi_judgment`) for the engine,
+  whose Production Cards are the home PC's work (`docs/handoff/2026-12-01-to-home-pc.md`).
+- Same hard rules as every Saathi call: story is untrusted data, no price or dates, nothing beyond
+  the level, "we" voice, everyday Gujarati and Hindi. The story is prompt-cached between questions;
+  the cost meter counts cached tokens.
+
 ### StudioSaathi's chat on /creators (switch `studio_saathi`)
 A chat panel (Claude API) beside the order form that talks with the writer:
 explains the bouquet, reads the uploaded story, suggests a package, style,
