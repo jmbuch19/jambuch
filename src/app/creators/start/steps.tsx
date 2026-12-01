@@ -128,6 +128,11 @@ const W: Record<string, L> = {
   pronHelp: { en: "Correct any guide that is wrong; leave it empty if you’re unsure. This list goes into your script.", gu: "ખોટું માર્ગદર્શન સુધારો; ખાતરી ન હોય તો ખાલી રાખો. આ યાદી સ્ક્રિપ્ટમાં જશે.", hi: "गलत मार्गदर्शन सुधारें; पक्का न हो तो खाली छोड़ें। यह सूची स्क्रिप्ट में जाएगी।" },
   writingPlan: { en: "Writing your creative plan… (up to a minute)", gu: "તમારો ક્રિએટિવ પ્લાન લખીએ છીએ… (એક મિનિટ સુધી)", hi: "आपकी क्रिएटिव योजना लिख रहे हैं… (एक मिनट तक)" },
   price: { en: "Your fixed price", gu: "તમારી નક્કી કિંમત", hi: "आपकी तय कीमत" },
+  launchPrice: {
+    en: "Launch price, until {u}: our cost only, nothing for our team’s time. From then on, this story would cost {r}.",
+    gu: "લૉન્ચ કિંમત, {u} સુધી: ફક્ત અમારો ખર્ચ, અમારી ટીમના સમયનો કોઈ ચાર્જ નહીં. ત્યાર પછી આ વાર્તાની કિંમત {r} થાય.",
+    hi: "लॉन्च कीमत, {u} तक: सिर्फ़ हमारी लागत, हमारी टीम के समय का कोई चार्ज नहीं। उसके बाद इस कहानी की कीमत {r} होगी।",
+  },
   advance: { en: "{s} now for your sample. If you go ahead after it: {a} in advance (your {s} already counted), then {f} before the final download.", gu: "હમણાં સેમ્પલ માટે {s}. તે પછી આગળ વધો તો: {a} એડવાન્સ (તમારા {s} ગણાઈ ગયા છે), પછી અંતિમ ડાઉનલોડ પહેલાં {f}.", hi: "अभी सैंपल के लिए {s}। उसके बाद आगे बढ़ें तो: {a} अग्रिम (आपके {s} गिने जा चुके हैं), फिर अंतिम डाउनलोड से पहले {f}।" },
   episodesPrice: { en: "For {e} episodes, each paid separately.", gu: "{e} હપ્તા માટે, દરેકનું પેમેન્ટ અલગ.", hi: "{e} कड़ियों के लिए, हर एक का पेमेंट अलग।" },
   delivery: { en: "About {m} minutes. Delivery within {d} days of the advance (at the latest).", gu: "આશરે {m} મિનિટ. એડવાન્સ પછી વધુમાં વધુ {d} દિવસમાં ડિલિવરી.", hi: "लगभग {m} मिनट। अग्रिम के बाद अधिकतम {d} दिनों में डिलीवरी।" },
@@ -154,6 +159,9 @@ const LANG_NAME: Record<string, L> = {
   en: { en: "English", gu: "અંગ્રેજી", hi: "अंग्रेज़ी" },
 };
 const money = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+// "2027-03-31" → "31 March 2027" in the page's language.
+const launchDate = (iso: string, lang: Lang) =>
+  new Date(`${iso}T12:00:00+05:30`).toLocaleDateString(lang === "gu" ? "gu-IN" : lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 export type StepProps = {
   id: string | null;
@@ -1072,6 +1080,12 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
       <div className={c.priceBox}>
         <p>{w("price", lang)}</p>
         <p className={c.bigPrice}>{money(q.total)}</p>
+        {/* An honest launch price: the real end date and the real price after it (owner, 1 Dec 2026). */}
+        {q.launch && q.launch.regular > q.total && (
+          <p className={c.small}>
+            {w("launchPrice", lang, { u: launchDate(q.launch.until, lang), r: money(q.launch.regular) })}
+          </p>
+        )}
         <p>{w("advance", lang, { s: money(q.sample), a: money(q.advance), f: money(q.final) })}</p>
         {q.episodes > 1 && <p>{w("episodesPrice", lang, { e: q.episodes })}</p>}
         <p className={c.small}>{w("delivery", lang, { m: q.minutes, d: q.days })}</p>

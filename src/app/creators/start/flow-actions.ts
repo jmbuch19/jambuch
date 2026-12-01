@@ -897,7 +897,17 @@ export type PlanResult = {
   plan?: string;
   version?: number;
   roundsLeft?: number;
-  quote?: { total: number; sample: number; advance: number; final: number; episodes: number; minutes: number; days: number; directed: boolean };
+  quote?: {
+    total: number;
+    sample: number;
+    advance: number;
+    final: number;
+    episodes: number;
+    minutes: number;
+    days: number;
+    directed: boolean;
+    launch: { until: string; regular: number } | null; // launch price on: its end date and the price after it
+  };
   error?: string;
   stopped?: boolean;
 };
@@ -919,6 +929,8 @@ function quoteSummary(q: Quote, level: string, days: FlowSettings["delivery_days
         ? days.directed[lv] + days.extra_episode.directed * (q.episodes.length - 1)
         : days.studio[lv] + days.extra_episode.studio * (q.episodes.length - 1),
     directed: q.input.service === "directed",
+    // Quotes made before 1 Dec 2026 have no launch field.
+    launch: q.episodes[0]?.launch ? { until: q.episodes[0].launch.until, regular: q.episodes.reduce((a, e) => a + (e.launch?.regular ?? e.price), 0) } : null,
   };
 }
 

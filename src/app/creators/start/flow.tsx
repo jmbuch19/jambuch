@@ -72,7 +72,19 @@ const writeLocal = (l: Local) => {
   }
 };
 
-export default function Flow({ signedIn, initial, voiceNotes }: { signedIn: boolean; initial: FlowInitial; voiceNotes: boolean }) {
+// addonPrices: rupees per add-on from the pricing settings, shown on the add-on options so a writer
+// never ticks a paid extra without seeing its price (owner's live test, 1 Dec 2026).
+export default function Flow({
+  signedIn,
+  initial,
+  voiceNotes,
+  addonPrices = {},
+}: {
+  signedIn: boolean;
+  initial: FlowInitial;
+  voiceNotes: boolean;
+  addonPrices?: Record<string, number>;
+}) {
   const router = useRouter();
   const [id, setId] = useState<string | null>(initial?.id ?? null);
   const [answers, setAnswers] = useState<Answers>(initial?.answers ?? {});
@@ -271,6 +283,7 @@ export default function Flow({ signedIn, initial, voiceNotes }: { signedIn: bool
         screened={screened}
         setScreened={setScreened}
         voiceNotes={voiceNotes}
+        addonPrices={addonPrices}
         cd={cd}
         setCd={setCd}
         go={() => go(nextAfter(answers, q.id))}
@@ -310,6 +323,7 @@ function QuestionBody(p: {
   screened: boolean;
   setScreened: (v: boolean) => void;
   voiceNotes: boolean;
+  addonPrices: Record<string, number>;
   cd: ClientDraft;
   setCd: (d: ClientDraft) => void;
   go: () => void;
@@ -322,7 +336,8 @@ function QuestionBody(p: {
     const cur = answers[q.id] ?? q.default;
     return (
       <div className={c.opts} role="radiogroup" aria-label={t(q.label, lang)}>
-        {q.options!.map((o) => (
+        {/* A second language is never the story's own language (bug of 1 Dec 2026). */}
+        {q.options!.filter((o) => !(q.id === "second_language" && o.id === p.ctx.storyLang)).map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={cur === o.id} className={`${c.opt} ${cur === o.id ? c.optOn : ""}`} onClick={() => answer({ [q.id]: o.id })}>
             <span>{t(o.label, lang)}</span>
             {o.hint && <span className={c.optHint}>{t(o.hint, lang)}</span>}
@@ -337,7 +352,7 @@ function QuestionBody(p: {
     );
   }
 
-  if (q.kind === "multi") return <Multi q={q} lang={lang} value={(answers[q.id] as string[] | undefined) ?? (q.default as string[] | undefined) ?? []} onSave={(v) => answer({ [q.id]: v })} onSkip={() => props.onDone()} />;
+  if (q.kind === "multi") return <Multi q={q} lang={lang} prices={q.id === "voice_addons" ? p.addonPrices : {}} value={(answers[q.id] as string[] | undefined) ?? (q.default as string[] | undefined) ?? []} onSave={(v) => answer({ [q.id]: v })} onSkip={() => props.onDone()} />;
 
   if (q.kind === "text")
     return (
@@ -407,7 +422,21 @@ function QuestionBody(p: {
   return null;
 }
 
-function Multi({ q, lang, value, onSave, onSkip }: { q: Question; lang: Lang; value: string[]; onSave: (v: Answer) => void; onSkip: () => void }) {
+function Multi({
+  q,
+  lang,
+  value,
+  onSave,
+  onSkip,
+  prices = {},
+}: {
+  q: Question;
+  lang: Lang;
+  value: string[];
+  onSave: (v: Answer) => void;
+  onSkip: () => void;
+  prices?: Record<string, number>;
+}) {
   const [picked, setPicked] = useState<string[]>(value);
   const max = q.max ?? q.options!.length;
   return (
@@ -427,6 +456,7 @@ function Multi({ q, lang, value, onSave, onSkip }: { q: Question; lang: Lang; va
               <span>
                 {on ? "✓ " : ""}
                 {t(o.label, lang)}
+                {prices[o.id] ? <b> · +₹{prices[o.id].toLocaleString("en-IN")}</b> : null}
               </span>
               {o.hint && <span className={c.optHint}>{t(o.hint, lang)}</span>}
             </button>

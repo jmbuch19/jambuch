@@ -1,5 +1,27 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (afternoon) — launch price and two pricing bugs (branch `launch-price`)
+
+Owner's live test priced a 5,559-character Gujarati audio at ₹3,299. Why:
+- **₹1,500 exclusive-voice add-on**, ticked on an option that showed no price. Fixed: add-on options
+  show their price from the settings ("+₹1,500").
+- **Bug: second language = the story's own language** (Gujarati twice) was priced and would have
+  been made twice. Fixed: `secondLanguageOf()` ignores it in pricing, the plan text and the order
+  pack, and the page no longer offers the story's own language.
+- Checked: the voice credit price is already $1.65 per 10,000 × the day's rate (`credit_usd_per_1000`);
+  the ₹14 per 1,000 seen in the stored settings is a retired key the code ignores.
+
+**Launch price (owner's decision, 1 Dec 2026):** "launch price ₹999 till 31 March. Cost to cost will
+be fine. No 'human cost' included." Until 31 March 2027 (setting `creators.pricing.launch`),
+studio-made orders cost tools at 1× + the fixed-cost share + add-ons + the payment fee, no review time,
+no margin, never below ₹999. The sample (₹499) and add-on prices stay. Varta Vishva Directors keep
+the regular price. The plan shows "Launch price, until 31 March 2027: our cost only… From then on,
+this story would cost ₹…" (the real regular price, never an invented one; owner agreed not to use a
+"60% off" made-up price). Examples (today's rate): this piece ₹999 (regular ₹1,499); 20,000-character
+audio ₹1,099 (₹2,799); standard illustrated video of 8,000 characters ₹1,199 (₹3,399). On bigger
+orders almost nothing is left after costs; the estimate's 40% retry allowance is the only cushion.
+The owner's test order keeps its old quote (₹3,299).
+
 ## 1 Dec 2026 (afternoon) — fixes from the owner's second live test
 
 - **"Let them continue"** now clears the content check for the new waiting reasons (written

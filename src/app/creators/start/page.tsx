@@ -8,7 +8,7 @@ import ListenButton from "./listen-button";
 import PayButton from "./pay-button";
 import { signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
-import { flowSettings } from "@/lib/creators/flow";
+import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
 import { OPEN_STATES } from "./limits";
 import { BY_ID, type Answers } from "@/lib/creators/questions";
 import h from "../../home.module.css";
@@ -89,7 +89,7 @@ export default async function StartPage() {
       };
     }
   }
-  const settings = await flowSettings();
+  const [settings, pricing] = await Promise.all([flowSettings(), storedPricingSettings()]);
   // Payments open only when switched on in admin and the keys are set (brief §2).
   const payments = settings.payments_enabled && !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
   const others = (requests ?? []).filter((r) => r.id !== open?.id);
@@ -161,7 +161,7 @@ export default async function StartPage() {
             </ul>
           )}
 
-          <Flow key={initial?.id ?? (user ? "signed-in" : "new")} signedIn={!!user} initial={initial} voiceNotes={settings.voice_notes} />
+          <Flow key={initial?.id ?? (user ? "signed-in" : "new")} signedIn={!!user} initial={initial} voiceNotes={settings.voice_notes} addonPrices={pricing.addons_inr} />
         </section>
 
         <p className={c.apart}>

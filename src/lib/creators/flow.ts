@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase-admin";
 import type { Usage } from "./claude";
 import type { Character, Draft, Episode } from "./files";
 import { BY_ID, LEVEL_LIMITS, LEVEL_PRESETS, STYLE_LABELS, COLOUR_LABELS, narrationMinutes, type Answers, type Ctx, type Lang, t } from "./questions";
-import { inputFrom, isDirected, mergePricing, quote, storedPricing, type ClaudePrices, type PricingSettings, type Quote } from "./pricing";
+import { inputFrom, isDirected, mergePricing, quote, secondLanguageOf, storedPricing, type ClaudePrices, type PricingSettings, type Quote } from "./pricing";
 import { usdInr } from "@/lib/fx";
 import { onlyVocabulary } from "./vocabulary";
 import { TERMS_VERSION } from "./terms";
@@ -163,7 +163,7 @@ export function choicesText(a: Answers, ctx: Ctx) {
     `Sound: ${lab("sound", v("sound"))}`,
     `Voices: ${lab("voices", v("voices"))}${(v("voice_addons") as string[] | undefined)?.length ? `; add-ons: ${lab("voice_addons", v("voice_addons"))}` : ""}`,
     `Delivery: ${lab("delivery", v("delivery"))}`,
-    `Second language: ${a.second_language && a.second_language !== "none" ? lab("second_language", v("second_language")) : "none"}`,
+    `Second language: ${secondLanguageOf(a, ctx.storyLang) ? lab("second_language", v("second_language")) : "none"}`,
     `Text: ${a.text_mode === "shape" ? `may be shortened; target ${a.target_minutes === "story" ? "as the story needs" : `${a.target_minutes} minutes`}` : "narrate exactly as written"}${
       a.length_check ? ` (length choice: ${a.length_check})` : ""
     }`,
@@ -290,7 +290,7 @@ export function orderPack(r: PackRow, d: Draft, consents: { terms_version: strin
     engine_version: "engine-v1.0",
     made_at: new Date().toISOString(),
     language: r.language,
-    second_language: a.second_language && a.second_language !== "none" ? a.second_language : null,
+    second_language: secondLanguageOf(a, r.language),
     story_r2_key: `creators/${r.id}/story.txt`,
     origin: { type: v("origin"), credits_block: d.text.credit_name || "" },
     purpose: (a.purpose as string[] | undefined) ?? [],

@@ -65,6 +65,10 @@ export type PricingSettings = {
   // Costs already priced per order (ElevenLabs credits, Claude API tokens) do not belong here.
   fixed_costs: FixedCost[];
   expected_orders_per_month: number;
+  // Launch price (owner's decision, 1 Dec 2026): until `until` (inclusive, India time), studio-made
+  // orders cost their real cost (tools at 1×, the fixed-cost share, add-ons and the payment fee), with
+  // no review time and no margin, never below `minimum_inr`. Directed orders keep the normal price.
+  launch: { until: string; minimum_inr: number };
   fx: FxUsed; // run time only
 };
 
@@ -118,7 +122,16 @@ export const PRICING_DEFAULTS: Omit<PricingSettings, "fx"> = {
   ],
   expected_orders_per_month: 5,
   sample_fee_inr: 499,
+  launch: { until: "2027-03-31", minimum_inr: 999 },
 };
+
+// Is the launch price on today (India time)? A missing or past date means no.
+export function launchOn(s: Pick<PricingSettings, "launch">, now = new Date()) {
+  const until = s.launch?.until;
+  if (!until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) return false;
+  const today = new Date(now.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  return today <= until;
+}
 
 // US$ per million tokens, from `creators.claude_prices` (models → input/output).
 export type ClaudePrices = { models: Record<string, { input: number; output: number }> };
@@ -138,6 +151,7 @@ export function storedPricing(v: unknown): Omit<PricingSettings, "fx"> {
     review_hours: { ...PRICING_DEFAULTS.review_hours, ...(y.review_hours ?? {}) },
     directed_hours: { ...PRICING_DEFAULTS.directed_hours, ...(y.directed_hours ?? {}) },
     directed_retake: { ...PRICING_DEFAULTS.directed_retake, ...(y.directed_retake ?? {}) },
+    launch: { ...PRICING_DEFAULTS.launch, ...(y.launch ?? {}) },
   };
 }
 
@@ -170,7 +184,8 @@ export type Breakdown = {
   review_hours: number;
   fx: FxUsed;
 };
-export type Price = { price: number; advance: number; final: number; breakdown: Breakdown };
+// launch: set while the launch price applies, with the regular price this order will have after it.
+export type Price = { price: number; advance: number; final: number; launch: { until: string; regular: number } | null; breakdown: Breakdown };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -257,19 +272,26 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
   const overhead = overheadPerOrder(s);
   const addons = i.addons.reduce((sum, a) => sum + (s.addons_inr[a as keyof PricingSettings["addons_inr"]] ?? 0), 0);
 
-  let price = 2 * toolCost + hours * s.hourly_inr + addons + overhead;
+  // The regular price, and during the launch the cost-to-cost price (studio-made only).
+  const regularBeforeFee = 2 * toolCost + hours * s.hourly_inr + addons + overhead;
+  const launch = !directed && launchOn(s);
+  let price = launch ? toolCost + addons + overhead : regularBeforeFee;
   price = price / (1 - s.gateway_fee_rate);
-  price = Math.max(price, s.minimum_inr);
+  price = Math.max(price, launch ? s.launch.minimum_inr : s.minimum_inr);
   // "Rounded up to ₹99": up to the next price ending in 99 (₹999, ₹1,099, ₹2,799), so the
   // ₹999 minimum stays ₹999. round_to = 99 → steps of 100 ending in 99.
   const step = s.round_to + 1;
-  price = Math.ceil((price + 1) / step) * step - 1;
+  const roundUp = (p: number) => Math.ceil((p + 1) / step) * step - 1;
+  price = roundUp(price);
+  // What this order will cost after the launch, shown honestly beside the launch price.
+  const regular = launch ? roundUp(Math.max(regularBeforeFee / (1 - s.gateway_fee_rate), s.minimum_inr)) : null;
   const advance = Math.round(price / 2);
 
   return {
     price,
     advance,
     final: price - advance,
+    launch: launch ? { until: s.launch.until, regular: regular! } : null,
     breakdown: {
       minutes: r2(minutes),
       stills,
@@ -283,7 +305,7 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
         other: r2(other),
         buffered: r2(buffered),
         tool_cost: r2(toolCost),
-        review: r2(hours * s.hourly_inr),
+        review: r2(launch ? 0 : hours * s.hourly_inr), // not charged during the launch
         addons,
         overhead: r2(overhead),
         gateway_fee: r2(price * s.gateway_fee_rate),
@@ -314,6 +336,15 @@ export function quote(i: PriceInput, episodeChars: number[], s: PricingSettings,
   return { total, sample, advance, final: total - half, episodes, input: i, made_at: new Date().toISOString() };
 }
 
+// The second language, only when it differs from the story's own language (bug found in the owner's
+// live test, 1 Dec 2026: a Gujarati story with "Gujarati" as its second language was priced, and
+// would have been made, twice).
+export function secondLanguageOf(a: Answers, storyLang: string | null): string | null {
+  const l = String(a.second_language ?? "none");
+  if (l === "none" || !["gu", "hi", "en"].includes(l)) return null;
+  return l === (storyLang ?? String(a.lang ?? "")) ? null : l;
+}
+
 // Varta Vishva Directors: chosen, or Premium (always directed). "assisted" is the old name.
 export const isDirected = (a: Answers) => a.level === "premium" || a.service === "directed" || a.service === "assisted";
 
@@ -336,7 +367,7 @@ export function inputFrom(a: Answers, chars: number, storyLang: string | null, c
     voices: val("voices") === "characters" ? "characters" : "narrator",
     characterVoices,
     delivery: val("delivery") === "plain" ? "plain" : "dramatised",
-    secondLanguage: !!a.second_language && a.second_language !== "none",
+    secondLanguage: !!secondLanguageOf(a, storyLang),
     addons: Array.isArray(a.voice_addons) ? a.voice_addons.map(String) : [],
   };
 }
