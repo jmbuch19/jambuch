@@ -1,5 +1,6 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase-admin";
+import { isAdminEmail } from "@/lib/admin";
 import type { Usage } from "./claude";
 import type { Character, Draft, Episode } from "./files";
 import { BY_ID, LEVEL_LIMITS, LEVEL_PRESETS, STYLE_LABELS, COLOUR_LABELS, narrationMinutes, type Answers, type Ctx, type Lang, t } from "./questions";
@@ -260,12 +261,14 @@ const usedLaunch = (q: unknown) => !!(q as Quote | null)?.episodes?.some((e) => 
 export async function launchBlock(s: PricingSettings, holder?: { userId: string; requestId: string }) {
   if (!holder) return null;
   const db = adminClient();
-  const { data: mine } = await db.from("creator_requests").select("id, quote").eq("user_id", holder.userId).in("state", LAUNCH_HELD).neq("id", holder.requestId);
+  // The admin's own orders are tests (owner, 1 Dec 2026): they never hold a launch place, and are never blocked.
+  const { data: mine } = await db.from("creator_requests").select("id, quote, email").eq("user_id", holder.userId).in("state", LAUNCH_HELD).neq("id", holder.requestId);
+  if ((mine ?? []).some((r) => isAdminEmail(r.email))) return null;
   if ((mine ?? []).filter((r) => usedLaunch(r.quote)).length >= Math.max(1, s.launch.per_writer ?? 1)) return "one_at_a_time" as const;
   const ist = new Date(Date.now() + 5.5 * 3600_000);
   const monthStart = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), 1) - 5.5 * 3600_000).toISOString();
-  const { data: month } = await db.from("creator_requests").select("id, quote").gte("plan_approved_at", monthStart).neq("id", holder.requestId);
-  if ((month ?? []).filter((r) => usedLaunch(r.quote)).length >= (s.launch.monthly_cap ?? 20)) return "month_full" as const;
+  const { data: month } = await db.from("creator_requests").select("id, quote, email").gte("plan_approved_at", monthStart).neq("id", holder.requestId);
+  if ((month ?? []).filter((r) => usedLaunch(r.quote) && !isAdminEmail(r.email)).length >= (s.launch.monthly_cap ?? 20)) return "month_full" as const;
   return null;
 }
 

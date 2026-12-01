@@ -1,5 +1,25 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (night) — short-story pricing, the double name, the sample's cost (branch `fix-byline`)
+
+Owner's live test: a 761-character (1-minute) piece quoted ₹1,799 ("too steep"); the sample read the writer's name
+twice; the sample's ElevenLabs credits showed 0.
+- **Name read twice:** the opening says "Written by …"; the story's own byline under the title was read again.
+  `stripTitle` now also leaves out, at the top only, a line that is just the byline (with "by", «લેખક», «लेखक», a
+  dash) or "title – author". 9 openings tested; a story sentence that mentions the author stays.
+- **Why ₹1,799:** the admin's own earlier test held the launch place ("one at a time"); "own voice" (+₹500); and
+  fixed charges dominated (₹577 running costs at 5 orders a month, ₹500 review whatever the length).
+- **Owner's decisions (a–d):** (a) the admin's own orders never hold a launch place; (b) 30 orders a month for the
+  running-cost share; (c) under 5 minutes, review and running costs scale with length (floor one fifth); (d) ₹499
+  minimum under 2 minutes ("We need to change now seeing the actual costing"). This piece: ₹799 with own voice,
+  ₹499 without (was ₹1,799). Most basic audio now sits at the ₹999 minimum even at the regular price.
+- **Sample and advance:** an advance under ₹100 is folded into the sample (no more "advance ₹1"); a piece whose
+  sample covers the first half goes ahead with a "Go ahead" button and nothing to pay until the download.
+- **Sample cost:** credits now add up over every attempt (`elevenlabs_chars_total`); the report reads that.
+  The earlier sample's first attempt (about 900 credits, ₹14) was not recorded.
+- **Terms:** the summary and the terms page say so (shorter sample price, no advance for very short pieces, ₹499
+  minimum under 2 minutes); TERMS_VERSION 2026-12-01.2. Also "About 1 minute" (never "1 minutes" or "0 minutes").
+
 ## 1 Dec 2026 (night) — finance: the report and the provider rates form
 
 - **Finance and usage** (`/admin/creators/finance`, merged): one row per creation with credits and tokens per provider

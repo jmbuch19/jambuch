@@ -57,6 +57,9 @@ export async function runSampleJob(id: string, mode: "auto" | "manual", opts: { 
 
   const prevCost = (row.sample_cost as Record<string, unknown> | null) ?? {};
   let paidVoices = Number(prevCost.voice_paid_total ?? 0);
+  // ElevenLabs characters billed over every attempt of this order's sample, so a remake never hides the first one's
+  // cost (the finance report reads elevenlabs_chars_total; owner's test, 1 Dec 2026).
+  let spentChars = Number(prevCost.elevenlabs_chars_total ?? prevCost.elevenlabs_chars ?? 0);
   if (paidVoices >= MAX_PAID_VOICES) return wait("cost_cap", `This sample has already paid for ${paidVoices} voice recordings; check it before spending more.`);
 
   const prevState = row.sample_state as string | null;
@@ -72,6 +75,7 @@ export async function runSampleJob(id: string, mode: "auto" | "manual", opts: { 
     try {
       const made = await makeSample({ id, language: row.language, style_tags: row.style_tags ?? [] }, attempt, { fresh: !!opts.fresh && tries === 0, forceVoice: forceNext });
       paidVoices += Number(made.cost.voice_paid ?? 0);
+      spentChars += Number(made.cost.elevenlabs_chars ?? 0);
       // A sent sample's file stays until the request's files are deleted (the writer may still have it open).
       if (lastKey && lastKey !== made.key && !hadSent) await deleteSample(lastKey).catch(() => {});
       lastKey = made.key;
@@ -81,7 +85,7 @@ export async function runSampleJob(id: string, mode: "auto" | "manual", opts: { 
           sample_state: "review",
           sample_key: made.key,
           sample_credits: made.credits,
-          sample_cost: { ...made.cost, attempt, mood: made.plan.mood, voice_paid_total: paidVoices },
+          sample_cost: { ...made.cost, attempt, mood: made.plan.mood, voice_paid_total: paidVoices, elevenlabs_chars_total: spentChars },
           sample_qc: made.qc,
           sample_made_at: now(),
           sample_error: made.qc.pass ? null : `Quality check: ${made.qc.problems.join("; ")}`,

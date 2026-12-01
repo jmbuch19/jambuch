@@ -160,6 +160,7 @@ const W: Record<string, L> = {
     hi: "लॉन्च कीमत, {u} तक: सिर्फ़ हमारी लागत, हमारी टीम के समय का कोई चार्ज नहीं। उसके बाद इस कहानी की कीमत {r} होगी।",
   },
   advance: { en: "{s} now for your sample. If you go ahead after it: {a} in advance (your {s} already counted), then {f} before the final download.", gu: "હમણાં સેમ્પલ માટે {s}. તે પછી આગળ વધો તો: {a} એડવાન્સ (તમારા {s} ગણાઈ ગયા છે), પછી અંતિમ ડાઉનલોડ પહેલાં {f}.", hi: "अभी सैंपल के लिए {s}। उसके बाद आगे बढ़ें तो: {a} अग्रिम (आपके {s} गिने जा चुके हैं), फिर अंतिम डाउनलोड से पहले {f}।" },
+  advanceNone: { en: "{s} now for your sample. If you go ahead after it: nothing more in advance (your {s} covers it), then {f} before the final download.", gu: "હમણાં સેમ્પલ માટે {s}. તે પછી આગળ વધો તો: એડવાન્સ કંઈ નહીં (તમારા {s}માં આવી ગયું), પછી અંતિમ ડાઉનલોડ પહેલાં {f}.", hi: "अभी सैंपल के लिए {s}। उसके बाद आगे बढ़ें तो: अग्रिम कुछ नहीं (आपके {s} में आ गया), फिर अंतिम डाउनलोड से पहले {f}।" },
   episodesPrice: { en: "For {e} episodes, each paid separately.", gu: "{e} હપ્તા માટે, દરેકનું પેમેન્ટ અલગ.", hi: "{e} कड़ियों के लिए, हर एक का पेमेंट अलग।" },
   delivery: { en: "About {m} {mins}. Delivery within {d} days of the advance (at the latest).", gu: "આશરે {m} મિનિટ. એડવાન્સ પછી વધુમાં વધુ {d} દિવસમાં ડિલિવરી.", hi: "लगभग {m} मिनट। अग्रिम के बाद अधिकतम {d} दिनों में डिलीवरी।" },
   directedSample: {
@@ -1135,7 +1136,7 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
             {w(`launchMissed_${q.launch_missed.why}`, lang, { m: q.launch_missed.max_minutes, n: q.minutes, u: launchDate(q.launch_missed.until, lang) })}
           </p>
         )}
-        <p>{w("advance", lang, { s: money(q.sample), a: money(q.advance), f: money(q.final) })}</p>
+        <p>{w(q.advance > 0 ? "advance" : "advanceNone", lang, { s: money(q.sample), a: money(q.advance), f: money(q.final) })}</p>
         {q.episodes > 1 && <p>{w("episodesPrice", lang, { e: q.episodes })}</p>}
         <p className={c.small}>{w("delivery", lang, { m: Math.max(1, q.minutes), mins: Math.max(1, q.minutes) === 1 ? "minute" : "minutes", d: q.days })}</p>
         <p className={c.small}>{w(q.directed ? "directedSample" : "freeSample", lang, { s: money(q.sample) })}</p>

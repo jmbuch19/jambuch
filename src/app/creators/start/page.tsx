@@ -6,7 +6,7 @@ import LibraryHeader from "../../library/header";
 import Flow, { type FlowInitial } from "./flow";
 import ListenButton from "./listen-button";
 import PayButton from "./pay-button";
-import { signOutWriter, withdrawRequest } from "./actions";
+import { goAheadNoAdvance, signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
 import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
 import { OPEN_STATES } from "./limits";
@@ -133,6 +133,16 @@ export default async function StartPage() {
                       ))}
                   {payments && r.state === "submitted" && r.sample_state === "sent" && !!(r.quote as { advance?: number } | null)?.advance && (
                     <PayButton id={r.id} kind="advance" amount={(r.quote as { advance: number }).advance} />
+                  )}
+                  {/* A short piece: the sample fee already covers the first half, so nothing to pay now. */}
+                  {r.state === "submitted" && r.sample_state === "sent" && (r.quote as { advance?: number } | null)?.advance === 0 && (
+                    <form action={goAheadNoAdvance} className={c.inlineForm}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <button type="submit" className={c.linkButton}>
+                        Go ahead with the full story (nothing to pay now; ₹
+                        {((r.quote as { final?: number } | null)?.final ?? 0).toLocaleString("en-IN")} before the download)
+                      </button>
+                    </form>
                   )}
                   {r.state === "sample_due" &&
                     (payments && (r.quote as { sample?: number } | null)?.sample ? (

@@ -71,6 +71,10 @@ export type PricingSettings = {
   // Limits (owner, 1 Dec 2026, "agreed"): stories up to `max_minutes` of narration per part, one
   // launch-priced story in progress per writer, `monthly_cap` launch orders a month (India time).
   launch: { until: string; minimum_inr: number; max_minutes: number; per_writer: number; monthly_cap: number };
+  // Short stories (owner, 1 Dec 2026, after his live test): under `under_minutes` of narration a studio-made order
+  // carries its review time and running-cost share in proportion to its length (never below `floor_share`), and under
+  // `minimum_under_minutes` its minimum is `minimum_inr` instead of the usual minimum (regular and launch alike).
+  short: { under_minutes: number; floor_share: number; minimum_under_minutes: number; minimum_inr: number };
   fx: FxUsed; // run time only
 };
 
@@ -122,7 +126,9 @@ export const PRICING_DEFAULTS: Omit<PricingSettings, "fx"> = {
     { name: "Vercel Pro", amount: 20, currency: "USD", per: "month", share: 1 },
     { name: "Claude Pro (chat + Code), Creator's Space share", amount: 20, currency: "USD", per: "month", share: 0.5 },
   ],
-  expected_orders_per_month: 5,
+  // Owner, 1 Dec 2026: "realistic volume", 30 a month (was 5): the fixed-cost share falls from about ₹577 to ₹96.
+  expected_orders_per_month: 30,
+  short: { under_minutes: 5, floor_share: 0.2, minimum_under_minutes: 2, minimum_inr: 499 },
   sample_fee_inr: 499,
   launch: { until: "2027-03-31", minimum_inr: 999, max_minutes: 15, per_writer: 1, monthly_cap: 20 },
 };
@@ -154,6 +160,7 @@ export function storedPricing(v: unknown): Omit<PricingSettings, "fx"> {
     directed_hours: { ...PRICING_DEFAULTS.directed_hours, ...(y.directed_hours ?? {}) },
     directed_retake: { ...PRICING_DEFAULTS.directed_retake, ...(y.directed_retake ?? {}) },
     launch: { ...PRICING_DEFAULTS.launch, ...(y.launch ?? {}) },
+    short: { ...PRICING_DEFAULTS.short, ...(y.short ?? {}) },
   };
 }
 
@@ -282,8 +289,14 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
         ? s.directed_hours.premium_video
         : s.directed_hours.video
     : (s.review_hours[i.level]?.self_serve ?? 1.5);
-  const hours = baseHours * Math.max(1, minutes / s.review_minutes_base);
-  const overhead = overheadPerOrder(s);
+  // A short studio-made story carries review time and the running-cost share in proportion to its length (owner,
+  // 1 Dec 2026): a 1-minute story a fifth of a 5-minute one, never below the floor. Directed orders are not scaled.
+  const sh = s.short ?? PRICING_DEFAULTS.short;
+  const shortShare = !directed && minutes < sh.under_minutes ? Math.max(sh.floor_share, minutes / sh.under_minutes) : 1;
+  const hours = baseHours * (shortShare < 1 ? shortShare : Math.max(1, minutes / s.review_minutes_base));
+  const overhead = overheadPerOrder(s) * shortShare;
+  // The minimum: lower for a very short piece, regular and launch alike.
+  const shortMinimum = minutes < sh.minimum_under_minutes ? sh.minimum_inr : null;
   const addons = i.addons.reduce((sum, a) => sum + (s.addons_inr[a as keyof PricingSettings["addons_inr"]] ?? 0), 0);
 
   // The regular price, and during the launch the cost-to-cost price (studio-made only).
@@ -297,14 +310,14 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
   const launch = launchPeriod && !missed;
   let price = launch ? toolCost + addons + overhead : regularBeforeFee;
   price = price / (1 - s.gateway_fee_rate);
-  price = Math.max(price, launch ? s.launch.minimum_inr : s.minimum_inr);
+  price = Math.max(price, shortMinimum ?? (launch ? s.launch.minimum_inr : s.minimum_inr));
   // "Rounded up to ₹99": up to the next price ending in 99 (₹999, ₹1,099, ₹2,799), so the
   // ₹999 minimum stays ₹999. round_to = 99 → steps of 100 ending in 99.
   const step = s.round_to + 1;
   const roundUp = (p: number) => Math.ceil((p + 1) / step) * step - 1;
   price = roundUp(price);
   // What this order will cost after the launch, shown honestly beside the launch price.
-  const regular = launch ? roundUp(Math.max(regularBeforeFee / (1 - s.gateway_fee_rate), s.minimum_inr)) : null;
+  const regular = launch ? roundUp(Math.max(regularBeforeFee / (1 - s.gateway_fee_rate), shortMinimum ?? s.minimum_inr)) : null;
   const advance = Math.round(price / 2);
 
   return {
@@ -352,8 +365,14 @@ export function quote(i: PriceInput, episodeChars: number[], s: PricingSettings,
   const total = episodes.reduce((a, p) => a + p.price, 0);
   const half = Math.round(total / 2);
   const fee = i.service === "directed" ? s.directed_sample_fee_inr : s.sample_fee_inr;
-  const sample = Math.min(Math.max(0, Math.round(fee)), half);
-  const advance = half - sample;
+  let sample = Math.min(Math.max(0, Math.round(fee)), half);
+  let advance = half - sample;
+  // An advance under ₹100 is folded into the sample (owner's test, 1 Dec 2026: "advance ₹1" on a ₹999 order), so the
+  // writer pays twice, not three times: the sample, then the rest before the download.
+  if (advance > 0 && advance < 100) {
+    sample = half;
+    advance = 0;
+  }
   return { total, sample, advance, final: total - half, episodes, input: i, made_at: new Date().toISOString() };
 }
 

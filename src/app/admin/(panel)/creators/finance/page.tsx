@@ -79,7 +79,7 @@ export default async function FinancePage() {
     const claudeUsd = Number(r.claude_cost?.usd ?? 0);
     const tokensIn = (r.claude_cost?.calls ?? []).reduce((t, c) => t + (c.input ?? 0), 0);
     const tokensOut = (r.claude_cost?.calls ?? []).reduce((t, c) => t + (c.output ?? 0), 0);
-    const sampleChars = Number(r.sample_cost?.elevenlabs_chars ?? 0);
+    const sampleChars = Number(r.sample_cost?.elevenlabs_chars_total ?? r.sample_cost?.elevenlabs_chars ?? 0); // every attempt
     const sampleCredits = sampleChars * (s.credits_per_char.dramatised ?? 1);
     const actualUsd = claudeUsd + sampleCredits * creditUsd;
     const paid = paidBy.get(r.id) ?? 0;

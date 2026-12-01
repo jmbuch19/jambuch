@@ -93,7 +93,7 @@ export default async function TermsPage() {
             </li>
             <li>
               Every order starts with a 30–60 second sample (₹499; ₹999 with Varta Vishva Directors), made after you
-              approve your creative plan: watermarked, in the story’s first language. The minimum order is ₹999.
+              approve your creative plan: watermarked, in the story’s first language. The minimum order is ₹999, or ₹499 for a story under 2 minutes of narration.
             </li>
             <li>
               A directed work carries the credit “Directed by (the director’s name), Varta Vishva Directors ·

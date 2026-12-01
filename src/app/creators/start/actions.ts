@@ -99,3 +99,17 @@ export async function withdrawRequest(form: FormData) {
   revalidatePath("/creators/start");
 }
 
+// A short piece whose sample fee already covers the first half (advance ₹0, owner's pricing of 1 Dec 2026): after
+// the sample the writer goes ahead with nothing to pay now; the rest is paid before the final download.
+export async function goAheadNoAdvance(form: FormData) {
+  const user = await signedInUser();
+  if (!user) return;
+  const id = String(form.get("id") ?? "");
+  const { data: r } = await adminClient().from("creator_requests").select("user_id, state, sample_state, quote").eq("id", id).maybeSingle();
+  const advance = (r?.quote as { advance?: number } | null)?.advance;
+  if (!r || r.user_id !== user.id || r.state !== "submitted" || r.sample_state !== "sent" || advance !== 0) return;
+  const { buildOrder } = await import("@/lib/creators/orders");
+  await buildOrder(id);
+  revalidatePath("/creators/start");
+}
+
