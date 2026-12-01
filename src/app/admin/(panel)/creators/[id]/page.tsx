@@ -5,7 +5,7 @@ import { readBrief, readDraft, readPlan, readStory } from "@/lib/creators/files"
 import { signedPrivateUrl } from "@/lib/r2";
 import { BY_ID, STYLE_LABELS, COLOUR_LABELS } from "@/lib/creators/questions";
 import type { Quote } from "@/lib/creators/pricing";
-import type { CostLog } from "@/lib/creators/flow";
+import { flowSettings, type CostLog } from "@/lib/creators/flow";
 import { PlanView } from "@/app/creators/start/steps";
 import { isStyleTopic } from "@/lib/creators/claude";
 import { sampleLink } from "@/lib/creators/delivery";
@@ -243,9 +243,11 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <h2 className={a.gapTop}>StudioSaathi’s reading</h2>
               <p>
                 {draft.judgment.primary_genre}
-                {draft.judgment.secondary_genres.length ? ` (also ${draft.judgment.secondary_genres.join(", ")})` : ""} · {draft.judgment.tone} ·{" "}
-                {draft.judgment.period_place} · suitable for <b>{draft.judgment.suitable_for}</b> · confidence {draft.judgment.confidence.toFixed(2)}
-                {draft.judgment.confidence < 0.78 && <b> (low: check the plan)</b>}
+                {draft.judgment.secondary_genres.length ? ` (also ${draft.judgment.secondary_genres.join(", ")})` : ""} · {[draft.judgment.tone].flat().join(", ")} ·{" "}
+                {draft.judgment.period_place} · suitable for{" "}
+                {/* Readings saved before 1 Dec 2026 (evening) used suitable_for and a free-text tone. */}
+                <b>{draft.judgment.audience ?? (draft.judgment as { suitable_for?: string }).suitable_for}</b> · confidence {draft.judgment.confidence.toFixed(2)}
+                {draft.judgment.confidence < (await flowSettings()).saathi_min_confidence && <b> (low: check the plan)</b>}
               </p>
               <ul>
                 {draft.judgment.supporting_quotes.map((q, i) => (
