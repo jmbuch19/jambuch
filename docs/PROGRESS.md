@@ -17,8 +17,9 @@ studio-made orders cost tools at 1× + the fixed-cost share + add-ons + the paym
 no margin, never below ₹999. The sample (₹499) and add-on prices stay. Varta Vishva Directors keep
 the regular price. The plan shows "Launch price, until 31 March 2027: our cost only… From then on,
 this story would cost ₹…" (the real regular price, never an invented one; owner agreed not to use a
-"60% off" made-up price). Examples (today's rate): this piece ₹999 (regular ₹1,499); 20,000-character
-audio ₹1,099 (₹2,799); standard illustrated video of 8,000 characters ₹1,199 (₹3,399). On bigger
+"60% off" made-up price). Examples (today's rate): this piece ₹999 (regular ₹1,499); 10,500-character
+audio, about 15 minutes, ₹999 (₹1,799); standard illustrated video of 8,000 characters ₹1,199 (₹3,399);
+a 20,000-character story is over 15 minutes, so ₹2,799 regular unless split into episodes. On bigger
 orders almost nothing is left after costs; the estimate's 40% retry allowance is the only cushion.
 The owner's test order keeps its old quote (₹3,299).
 
