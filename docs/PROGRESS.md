@@ -65,6 +65,39 @@ Still the owner's call (not changed):
    «તમારી» in the main line vs «આપની» in the definition (`docs/STUDIOSAATHI_COPY.md`).
 4. The definition says "audio play", the rest of `/creators` says "audio story". Kept as offered.
 
+## 1 Dec 2026 — the owner's live test; Saathi explains every decision (branch `saathi-explains`)
+
+Live test (owner, his own Gujarati piece, 5,559 characters, an adaptation with written permission):
+- The **Save my story** button stayed grey: the story title was empty and the page did not say why.
+- **Saathi's content check judged rightly**: "needs_human", others_copyrighted_text, "a long,
+  near-complete adaptation of a published newspaper article… needs a human check of the declared
+  written permission". Cost about $0.03 (Haiku check + Opus fix attempt).
+- **The code then refused it**: the category counted as "fixable", Saathi (rightly) offered no edits,
+  and "no edits" meant refuse. No email to the reviewer, the declared permission never seen, and
+  the writer got a generic "we can't make this story" with no reason (and no email, though the
+  message said "reply to our email").
+
+Fixed on the branch (owner: "Fix this please", 1 Dec 2026):
+- **Declared rights:** a fourth tick for written permission or public domain (the writer takes full
+  responsibility); with only an "others' text" concern, the story goes to the reviewer by email.
+- **needs_human always reaches a person:** no more refusal when Saathi was unsure and had no edit to
+  offer, or after 3 re-checks of an unsure case. Only a plain problem is refused.
+- **Saathi explains** (brief §0B): a "we can make it" note before the questions; the fix page says
+  what next, checks left, how to reach a person, and that the request stays saved; the "a person
+  checks" and "refused" pages give the reason in the writer's language, what happens next, who and
+  how long, how to solve it, and where to start again, with a start-again button after a refusal;
+  both are emailed to the writer too. The content check now also writes its reason in the writer's
+  language.
+- Admin: the evidence page shows the permission tick's words; the list labels the new reasons.
+- **TERMS_VERSION 2026-12-01.1** (the new tick; shown on /creators/terms).
+
+Noted for next (owner's suggestions, 1 Dec 2026):
+- **Saathi suggests 3 titles** when the writer has none: the title becomes optional on the story
+  page; after the content check, Saathi offers 3 titles in the story's language, or the writer types
+  their own (the check must run before any other AI step reads the story).
+- **Say why a button is grey** (for example "Add the story's title to continue").
+- The same five points (brief §0B) for every later decision in the flow.
+
 ## 1 Dec 2026 — merged and live; owner's answers
 
 - `studiosaathi` merged into `main` (fast-forward, b7ac91c) on the owner's word ("Preview seems
