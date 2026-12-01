@@ -49,6 +49,19 @@ be decided in April 2027, with real numbers.
   the page order kept it. Found when the test order reached "purpose" with the check still
   "needs a person". Each step now refuses an unchecked story with Saathi's explanation, and such an
   order always reopens at the boxes to tick.
+## 1 Dec 2026 (evening) — Saathi speaks the engine's words (branch `saathi-vocab`)
+
+The home PC read the handoff against the engine: the Production Cards, the loudness (−16 LUFS,
+−1 dBTP) and the voice-over-background rule (≥ 10 dB) already existed; the handoff's "not built" was
+wrong and is corrected. The one real gap: two Read & Judge formats. Agreed (owner: "go"):
+- The website's reading now uses the engine's lists: 23 genres, 8 tones (one or two), audience
+  `children` / `family` / `adults` (field renamed `audience`), moment kinds punchline / reveal /
+  death / twist / climax / other. Enforced twice: in the answer schema and again in code (unknown
+  words dropped; an unknown genre or audience sets confidence to 0, so the writer is asked).
+- Confidence cut-off 0.6 on both sides, as a setting (`saathi_min_confidence`); the admin page's
+  "low" uses it.
+- The home PC builds the converter (with its own checks) and the mood map from the reading.
+- Readings from earlier today keep the old shape; the admin page and the plan text read both.
 
 ## 1 Dec 2026 — Saathi reads with proof, one question at a time (branch `saathi-reads`)
 

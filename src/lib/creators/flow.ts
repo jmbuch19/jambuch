@@ -18,6 +18,9 @@ export type FlowSettings = {
   max_plan_rounds: number;
   max_followup_rounds: number; // before 1 Dec 2026: rounds of up to 5 questions (unused now)
   max_saathi_questions: number; // Saathi asks one question at a time, at most this many (owner, 1 Dec 2026)
+  // Below this, Saathi asks the writer about genre or tone, and the reviewer sees "low". The same
+  // cut-off as the engine's MIN_CONFIDENCE in engine/genres.mjs (agreed 1 Dec 2026).
+  saathi_min_confidence: number;
   examples: Record<string, string>;
   payments_enabled: boolean; // off until the before-launch list (brief §2) is done
   // Owner's decision, 25 Nov 2026: the reviewer checks the first 10 orders and every Premium
@@ -48,6 +51,7 @@ export const FLOW_DEFAULTS: FlowSettings = {
   max_plan_rounds: 3,
   max_followup_rounds: 2,
   max_saathi_questions: 5,
+  saathi_min_confidence: 0.6,
   examples: {},
   payments_enabled: false,
   review: { first_orders_reviewed: 10, premium_always: true, audit_every: 5 },
@@ -208,7 +212,7 @@ export function judgmentText(d: Draft) {
   const j = d.judgment;
   if (!j) return "";
   return [
-    `Genre: ${j.primary_genre}${j.secondary_genres.length ? ` (also ${j.secondary_genres.join(", ")})` : ""} · tone: ${j.tone} · when and where: ${j.period_place} · suitable for: ${j.suitable_for} · confidence ${j.confidence.toFixed(2)}`,
+    `Genre: ${j.primary_genre}${j.secondary_genres.length ? ` (also ${j.secondary_genres.join(", ")})` : ""} · tone: ${[j.tone].flat().join(", ")} · when and where: ${j.period_place} · suitable for: ${j.audience ?? (j as { suitable_for?: string }).suitable_for ?? "adults"} · confidence ${j.confidence.toFixed(2)}`,
     ...j.supporting_quotes.map((q) => `Proof: “${q.quote}” — ${q.why}`),
     ...j.counter_quotes.map((q) => `Against: “${q.quote}” — ${q.why}`),
     ...j.tonal_pivots.map((p) => `Turns from ${p.from} to ${p.to} at: “${p.quote}”`),

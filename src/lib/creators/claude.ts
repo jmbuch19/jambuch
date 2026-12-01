@@ -1,6 +1,16 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { ALL_TAGS, VOCABULARY, onlyVocabulary, type StyleTag } from "./vocabulary";
+import {
+  ENGINE_AUDIENCES,
+  ENGINE_GENRES,
+  ENGINE_MOMENTS,
+  ENGINE_TONES,
+  type EngineAudience,
+  type EngineGenre,
+  type EngineMoment,
+  type EngineTone,
+} from "./engine-words";
 
 // Claude for Creator's Space (docs/CREATORS_SPACE_BRIEF.md §6A "Safeguards").
 // Three small jobs, each with a fixed JSON answer shape:
@@ -444,17 +454,19 @@ export async function suggestLooks(story: string, choices: string, lang: string,
 
 export type FlowQuestion = { topic: string; question: string; options: string[]; why?: string };
 export type Quote = { quote: string; why: string };
+// Genres, tones, audience and moment kinds are the engine's own words (engine-words.ts), so the
+// engine can check the reading in its own code without guessing (owner, 1 Dec 2026).
 export type Judgment = {
-  primary_genre: string;
-  secondary_genres: string[];
-  tone: string;
+  primary_genre: EngineGenre;
+  secondary_genres: EngineGenre[];
+  tone: EngineTone[];
   period_place: string;
-  suitable_for: "children" | "family" | "general" | "mature";
+  audience: EngineAudience;
   confidence: number;
   supporting_quotes: Quote[];
   counter_quotes: Quote[];
-  tonal_pivots: { quote: string; from: string; to: string }[];
-  must_land_moments: { quote: string; kind: string }[];
+  tonal_pivots: { quote: string; from: EngineGenre; to: EngineGenre }[];
+  must_land_moments: { quote: string; kind: EngineMoment }[];
   for_you_decide: { choice: string; proposal: string; why: string }[];
 };
 export type SaathiRead = { judgment: Judgment | null; question: FlowQuestion | null; pronunciation: { word: string; say_as: string }[] };
@@ -468,12 +480,12 @@ Our doctrine: sounds are the soul of the story; a strong story is nectar for the
 You do up to two jobs; <task> says which.
 
 1. Read and judge the story (only when <task> asks for the judgment). Read it end to end and decide:
-- primary_genre, at most two secondary_genres, tone, and period_place (when and where it happens);
-- suitable_for: "children", "family", "general" or "mature", judged from the story itself, not from the writer's choices;
+- primary_genre and at most two secondary_genres, each one of the listed genres; tone: one or two of the listed tones; period_place: when and where it happens, in a few words;
+- audience: who the story suits, judged from its content, not from the writer's choices: "children" (fine for young children), "family" (fine for all ages together) or "adults";
 - confidence: 0 to 1, how sure you are of the genre and tone;
 - supporting_quotes: 2 to 4 exact passages that prove your judgment, and counter_quotes: 0 to 2 that point the other way or show complexity, each with one short reason;
-- tonal_pivots: each place where the story changes register (comedy turning to grief, calm turning to suspense…), with an exact passage from where it turns;
-- must_land_moments: the moments that must land (kind: punchline, reveal, death, devotional_climax or other), each with an exact passage;
+- tonal_pivots: each place where the story changes register, as the genre before and after (comedy turning to tragedy, slice-of-life turning to thriller…), with an exact passage from where it turns;
+- must_land_moments: the moments that must land (kind: punchline, reveal, death, twist, climax — including a devotional climax — or other), each with an exact passage;
 - for_you_decide: for each choice in <choices> answered "You decide" or "Not sure", the strongest option for this story and why, in two plain sentences rooted in the text, in the writer's language;
 - pronunciation: names, places and rare words a narrator could get wrong (at most 15): "word" exactly as written, "say_as" a simple guide in the writer's language or roman letters (empty if unsure).
 Every quote is copied character for character from the story, 6 to 30 words, never translated, shortened inside or changed. Code checks each one against the story and drops any that is not there.
@@ -481,7 +493,7 @@ Every quote is copied character for character from the story, 6 to 30 words, nev
 2. Ask at most ONE question: the single most important thing still open, or none. Something is open when:
 - the writer's choices disagree with the story (children chosen for a story with a death or a frightening scene; a funny mood for a story that ends in grief);
 - the story turns register and the choices don't say how to handle the turn;
-- you are not sure of the genre or tone (confidence below about 0.8);
+- you are not sure of the genre or tone (confidence below the cut-off in <task>);
 - an answer would change the plan: a story inside the story (should the inner teller have their own voice?), dialogue in a dialect (read in dialect or standard?), a sad or open ending (music fades to silence or ends with hope?), many places but few pictures at this level (which matter most?), a key object that recurs (show it each time?), time jumps (change the colour for the past?), death, violence or illness for children (show only through symbols?), mixed-language words (which pronunciation?), real places (the real one or a general one?).
 Never ask what <choices>, <notes> or <previous> already answer, and never ask the same thing twice. If nothing important is open, set "question" to null. A question is written in the writer's language, in plain words for someone who is not technical; it points to the exact moment in the story; it has 2 to 4 short options (never a "you decide" option: the page adds it); and "why" is one sentence telling the writer why you ask and how the answer changes the sound or the pictures.
 
@@ -501,28 +513,33 @@ const READ_SCHEMA = {
         {
           type: "object",
           properties: {
-            primary_genre: { type: "string" },
-            secondary_genres: { type: "array", items: { type: "string" } },
-            tone: { type: "string" },
+            primary_genre: { type: "string", enum: [...ENGINE_GENRES] },
+            secondary_genres: { type: "array", items: { type: "string", enum: [...ENGINE_GENRES] } },
+            tone: { type: "array", items: { type: "string", enum: [...ENGINE_TONES] } },
             period_place: { type: "string" },
-            suitable_for: { type: "string", enum: ["children", "family", "general", "mature"] },
+            audience: { type: "string", enum: [...ENGINE_AUDIENCES] },
             confidence: { type: "number" },
             supporting_quotes: { type: "array", items: QUOTE_SCHEMA },
             counter_quotes: { type: "array", items: QUOTE_SCHEMA },
             tonal_pivots: {
               type: "array",
-              items: { type: "object", properties: { quote: { type: "string" }, from: { type: "string" }, to: { type: "string" } }, required: ["quote", "from", "to"], additionalProperties: false },
+              items: {
+                type: "object",
+                properties: { quote: { type: "string" }, from: { type: "string", enum: [...ENGINE_GENRES] }, to: { type: "string", enum: [...ENGINE_GENRES] } },
+                required: ["quote", "from", "to"],
+                additionalProperties: false,
+              },
             },
             must_land_moments: {
               type: "array",
-              items: { type: "object", properties: { quote: { type: "string" }, kind: { type: "string" } }, required: ["quote", "kind"], additionalProperties: false },
+              items: { type: "object", properties: { quote: { type: "string" }, kind: { type: "string", enum: [...ENGINE_MOMENTS] } }, required: ["quote", "kind"], additionalProperties: false },
             },
             for_you_decide: {
               type: "array",
               items: { type: "object", properties: { choice: { type: "string" }, proposal: { type: "string" }, why: { type: "string" } }, required: ["choice", "proposal", "why"], additionalProperties: false },
             },
           },
-          required: ["primary_genre", "secondary_genres", "tone", "period_place", "suitable_for", "confidence", "supporting_quotes", "counter_quotes", "tonal_pivots", "must_land_moments", "for_you_decide"],
+          required: ["primary_genre", "secondary_genres", "tone", "period_place", "audience", "confidence", "supporting_quotes", "counter_quotes", "tonal_pivots", "must_land_moments", "for_you_decide"],
           additionalProperties: false,
         },
       ],
@@ -557,17 +574,29 @@ export function quoteIn(story: string, quote: string) {
 function checkJudgment(j: Judgment, story: string): Judgment {
   const real = <T extends { quote: string }>(list: T[] | undefined, max: number) => (list ?? []).filter((x) => x && quoteIn(story, x.quote)).slice(0, max);
   const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
+  // Only the engine's words pass. An unknown genre on a pivot drops the pivot; an unknown audience
+  // becomes "adults" with confidence 0, so the writer is asked rather than anything being guessed.
+  const genre = (g: unknown): EngineGenre | null => ((ENGINE_GENRES as readonly string[]).includes(String(g)) ? (g as EngineGenre) : null);
+  const audienceOk = (ENGINE_AUDIENCES as readonly string[]).includes(String(j.audience));
+  const primary = genre(j.primary_genre);
   return {
-    primary_genre: clip(j.primary_genre, 60),
-    secondary_genres: (j.secondary_genres ?? []).map((g) => clip(g, 60)).filter(Boolean).slice(0, 2),
-    tone: clip(j.tone, 120),
+    primary_genre: primary ?? "drama",
+    secondary_genres: (j.secondary_genres ?? []).map(genre).filter((g): g is EngineGenre => !!g && g !== primary).slice(0, 2),
+    tone: (j.tone ?? []).filter((t): t is EngineTone => (ENGINE_TONES as readonly string[]).includes(String(t))).slice(0, 2),
     period_place: clip(j.period_place, 160),
-    suitable_for: (["children", "family", "general", "mature"] as const).includes(j.suitable_for) ? j.suitable_for : "general",
-    confidence: Math.min(1, Math.max(0, Number(j.confidence) || 0)),
+    audience: audienceOk ? j.audience : "adults",
+    confidence: primary && audienceOk ? Math.min(1, Math.max(0, Number(j.confidence) || 0)) : 0,
     supporting_quotes: real(j.supporting_quotes, 4).map((x) => ({ quote: clip(x.quote, 400), why: clip(x.why, 200) })),
     counter_quotes: real(j.counter_quotes, 2).map((x) => ({ quote: clip(x.quote, 400), why: clip(x.why, 200) })),
-    tonal_pivots: real(j.tonal_pivots, 6).map((x) => ({ quote: clip(x.quote, 400), from: clip(x.from, 60), to: clip(x.to, 60) })),
-    must_land_moments: real(j.must_land_moments, 8).map((x) => ({ quote: clip(x.quote, 400), kind: clip(x.kind, 40) })),
+    tonal_pivots: real(j.tonal_pivots, 6).flatMap((x) => {
+      const from = genre(x.from);
+      const to = genre(x.to);
+      return from && to ? [{ quote: clip(x.quote, 400), from, to }] : [];
+    }),
+    must_land_moments: real(j.must_land_moments, 8).map((x) => ({
+      quote: clip(x.quote, 400),
+      kind: (ENGINE_MOMENTS as readonly string[]).includes(String(x.kind)) ? x.kind : "other",
+    })),
     for_you_decide: (j.for_you_decide ?? []).slice(0, 10).map((x) => ({ choice: clip(x.choice, 80), proposal: clip(x.proposal, 160), why: clip(x.why, 400) })),
   };
 }
@@ -581,14 +610,16 @@ export async function saathiRead(o: {
   lang: string;
   asked: number; // questions asked so far
   maxQuestions: number;
+  minConfidence: number; // below it Saathi asks about genre or tone (same cut-off as the engine)
   limits: string; // what the level allows (images, voices)
   meter?: Meter;
 }): Promise<SaathiRead | null> {
   const lang = FLOW_LANG[o.lang] ?? "English";
   const first = !o.judgment;
+  const cutoff = `The confidence cut-off is ${o.minConfidence}: below it, ask about the genre or tone.`;
   const task = first
-    ? `Judge the story (job 1), then ask at most one question (job 2). This is question 1 of at most ${o.maxQuestions}.`
-    : `The judgment is done (in <judgment>): set "judgment" to null and "pronunciation" to an empty list. Ask at most one more question (job 2): ${o.asked} asked so far, at most ${o.maxQuestions} in all. Ask only if it matters as much as the earlier ones did.`;
+    ? `Judge the story (job 1), then ask at most one question (job 2). This is question 1 of at most ${o.maxQuestions}. ${cutoff}`
+    : `The judgment is done (in <judgment>): set "judgment" to null and "pronunciation" to an empty list. Ask at most one more question (job 2): ${o.asked} asked so far, at most ${o.maxQuestions} in all. Ask only if it matters as much as the earlier ones did. ${cutoff}`;
   const res = await claude().messages.create({
     model: QUESTION_MODEL,
     max_tokens: 8000,

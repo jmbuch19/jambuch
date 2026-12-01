@@ -860,6 +860,7 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
       lang: uiLang(r.answers),
       asked,
       maxQuestions: settings.max_saathi_questions,
+      minConfidence: settings.saathi_min_confidence,
       limits: `${level} level: about ${level === "premium" ? "1 picture per 28 seconds" : level === "standard" ? "1 picture per 50 seconds" : "1 picture or none"}; up to ${LEVEL_LIMITS[level]?.characters ?? 3} character voices`,
       meter: m.meter,
     });
