@@ -36,6 +36,7 @@ import SignInForm from "./sign-in-form";
 import { CONSENT_LANGS } from "@/lib/creators/terms";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
+import Working from "./working";
 
 // The guided flow (docs/CREATORS_QUESTION_FLOW.md): one question per screen, a progress bar,
 // every answer saved as it is given (this browser + the server), and the cascade from
@@ -442,6 +443,20 @@ function Multi({
   return (
     <>
       <div className={c.opts} role="group" aria-label={t(q.label, lang)}>
+        {/* "I'm not sure. Let my Saathi decide" (owner, 1 Dec 2026): on its own; choosing it clears the others. */}
+        {q.saathiDecide && (
+          <button
+            type="button"
+            aria-pressed={picked.includes("__decide")}
+            className={`${c.opt} ${picked.includes("__decide") ? c.optOn : ""}`}
+            onClick={() => setPicked(picked.includes("__decide") ? [] : ["__decide"])}
+          >
+            <span>
+              {picked.includes("__decide") ? "✓ " : ""}
+              {t(UI.saathiDecide, lang)}
+            </span>
+          </button>
+        )}
         {q.options!.map((o) => {
           const on = picked.includes(o.id);
           return (
@@ -450,8 +465,8 @@ function Multi({
               type="button"
               aria-pressed={on}
               className={`${c.opt} ${on ? c.optOn : ""}`}
-              disabled={!on && picked.length >= max}
-              onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}
+              disabled={!on && picked.filter((x) => x !== "__decide").length >= max}
+              onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked.filter((x) => x !== "__decide"), o.id])}
             >
               <span>
                 {on ? "✓ " : ""}
@@ -531,7 +546,7 @@ function SignInStep({ lang, signedIn, age18, setAge18 }: { lang: Lang; signedIn:
     hi: "हम आपके ईमेल पर एक छोटा कोड भेजते हैं; पासवर्ड की ज़रूरत नहीं। साइन इन से पहले कुछ पढ़ा या बनाया नहीं जाता।",
   };
   const WAIT: Record<Lang, string> = { en: "Signed in. Preparing your request…", gu: "સાઇન ઇન થયું. તમારી રિક્વેસ્ટ તૈયાર કરીએ છીએ…", hi: "साइन इन हो गया। आपकी रिक्वेस्ट तैयार कर रहे हैं…" };
-  if (signedIn && age18) return <p className={c.working}>{WAIT[lang]}</p>;
+  if (signedIn && age18) return <Working text={WAIT[lang]} />;
   return (
     <>
       {!signedIn && <p className={c.text}>{WHY[lang]}</p>}

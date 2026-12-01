@@ -51,6 +51,7 @@ export type Question = {
   max?: number; // multi: most choices allowed
   default?: Answer;
   optional?: boolean; // "Skip if unsure" is shown
+  saathiDecide?: boolean; // multi: "I'm not sure. Let my Saathi decide" (owner, 1 Dec 2026); stored as ["__decide"]
   rows?: number; // text: size of the box
   maxLength?: number; // text
   showIf?: (a: Answers, ctx: Ctx) => boolean;
@@ -628,6 +629,7 @@ export const QUESTIONS: Question[] = [
     stage: 6,
     kind: "multi",
     optional: true,
+    saathiDecide: true,
     label: { en: "What kind of music?", gu: "કેવું સંગીત?", hi: "कैसा संगीत?" },
     options: [
       { id: "music:bansuri", label: { en: "Flute (bansuri)", gu: "વાંસળી", hi: "बाँसुरी" } },
@@ -647,6 +649,7 @@ export const QUESTIONS: Question[] = [
     stage: 6,
     kind: "multi",
     optional: true,
+    saathiDecide: true,
     label: { en: "What kind of sounds?", gu: "કેવા અવાજો?", hi: "कैसे साउंड?" },
     options: [
       { id: "sound:rain", label: { en: "Rain", gu: "વરસાદ", hi: "बारिश" } },
@@ -679,6 +682,7 @@ export const QUESTIONS: Question[] = [
     stage: 6,
     kind: "multi",
     optional: true,
+    saathiDecide: true,
     label: { en: "Anything to avoid?", gu: "શું ટાળવું?", hi: "क्या टालना है?" },
     options: [
       { id: "avoid:no-blood", label: { en: "No blood", gu: "લોહી નહીં", hi: "खून नहीं" } },
@@ -796,6 +800,7 @@ export const UI: Record<string, L> = {
   stopRec: { en: "Stop", gu: "રોકો", hi: "रोकें" },
   suggest: { en: "Suggest for me", gu: "મારા માટે સૂચવો", hi: "मेरे लिए सुझाइए" },
   decide: { en: "You decide for me", gu: "તમે નક્કી કરો", hi: "आप तय करें" },
+  saathiDecide: { en: "I’m not sure. Let my Saathi decide", gu: "મને ખાતરી નથી. મારા સાથીને નક્કી કરવા દો", hi: "मुझे पक्का नहीं पता। मेरे साथी को तय करने दें" },
   custom: { en: "Custom", gu: "કસ્ટમ", hi: "कस्टम" },
   working: { en: "Reading your story…", gu: "તમારી વાર્તા વાંચીએ છીએ…", hi: "आपकी कहानी पढ़ रहे हैं…" },
   startOver: { en: "Start again", gu: "ફરી શરૂ કરો", hi: "फिर से शुरू करें" },
@@ -845,6 +850,8 @@ export function cleanAnswer(id: string, value: unknown): Answer | undefined {
   const ids = new Set((q.options ?? []).map((o) => o.id));
   if (q.kind === "single") return ids.has(String(value)) ? String(value) : undefined;
   if (q.kind === "multi") {
+    // "Let my Saathi decide" stands alone: Saathi chooses from the story and says why in the plan.
+    if (q.saathiDecide && Array.isArray(value) && value.map(String).includes("__decide")) return ["__decide"];
     const list = (Array.isArray(value) ? value : []).map(String).filter((v) => ids.has(v));
     return [...new Set(list)].slice(0, q.max ?? list.length);
   }

@@ -33,6 +33,7 @@ import type { Character } from "@/lib/creators/files";
 import { CLEAR, PERMISSION_TICK, fixNext, permissionDeclared } from "@/lib/creators/saathi-says";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
+import Working from "./working";
 
 // Words on the special screens (Gujarati and Hindi: drafts for the admin to check). The team
 // voice: "we / our / us", never a person's name.
@@ -411,7 +412,7 @@ export function ConsentStep({ id, lang, answers, setCd, onDone, onFinal }: StepP
     } else onFinal?.(res.status as "needs_human" | "refused", res.message ?? "");
   }
 
-  if (busy) return <p className={c.working} role="status">{t(UI.working, lang)}</p>;
+  if (busy) return <Working text={t(UI.working, lang)} />;
   // Saathi says what it decided and what comes next, before the questions begin.
   if (cleared)
     return (
@@ -515,7 +516,7 @@ function FixStory({
     else onFinal(res.status as "needs_human" | "refused", res.message ?? "");
   }
 
-  if (busy) return <p className={c.working} role="status">{t(UI.working, lang)}</p>;
+  if (busy) return <Working text={t(UI.working, lang)} />;
   return (
     <div className={`${h.ideaForm} ${c.form}`} lang={lang}>
       <h3 className={c.q}>{fw("title", lang)}</h3>
@@ -648,7 +649,7 @@ export function LookStep({ id, lang, answers, cd, setCd, onDone }: StepProps) {
         </button>
       </div>
       {error && <p className={c.formNote}>{error}</p>}
-      {busy && <p className={c.working} role="status">{w("thinking", lang)}</p>}
+      {busy && <Working text={w("thinking", lang)} />}
       {mode === "suggest" && !busy && (
         <div className={c.opts}>
           {cd.looks.map((l) => (
@@ -898,7 +899,7 @@ export function EpisodesStep({ id, lang, cd, setCd, onDone }: StepProps) {
     setOpenings(await episodeOpenings(id));
   }
 
-  if (busy) return <p className={c.working} role="status">{w("thinking", lang)}</p>;
+  if (busy) return <Working text={w("thinking", lang)} />;
   return (
     <>
       <p className={c.help}>{w("episodesHelp", lang)}</p>
@@ -964,7 +965,7 @@ export function FollowUpsStep({ id, lang, cd, setCd, onDone, onFinal }: StepProp
     // eslint-disable-next-line react-hooks/exhaustive-deps -- first round once
   }, []);
 
-  if (busy) return <p className={c.working} role="status">{w("thinking", lang)}</p>;
+  if (busy) return <Working text={w("thinking", lang)} />;
   if (error)
     return (
       <>
@@ -1099,7 +1100,7 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- first plan once
   }, []);
 
-  if (busy) return <p className={c.working} role="status">{w("writingPlan", lang)}</p>;
+  if (busy) return <Working text={w("writingPlan", lang)} />;
   if (!plan?.plan)
     return (
       <>

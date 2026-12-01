@@ -1,5 +1,16 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (night) — "Let my Saathi decide" and the film reel (branch `saathi-decide`, on `engine-361e3c8`)
+
+Owner, during his live test: "Few things yet not up. Like 'Let your saathi choose' and an icon of reel or camera".
+- **"I'm not sure. Let my Saathi decide"** (Gujarati «મને ખાતરી નથી. મારા સાથીને નક્કી કરવા દો», Hindi «मुझे पक्का नहीं
+  पता। मेरे साथी को तय करने दें») on the music, sounds and things-to-avoid steps: on its own (choosing it clears the
+  others), stored as `["__decide"]`; Saathi's reading proposes the choice from the story with its reason
+  (`for_you_decide`), and the plan uses it. Not yet: mismatch warnings at the step itself (Saathi's reading must move
+  before the style questions; noted).
+- **A small film reel** turns beside every waiting line ("Saathi is reading your story…", "Writing your creative
+  plan…"): `start/working.tsx`, the site's saffron, a generic reel (not the unapproved logo), still for reduced motion.
+
 ## 1 Dec 2026 (night) — after the home PC's answers (engine 44e93ae), same branch `engine-mirror`
 
 - Mirror list = the engine's `MIRROR` (read from `engine/mirror.test.mjs`), pinned to 44e93ae; the engine's own

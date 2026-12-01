@@ -145,7 +145,8 @@ export const overCap = (log: CostLog | null, s: FlowSettings) => (log?.usd ?? 0)
 const lab = (id: string, v: string | string[] | undefined, lang: Lang = "en") => {
   const q = BY_ID[id];
   if (!q || v === undefined) return "";
-  const one = (x: string) => t(q.options?.find((o) => o.id === x)?.label, lang) || x;
+  // "__decide": the writer asked Saathi to choose (Saathi's reading proposes it, with its reason, in for_you_decide).
+  const one = (x: string) => (x === "__decide" ? "You decide (Saathi chooses from the story and says why)" : t(q.options?.find((o) => o.id === x)?.label, lang) || x);
   return Array.isArray(v) ? v.map(one).join(", ") : one(v);
 };
 
@@ -290,7 +291,7 @@ export function choiceTags(a: Answers, d: Draft): string[] {
   for (const m of (a.feel as string[] | undefined) ?? []) list.push(`mood:${m}`);
   if (a.look_style) list.push(`style:${a.look_style}`);
   if (a.look_colour) list.push(`colour:${a.look_colour}`);
-  for (const x of [...((a.music_wish as string[] | undefined) ?? []), ...((a.sfx_wish as string[] | undefined) ?? []), ...((a.avoid as string[] | undefined) ?? [])]) list.push(x);
+  for (const x of [...((a.music_wish as string[] | undefined) ?? []), ...((a.sfx_wish as string[] | undefined) ?? []), ...((a.avoid as string[] | undefined) ?? [])]) if (x !== "__decide") list.push(x); // Saathi's choice comes from its reading, not a tag
   if (a.sound === "narration") list.push("music:none");
   if (a.audience === "elders") list.push("pace:slow");
   if (a.audience === "children" || a.age_group === "under8") list.push("avoid:no-scary-sounds", "avoid:no-violence-shown");

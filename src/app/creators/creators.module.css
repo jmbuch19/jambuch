@@ -435,6 +435,30 @@
   padding: 28px 0;
   font-size: 17px;
   color: var(--ink-mid);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The film reel while Saathi works (working.tsx): one slow turn every 2.4 s; still for reduced motion. */
+.reel {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--saffron);
+  animation: reel-turn 2.4s linear infinite;
+}
+
+@keyframes reel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    animation: none;
+  }
 }
 .priceBox {
   padding: 18px 20px;
