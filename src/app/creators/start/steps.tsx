@@ -572,11 +572,11 @@ export function GenreCards({ lang, answers, onDone }: StepProps) {
             onDone(patch);
           };
           return (
-            <div key={card.id} className={`${c.genreCard} ${on ? c.optOn : ""}`}>
+            <div key={card.id} className={`${c.genreCard} ${on ? c.genreOn : ""}`} style={{ "--gc": card.colour[0], "--gc-tint": card.colour[1] } as React.CSSProperties}>
               <b>{card.title[lang]}</b>
               <span className={c.optHint}>{cardDescription(card, lang)}</span>
               {card.saathi && <span className={c.genreSaathi}>{card.saathi[lang]}</span>}
-              <button type="button" className={h.ideaSend} onClick={begin}>
+              <button type="button" className={c.genreBegin} onClick={begin}>
                 {t(BEGIN, lang)}
               </button>
             </div>

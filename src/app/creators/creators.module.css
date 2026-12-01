@@ -691,10 +691,10 @@
   margin-bottom: 0;
 }
 
-/* The genre cards at the start (1 Dec 2026). */
+/* The genre cards at the start (1 Dec 2026): each card in its own colour (genre-cards.ts sets --gc and --gc-tint). */
 .genreCards {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 @media (min-width: 620px) {
   .genreCards {
@@ -710,17 +710,54 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--line, #ddd);
+  padding: 18px 16px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--gc) 35%, transparent);
+  border-top: 6px solid var(--gc);
   border-radius: 12px;
-  background: var(--paper, #fff);
+  background: linear-gradient(180deg, var(--gc-tint) 0%, var(--surface) 75%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-.genreCard button {
-  margin-top: auto;
-  align-self: flex-start;
+.genreCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--gc);
+  border-top-color: var(--gc);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--gc) 22%, transparent);
+}
+.genreCard b {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  color: var(--gc);
+}
+.genreOn {
+  border-color: var(--gc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc) 30%, transparent);
 }
 .genreSaathi {
+  padding: 8px 10px;
+  border-left: 3px solid var(--gc);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--gc-tint) 70%, var(--surface));
   font-size: 14px;
   font-style: italic;
-  color: var(--ink);
+  color: var(--ink-mid);
+}
+.genreBegin {
+  margin-top: auto;
+  align-self: stretch;
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--gc);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.genreBegin:hover {
+  filter: brightness(0.88);
+}
+.genreBegin:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  outline-offset: 2px;
 }
