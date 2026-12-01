@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email";
 import { deleteRequestFiles } from "@/lib/creators/files";
 import { deleteSample, sampleSettings } from "@/lib/creators/sample";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/team";
+import { personSaysContinue, type SaathiLang } from "@/lib/creators/saathi-says";
 
 const now = () => new Date().toISOString();
 
@@ -60,24 +61,23 @@ export async function letContinue(form: FormData) {
   const answers = { ...(r.answers ?? {}) } as Record<string, unknown>;
   const patch: Record<string, unknown> = { needs_human_why: null, updated_at: now() };
   if (why === "big_screen") answers.big_screen_cleared = "yes"; // the stop in questions.ts lets them past
-  if (why === "screening") patch.screening_result = "clear";
+  // "screening", "screening_permission", "screening_public_domain" (1 Dec 2026): a person has read
+  // it, so the content check counts as passed and the writer is not checked (and stopped) again.
+  if (why.startsWith("screening")) patch.screening_result = "clear";
   if (why === "plan_discuss") patch.plan_rounds = 0;
   patch.answers = answers;
   patch.state = r.plan_version > 0 ? "plan" : "draft";
   // An old-form request (before the question flow) can't continue in the flow.
   if (!why) return;
   await db.from("creator_requests").update(patch).eq("id", id);
+  // Saathi explains the decision (owner, 1 Dec 2026): who decided, what next, how to get help.
+  const pageLang = (["gu", "hi", "en"].includes(String(answers.lang)) ? answers.lang : "en") as SaathiLang;
+  const said = personSaysContinue(pageLang, why);
+  const dear = { en: "Dear", gu: "પ્રિય", hi: "प्रिय" }[pageLang];
   await sendEmail({
     to: r.email,
-    subject: r.language === "gu" ? "તમારી વિનંતી આગળ વધી શકે છે · You can continue" : "Creator's Space: you can continue your request",
-    text: [
-      `Dear ${r.name || "writer"},`,
-      "",
-      "Thank you for waiting. You can now continue your request where you left off:",
-      "https://jambuch.in/creators/start",
-      "",
-      ...STUDIO_SIGNATURE,
-    ].join("\n"),
+    subject: said.subject,
+    text: [`${dear} ${r.name || "writer"},`, "", ...said.body.split("\n").flatMap((p) => [p, ""]), ...STUDIO_SIGNATURE].join("\n"),
     replyTo: studioReplyTo(),
       from: STUDIO_FROM,
   });

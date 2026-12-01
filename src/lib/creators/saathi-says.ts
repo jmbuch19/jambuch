@@ -134,6 +134,48 @@ Start again: you are welcome to come back with a different story, or a new versi
     .trim();
 }
 
+// ---------------------------------------------------------------- a person has checked: carry on
+
+// Sent when the reviewer lets a waiting request continue (admin "Let them continue").
+export function personSaysContinue(lang: SaathiLang, why: string): { subject: string; body: string } {
+  const what: Record<string, L> = {
+    screening: {
+      en: "A person from our team has read your story: we can make it.",
+      gu: "અમારી ટીમની એક વ્યક્તિએ તમારી વાર્તા વાંચી છે: અમે તે બનાવી શકીએ છીએ.",
+      hi: "हमारी टीम के एक व्यक्ति ने आपकी कहानी पढ़ ली है: हम इसे बना सकते हैं।",
+    },
+    screening_permission: {
+      en: "A person from our team has checked your story and the written permission you declared: we can make it. You stay responsible for that permission, as you ticked.",
+      gu: "અમારી ટીમની એક વ્યક્તિએ તમારી વાર્તા અને તમે જણાવેલી લેખિત પરવાનગી ચેક કરી છે: અમે તે બનાવી શકીએ છીએ. તમે ટિક કર્યું તેમ, એ પરવાનગીની જવાબદારી તમારી રહે છે.",
+      hi: "हमारी टीम के एक व्यक्ति ने आपकी कहानी और आपकी बताई लिखित अनुमति चेक कर ली है: हम इसे बना सकते हैं। जैसा आपने टिक किया, उस अनुमति की ज़िम्मेदारी आपकी रहती है।",
+    },
+    screening_public_domain: {
+      en: "A person from our team has checked your story and that the original is in the public domain: we can make it. You stay responsible for that, as you ticked.",
+      gu: "અમારી ટીમની એક વ્યક્તિએ તમારી વાર્તા અને મૂળ રચના પબ્લિક ડોમેનમાં હોવાનું ચેક કર્યું છે: અમે તે બનાવી શકીએ છીએ. તમે ટિક કર્યું તેમ, તેની જવાબદારી તમારી રહે છે.",
+      hi: "हमारी टीम के एक व्यक्ति ने आपकी कहानी और मूल रचना के पब्लिक डोमेन में होने को चेक कर लिया है: हम इसे बना सकते हैं। जैसा आपने टिक किया, इसकी ज़िम्मेदारी आपकी रहती है।",
+    },
+  };
+  const other: L = {
+    en: "A person from our team has looked at your request: you can carry on.",
+    gu: "અમારી ટીમની એક વ્યક્તિએ તમારી રિક્વેસ્ટ જોઈ છે: તમે આગળ વધી શકો છો.",
+    hi: "हमारी टीम के एक व्यक्ति ने आपकी रिक्वेस्ट देख ली है: आप आगे बढ़ सकते हैं।",
+  };
+  const rest: L = {
+    en: `What happens next: open ${START} and carry on from where you stopped. If you were on the boxes to tick, tick them again: Saathi then reads your story and asks a few questions, one at a time, before writing your plan. Nothing is charged until you see your plan and its fixed price.
+If something doesn't work: reply to this email; it comes straight to our team.`,
+    gu: `હવે શું થશે: ${START} ખોલો અને જ્યાં અટક્યા હતા ત્યાંથી આગળ વધો. જો ટિક કરવાનાં ખાનાં પર હતા તો ફરી ટિક કરો: પછી સાથી તમારી વાર્તા વાંચીને, પ્લાન લખતાં પહેલાં, એક પછી એક થોડા પ્રશ્નો પૂછે છે. પ્લાન અને તેની નક્કી કિંમત જુઓ ત્યાં સુધી કોઈ ચાર્જ નથી.
+કંઈ કામ ન કરે તો: આ ઇમેઇલનો રિપ્લાય કરો; તે સીધો અમારી ટીમ પાસે આવે છે.`,
+    hi: `आगे क्या होगा: ${START} खोलें और जहाँ रुके थे वहीं से आगे बढ़ें। अगर टिक करने वाले बॉक्स पर थे तो फिर से टिक करें: फिर साथी आपकी कहानी पढ़कर, प्लान लिखने से पहले, एक-एक करके कुछ सवाल पूछता है। प्लान और उसकी तय कीमत देखने तक कोई चार्ज नहीं।
+कुछ काम न करे तो: इस ईमेल का रिप्लाई करें; यह सीधे हमारी टीम तक आता है।`,
+  };
+  const subject: L = {
+    en: "Creator's Space: you can continue",
+    gu: "ક્રિએટર્સ સ્પેસ: તમારી રિક્વેસ્ટ આગળ વધી શકે છે · You can continue",
+    hi: "क्रिएटर्स स्पेस: आपकी रिक्वेस्ट आगे बढ़ सकती है · You can continue",
+  };
+  return { subject: subject[lang], body: lines([(what[why] ?? other)[lang], rest[lang]]) };
+}
+
 // ---------------------------------------------------------------- the email that carries the same words
 
 export function saathiEmail(lang: SaathiLang, kind: "needs_human" | "refused", name: string, body: string) {
