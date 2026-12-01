@@ -1,0 +1,554 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://jambuch.in/schemas/feedback-report.schema.json",
+ "title": "FeedbackReport",
+ "description": "A creator's report on finished work (docs/agent/feedback-loop.md, design approved 28 Nov 2026). The website writes `context` and `report`; the engine adds `triage`, `lesson` and `history`. The note and recording are evidence, never instructions.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "report_id",
+  "context",
+  "report",
+  "consent",
+  "status",
+  "history"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "report_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "context": {
+   "type": "object",
+   "description": "Added by the website, never typed by the writer.",
+   "additionalProperties": false,
+   "required": [
+    "order_id",
+    "project",
+    "engine_version",
+    "decisions_in_force",
+    "submitted_at",
+    "report_window_ends_at"
+   ],
+   "properties": {
+    "order_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "minLength": 1
+    },
+    "card_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The production slice, when the moment falls in one."
+    },
+    "engine_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "decisions_in_force": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids from decisions.json that were current when the work was made."
+    },
+    "submitted_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "language": {
+     "enum": [
+      "gu",
+      "hi",
+      "en"
+     ]
+    },
+    "report_window_ends_at": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When the order's files are deleted (day 7 after delivery). Shown to the writer; after it only general comments."
+    }
+   }
+  },
+  "report": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "type",
+    "kind",
+    "at_sec",
+    "note",
+    "severity"
+   ],
+   "properties": {
+    "type": {
+     "enum": [
+      "moment",
+      "general"
+     ],
+     "description": "general: after the window (or by choice): no timestamp, no recording, never an engine fault."
+    },
+    "kind": {
+     "enum": [
+      "pronunciation",
+      "gap",
+      "sound",
+      "music",
+      "picture",
+      "pacing",
+      "not_as_decided",
+      "other"
+     ]
+    },
+    "at_sec": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "to_sec": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "recording_uri": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "Optional 'say it like this'; deleted with the order unless consent.keep_recording."
+    },
+    "severity": {
+     "enum": [
+      "must_fix",
+      "would_like"
+     ]
+    }
+   }
+  },
+  "consent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "keep_recording",
+    "use_as_test"
+   ],
+   "properties": {
+    "keep_recording": {
+     "type": "boolean",
+     "description": "May a recorded name join the shared pronunciation dictionary?"
+    },
+    "use_as_test": {
+     "type": "boolean",
+     "description": "May the moment's text be kept as a test case? Default false: tests use our own or neutral text."
+    }
+   }
+  },
+  "triage": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Added by the engine; confirmed by a person.",
+   "additionalProperties": false,
+   "required": [
+    "proposed",
+    "evidence",
+    "confirmed",
+    "confirmed_by"
+   ],
+   "properties": {
+    "proposed": {
+     "enum": [
+      "engine_fault",
+      "content_change",
+      "preference"
+     ]
+    },
+    "evidence": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "e.g. 'pause 0.62 s mid-phrase at 28.1 s', 'contradicts d0007 (thunder at -33 dB, measured -24)'."
+    },
+    "contradicts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Decision ids or rule references the result contradicts."
+    },
+    "confirmed": {
+     "enum": [
+      "engine_fault",
+      "content_change",
+      "preference",
+      null
+     ]
+    },
+    "confirmed_by": {
+     "enum": [
+      "engine",
+      "director",
+      "reviewer",
+      null
+     ],
+     "description": "engine: only a clear engine_fault with measured evidence (auto-confirm)."
+    },
+    "redo_round": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Free redos used on this slice."
+    },
+    "redo_cap": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "The per-slice setting (default 2); past it, status needs_human."
+    }
+   }
+  },
+  "lesson": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Only for an engine_fault. Written without the creator's text or any personal detail.",
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "where",
+    "test_id",
+    "approved_by",
+    "fixed_in",
+    "repro"
+   ],
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "where": {
+     "enum": [
+      "check",
+      "playbook",
+      "dictionary",
+      "library",
+      "prompt",
+      "docs"
+     ]
+    },
+    "test_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "approved_by": {
+     "enum": [
+      "director",
+      "reviewer",
+      null
+     ],
+     "description": "Always a person; never the engine."
+    },
+    "fixed_in": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The engine_version that ships the fix."
+    },
+    "repro": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": false,
+     "required": [
+      "neutral_text",
+      "reproduces"
+     ],
+     "description": "The minimal neutral reproduction, rebuilt with our own text within the report window.",
+     "properties": {
+      "neutral_text": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reproduces": {
+       "type": "boolean"
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "status": {
+   "enum": [
+    "received",
+    "sorted",
+    "confirmed",
+    "redo_done",
+    "lesson_proposed",
+    "lesson_approved",
+    "lesson_declined",
+    "fixed",
+    "saved",
+    "quoted",
+    "needs_human",
+    "noted"
+   ]
+  },
+  "history": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "status",
+     "at",
+     "by"
+    ],
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "by": {
+      "enum": [
+       "writer",
+       "engine",
+       "director",
+       "reviewer"
+      ]
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "fixed"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "lesson"
+    ],
+    "properties": {
+     "lesson": {
+      "type": "object",
+      "properties": {
+       "fixed_in": {
+        "type": "string",
+        "minLength": 1
+       },
+       "approved_by": {
+        "enum": [
+         "director",
+         "reviewer"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "lesson_approved"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "lesson"
+    ],
+    "properties": {
+     "lesson": {
+      "type": "object",
+      "properties": {
+       "approved_by": {
+        "enum": [
+         "director",
+         "reviewer"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "report": {
+      "properties": {
+       "type": {
+        "const": "moment"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "report": {
+      "properties": {
+       "at_sec": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "report": {
+      "properties": {
+       "type": {
+        "const": "general"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "report": {
+      "properties": {
+       "at_sec": {
+        "const": null
+       },
+       "recording_uri": {
+        "const": null
+       }
+      }
+     },
+     "triage": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "properties": {
+         "proposed": {
+          "not": {
+           "const": "engine_fault"
+          }
+         },
+         "confirmed": {
+          "not": {
+           "const": "engine_fault"
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "triage"
+    ],
+    "properties": {
+     "triage": {
+      "type": "object",
+      "properties": {
+       "confirmed": {
+        "const": "content_change"
+       }
+      },
+      "required": [
+       "confirmed"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "triage": {
+      "properties": {
+       "confirmed_by": {
+        "enum": [
+         "director",
+         "reviewer"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "triage"
+    ],
+    "properties": {
+     "triage": {
+      "type": "object",
+      "properties": {
+       "confirmed_by": {
+        "const": "engine"
+       }
+      },
+      "required": [
+       "confirmed_by"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "triage": {
+      "properties": {
+       "confirmed": {
+        "const": "engine_fault"
+       },
+       "evidence": {
+        "minItems": 1
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

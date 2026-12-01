@@ -36,7 +36,8 @@ export type Card = {
 };
 
 const CATALOG_KEY = "media/assets/catalog.json";
-const ROTATE_RECENT = 20; // the uniqueness rule's 20-order window
+// The engine rotates over the last 10 orders (docs/order-pipeline.md "Uniqueness"; parity row 22, 1 Dec 2026).
+const ROTATE_RECENT = 10;
 
 // What the last read found, for the admin page: why there are no cards, if there are none.
 type Status = { exported_at: string | null; in_file: number; problem: string | null };

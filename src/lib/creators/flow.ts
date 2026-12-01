@@ -211,14 +211,26 @@ export function followupsText(d: Draft) {
 export function judgmentText(d: Draft) {
   const j = d.judgment;
   if (!j) return "";
+  const r = readingWords(j);
   return [
-    `Genre: ${j.primary_genre}${j.secondary_genres.length ? ` (also ${j.secondary_genres.join(", ")})` : ""} · tone: ${[j.tone].flat().join(", ")} · when and where: ${j.period_place} · suitable for: ${j.audience ?? (j as { suitable_for?: string }).suitable_for ?? "adults"} · confidence ${j.confidence.toFixed(2)}`,
-    ...j.supporting_quotes.map((q) => `Proof: “${q.quote}” — ${q.why}`),
-    ...j.counter_quotes.map((q) => `Against: “${q.quote}” — ${q.why}`),
+    `Genre: ${j.primary_genre}${r.secondary.length ? ` (also ${r.secondary.join(", ")})` : ""} · tone: ${r.tone} · when and where: ${j.period_place ?? ""} · suitable for: ${r.audience} · confidence ${j.confidence.toFixed(2)}`,
+    ...j.supporting_quotes.map((q) => `Proof: “${q.quote}” — ${q.why ?? ""}`),
+    ...j.counter_quotes.map((q) => `Against: “${q.quote}” — ${q.why ?? ""}`),
     ...j.tonal_pivots.map((p) => `Turns from ${p.from} to ${p.to} at: “${p.quote}”`),
     ...j.must_land_moments.map((m) => `Must land (${m.kind}): “${m.quote}”`),
-    ...j.for_you_decide.map((x) => `Writer left “${x.choice}” to us: ${x.proposal}. Why: ${x.why}`),
+    ...j.for_you_decide.map((x) => `Writer left “${x.choice}” to us: ${x.proposal}. Why: ${x.why ?? ""}`),
   ].join("\n");
+}
+
+// The reading's words for people, from the engine's shape and from readings saved earlier on 1 Dec 2026
+// (audience field, tone list, secondary genres as plain names).
+export function readingWords(j: NonNullable<Draft["judgment"]>) {
+  const old = j as unknown as { audience?: string; tone?: string | string[]; secondary_genres?: (string | { genre: string })[] };
+  return {
+    secondary: (old.secondary_genres ?? []).map((s) => (typeof s === "string" ? s : s.genre)),
+    tone: [old.tone ?? ""].flat().join(", "),
+    audience: j.suitable_for ?? old.audience ?? "adults",
+  };
 }
 
 // ---------------------------------------------------------------- quote

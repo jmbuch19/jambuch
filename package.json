@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/engine-check.mjs",
     "build": "next build --turbopack",
+    "engine:sync": "node scripts/engine-sync.mjs",
+    "engine:check": "node scripts/engine-check.mjs",
     "start": "next start",
     "lint": "eslint"
   },

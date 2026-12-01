@@ -1,0 +1,443 @@
+{
+ "_about": "Studio Saathi order form: localized labels (gu, hi, en) for the genre questions. The website reads this file; engine/genres.mjs holds the ids. Each genre's 10-second sample is media/assets/samples/genre/<id>.mp3 plus <id>.txt (its script) in the private bucket, served through the site; sample status 'todo' until made and approved by Jaydeep.",
+ "questions": {
+  "genres": {
+   "gu": "આપની વાર્તા કયા પ્રકાર પર રચાયેલી છે?",
+   "hi": "आपकी कहानी किस विधा पर आधारित है?",
+   "en": "Which genre is your story built on?"
+  },
+  "primary": {
+   "gu": "મુખ્ય પ્રકાર",
+   "hi": "मुख्य विधा",
+   "en": "Main genre"
+  },
+  "secondary": {
+   "gu": "બીજા પ્રકાર (વધુમાં વધુ બે)",
+   "hi": "अन्य विधाएँ (अधिकतम दो)",
+   "en": "Other genres (up to two)"
+  },
+  "tone": {
+   "gu": "કેવો ભાવ જોઈએ?",
+   "hi": "कैसा भाव चाहिए?",
+   "en": "What tone do you want?"
+  },
+  "era_place": {
+   "gu": "વાર્તાનો સમય અને સ્થળ",
+   "hi": "कहानी का समय और स्थान",
+   "en": "When and where is the story set?"
+  },
+  "audience": {
+   "gu": "કોના માટે?",
+   "hi": "किनके लिए?",
+   "en": "Who is it for?"
+  },
+  "must_land": {
+   "gu": "કઈ પળો ચોક્કસ અસર કરે એવી જોઈએ? (હાસ્યની ચોટ, રહસ્ય ખૂલવું, મૃત્યુ…)",
+   "hi": "कौन से पल ज़रूर असर करें? (हास्य का पंच, रहस्य खुलना, मृत्यु…)",
+   "en": "Which moments must land? (a punchline, a reveal, a death…)"
+  },
+  "not_sure": {
+   "gu": "ખાતરી નથી: આપ નક્કી કરો અને કારણ બતાવો",
+   "hi": "पक्का नहीं: आप तय करें और कारण बताएँ",
+   "en": "Not sure: you decide and show me why"
+  },
+  "play_sample": {
+   "gu": "૧૦ સેકન્ડનો નમૂનો સાંભળો",
+   "hi": "१० सेकंड का नमूना सुनें",
+   "en": "Hear a 10-second sample"
+  },
+  "mixed": {
+   "gu": "વાર્તા વચ્ચે ભાવ બદલાય છે (દા.ત. હાસ્યથી કરુણ તરફ)",
+   "hi": "कहानी बीच में भाव बदलती है (जैसे हास्य से करुण)",
+   "en": "The story changes mood partway (e.g. comic to tragic)"
+  }
+ },
+ "genres": {
+  "drama": {
+   "gu": [
+    "નાટ્ય / ભાવનાત્મક",
+    "વાસ્તવિક પાત્રો, પરિવાર, ભાવનાત્મક સંઘર્ષ"
+   ],
+   "hi": [
+    "नाटक / भावनात्मक",
+    "वास्तविक पात्र, परिवार, भावनात्मक संघर्ष"
+   ],
+   "en": [
+    "Drama",
+    "real characters, family, emotional conflict, moral dilemmas"
+   ]
+  },
+  "comedy": {
+   "gu": [
+    "હાસ્ય",
+    "વિનોદ, ગેરસમજ, પરિસ્થિતિનું હાસ્ય"
+   ],
+   "hi": [
+    "हास्य",
+    "विनोद, गलतफहमी, परिस्थिति का हास्य"
+   ],
+   "en": [
+    "Comedy",
+    "wit, misunderstandings, situational and physical humour"
+   ]
+  },
+  "satire": {
+   "gu": [
+    "કટાક્ષ / વ્યંગ્ય",
+    "સમાજના દંભ પર હસતાં હસતાં ચાબખા"
+   ],
+   "hi": [
+    "व्यंग्य",
+    "समाज के पाखंड पर हँसते-हँसते चोट"
+   ],
+   "en": [
+    "Satire",
+    "humour that exposes folly, hypocrisy and absurdity"
+   ]
+  },
+  "thriller": {
+   "gu": [
+    "રોમાંચક",
+    "તણાવ, દાવ, ઘડિયાળ સામેની દોડ"
+   ],
+   "hi": [
+    "रोमांचक",
+    "तनाव, दाँव, घड़ी के विरुद्ध दौड़"
+   ],
+   "en": [
+    "Thriller / suspense",
+    "tension, high stakes, ticking clocks"
+   ]
+  },
+  "mystery": {
+   "gu": [
+    "રહસ્ય / જાસૂસી",
+    "ગુનો કે કોયડો, સંકેતો અને ઉકેલ"
+   ],
+   "hi": [
+    "रहस्य / जासूसी",
+    "अपराध या पहेली, सुराग और हल"
+   ],
+   "en": [
+    "Mystery / detective",
+    "a crime or puzzle solved by clues"
+   ]
+  },
+  "romance": {
+   "gu": [
+    "પ્રણય",
+    "આકર્ષણ, આત્મીયતા, અવરોધો"
+   ],
+   "hi": [
+    "प्रेम कथा",
+    "आकर्षण, आत्मीयता, बाधाएँ"
+   ],
+   "en": [
+    "Romance",
+    "attraction, intimacy, obstacles"
+   ]
+  },
+  "action": {
+   "gu": [
+    "સાહસ / એક્શન",
+    "યાત્રા, પરાક્રમ, યુદ્ધ"
+   ],
+   "hi": [
+    "साहस / एक्शन",
+    "यात्रा, पराक्रम, संघर्ष"
+   ],
+   "en": [
+    "Action / adventure",
+    "journeys, quests, high-energy conflict"
+   ]
+  },
+  "horror": {
+   "gu": [
+    "ભય / ભૂતકથા",
+    "ડર અને રોમાંચ (પરિવાર-યોગ્ય)"
+   ],
+   "hi": [
+    "डरावनी",
+    "डर और सिहरन (परिवार-योग्य)"
+   ],
+   "en": [
+    "Horror",
+    "dread and fear (kept family-safe unless for adults)"
+   ]
+  },
+  "fantasy": {
+   "gu": [
+    "કલ્પનાકથા",
+    "જાદુ, અદ્ભુત જીવો, કાલ્પનિક વિશ્વ"
+   ],
+   "hi": [
+    "फ़ैंटेसी",
+    "जादू, अद्भुत जीव, काल्पनिक संसार"
+   ],
+   "en": [
+    "Fantasy",
+    "magic, mythical creatures, imagined worlds"
+   ]
+  },
+  "scifi": {
+   "gu": [
+    "વિજ્ઞાનકથા",
+    "ભવિષ્ય, અવકાશ, સમયયાત્રા"
+   ],
+   "hi": [
+    "विज्ञान कथा",
+    "भविष्य, अंतरिक्ष, समय यात्रा"
+   ],
+   "en": [
+    "Science fiction",
+    "future technology, space, time travel"
+   ]
+  },
+  "magical-realism": {
+   "gu": [
+    "જાદુઈ વાસ્તવ",
+    "રોજિંદા જીવનમાં ચૂપચાપ અદ્ભુત"
+   ],
+   "hi": [
+    "जादुई यथार्थ",
+    "रोज़मर्रा में चुपचाप अद्भुत"
+   ],
+   "en": [
+    "Magical realism",
+    "everyday life with quiet unexplained magic"
+   ]
+  },
+  "dystopian": {
+   "gu": [
+    "ભાવિ-વિનાશ કથા",
+    "દમનકારી ભવિષ્ય, પતન પછીનું વિશ્વ"
+   ],
+   "hi": [
+    "डिस्टोपियन",
+    "दमनकारी भविष्य, विनाश के बाद"
+   ],
+   "en": [
+    "Dystopian",
+    "oppressive futures, worlds after collapse"
+   ]
+  },
+  "historical": {
+   "gu": [
+    "ઐતિહાસિક",
+    "ભૂતકાળનો યુગ, તેના રિવાજ અને બોલી"
+   ],
+   "hi": [
+    "ऐतिहासिक",
+    "बीता युग, उसके रिवाज़ और बोली"
+   ],
+   "en": [
+    "Historical fiction",
+    "a past era with its customs and speech"
+   ]
+  },
+  "folklore": {
+   "gu": [
+    "લોકકથા / પુરાણ / બોધકથા",
+    "પરંપરા, કંઠોપકંઠ કથા, બોધ"
+   ],
+   "hi": [
+    "लोककथा / पुराण / नीतिकथा",
+    "परंपरा, मौखिक कथा, सीख"
+   ],
+   "en": [
+    "Folklore / mythology / fable",
+    "heritage tales, oral telling, morals"
+   ]
+  },
+  "slice-of-life": {
+   "gu": [
+    "રોજિંદું જીવન",
+    "સામાન્ય પળો, નાની જીત, અતિરેક વગર"
+   ],
+   "hi": [
+    "रोज़मर्रा का जीवन",
+    "साधारण पल, छोटी जीत, बिना अतिरेक"
+   ],
+   "en": [
+    "Slice of life",
+    "ordinary moments, small triumphs"
+   ]
+  },
+  "tragedy": {
+   "gu": [
+    "કરુણ",
+    "નિયતિ કે ભૂલથી પતન"
+   ],
+   "hi": [
+    "त्रासदी",
+    "नियति या भूल से पतन"
+   ],
+   "en": [
+    "Tragedy",
+    "a downfall by fate, society or a flaw"
+   ]
+  },
+  "biographical": {
+   "gu": [
+    "જીવનકથા / સંસ્મરણ",
+    "સાચી જીવનયાત્રા, સંઘર્ષ, વળાંક"
+   ],
+   "hi": [
+    "जीवनी / संस्मरण",
+    "सच्ची जीवन यात्रा, संघर्ष, मोड़"
+   ],
+   "en": [
+    "Biographical / memoir",
+    "real journeys and turning points"
+   ]
+  },
+  "children": {
+   "gu": [
+    "બાળવાર્તા",
+    "બાળકો માટે, હળવી અને રંગીન"
+   ],
+   "hi": [
+    "बाल कथा",
+    "बच्चों के लिए, हल्की और रंगीन"
+   ],
+   "en": [
+    "Children's story",
+    "for children: gentle and bright"
+   ]
+  },
+  "poetry": {
+   "gu": [
+    "કાવ્ય / પઠન",
+    "કવિતાનું પઠન"
+   ],
+   "hi": [
+    "काव्य / पाठ",
+    "कविता का पाठ"
+   ],
+   "en": [
+    "Poetry and recitation",
+    "a poem read aloud"
+   ]
+  },
+  "inspirational": {
+   "gu": [
+    "પ્રેરણાત્મક",
+    "પ્રેરક વાત કે વક્તવ્ય"
+   ],
+   "hi": [
+    "प्रेरणात्मक",
+    "प्रेरक बात या वक्तव्य"
+   ],
+   "en": [
+    "Inspirational",
+    "a motivating talk or story"
+   ]
+  },
+  "devotional": {
+   "gu": [
+    "ભક્તિ / ધાર્મિક",
+    "શ્રદ્ધા, કથા, ભક્તિભાવ"
+   ],
+   "hi": [
+    "भक्ति / धार्मिक",
+    "श्रद्धा, कथा, भक्तिभाव"
+   ],
+   "en": [
+    "Devotional",
+    "faith, sacred stories, devotion"
+   ]
+  },
+  "educational": {
+   "gu": [
+    "જ્ઞાન-વિજ્ઞાન / લેખ",
+    "વિજ્ઞાન, ઇતિહાસ કે વિચારનો સરળ, રસપ્રદ લેખ"
+   ],
+   "hi": [
+    "ज्ञान-विज्ञान / लेख",
+    "विज्ञान, इतिहास या विचार पर सरल, रोचक लेख"
+   ],
+   "en": [
+    "Educational / popular science",
+    "an essay that explains science, history or ideas"
+   ]
+  },
+  "edutainment": {
+   "gu": [
+    "મનોરંજક શિક્ષણ / સમજૂતી",
+    "રમૂજ અને રસ સાથે કોઈ વિષય સમજાવતી રજૂઆત: આકૃતિઓ, વિભાગો અને અંતે સાર"
+   ],
+   "hi": [
+    "मनोरंजक शिक्षा / व्याख्या",
+    "रोचक ढंग से कोई विषय समझाने वाली प्रस्तुति: चित्र-आरेख, खंड और अंत में सार"
+   ],
+   "en": [
+    "Edutainment / explainer",
+    "a piece that teaches a subject in an engaging way: diagrams, sections and a recap"
+   ]
+  }
+ },
+ "tones": {
+  "gentle-smile": {
+   "gu": "મંદ સ્મિત",
+   "hi": "हल्की मुस्कान",
+   "en": "a gentle smile"
+  },
+  "laugh-out-loud": {
+   "gu": "ખડખડાટ હાસ્ય",
+   "hi": "ठहाके",
+   "en": "laugh out loud"
+  },
+  "warm": {
+   "gu": "હૂંફાળો",
+   "hi": "आत्मीय",
+   "en": "warm"
+  },
+  "sober": {
+   "gu": "ગંભીર",
+   "hi": "गंभीर",
+   "en": "sober"
+  },
+  "gripping": {
+   "gu": "જકડી રાખે એવો",
+   "hi": "बाँधे रखने वाला",
+   "en": "gripping"
+  },
+  "eerie": {
+   "gu": "રહસ્યમય ભય",
+   "hi": "रहस्यमय डर",
+   "en": "eerie"
+  },
+  "tender": {
+   "gu": "કોમળ",
+   "hi": "कोमल",
+   "en": "tender"
+  },
+  "uplifting": {
+   "gu": "ઉત્સાહવર્ધક",
+   "hi": "उत्साहवर्धक",
+   "en": "uplifting"
+  }
+ },
+ "audiences": {
+  "children": {
+   "gu": "બાળકો",
+   "hi": "बच्चे",
+   "en": "children"
+  },
+  "family": {
+   "gu": "આખો પરિવાર",
+   "hi": "पूरा परिवार",
+   "en": "the whole family"
+  },
+  "adults": {
+   "gu": "પુખ્ત શ્રોતા",
+   "hi": "वयस्क श्रोता",
+   "en": "adults"
+  }
+ },
+ "samples": {
+  "status": "todo",
+  "path": "media/assets/samples/genre/<id>.mp3",
+  "note": "10 s each, one per genre, our own text (never a creator's), made only after Jaydeep approves the list and the cost"
+ }
+}

@@ -1,5 +1,24 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (evening) — the engine mirror; Saathi's reading proven by the engine's own code (branch `engine-mirror`)
+
+Owner, 1 Dec 2026: "We must have identical/mirror image engine in our webcodebase as a patron of our Saathi, as a
+guide for our Saathi, as a hardware store owner for a mason and a soft skill trainer for our newbie Saathi."
+The engine (home PC, `jambuch-audio-pilot`) is the source; its register `docs/saathi-parity.md` (22 rows) is now
+answered row by row in `docs/handoff/2026-12-01-office-to-home-parity.md`.
+- **Mirror:** `src/engine-mirror/` holds 12 engine files unchanged (`MANIFEST.json`: engine commit + sha256 each),
+  synced by `npm run engine:sync`, checked before every build (`prebuild` → `scripts/engine-check.mjs`). The
+  hand-copied `engine-words.ts` is removed.
+- **Row 2 (was blocking):** the website's reading had renamed `suitable_for` and sent unproven secondary genres, so
+  the engine would have stopped every order. Now Saathi answers in the engine's schema, quotes go through the
+  engine's `quoteFound` (one paragraph, ≥ 12 characters), unproven secondary genres are left out, the engine's
+  `fromSaathi` runs first and its flags are shown in admin. The order pack carries `script.paragraphs`.
+- **Rows 3–5:** the plan follows the engine's own direction (its playbooks, guardrails, turns and must-land holds,
+  worked out by its code); a stopping guardrail (horror for children) stops the order before the plan.
+- **Row 9 / 22:** the sample's true peak −1 dBTP via the rules export (stand-in −1); sound rotation over 10 orders.
+- Tested without any AI call: 12 checks with the engine's code (reading kept and schema-valid, unproven genre and
+  cross-paragraph quote dropped, unknown audience refused, comedy→tragedy direction, horror-for-children stop).
+
 ## 1 Dec 2026 (afternoon) — launch price and two pricing bugs (branch `launch-price`)
 
 Owner's live test priced a 5,559-character Gujarati audio at ₹3,299. Why:

@@ -342,6 +342,7 @@ export async function mix(o: {
   tagEndAt: number;
   swell?: { from: number; to: number } | null;
   lufs?: number;
+  truePeak?: number; // dBTP ceiling, from the engine's rules (rules.ts truePeak)
   effects: PlacedEffect[];
   speech: [number, number][]; // when the narration is speaking (seconds in the mix)
   bgDb?: number; // extra gain on all music and effects (lowered when the voice isn't clear enough)
@@ -393,11 +394,11 @@ export async function mix(o: {
       `${bgIn.join("")}amix=inputs=${bgIn.length}:duration=longest:normalize=0,volume=${(o.bgDb ?? 0).toFixed(1)}dB,` +
         `apad=whole_dur=${T},atrim=0:${T},asplit=2[bgmix][bgmeas]`,
     );
-    f.push(`[vmix][bgmix]amix=inputs=2:duration=first:normalize=0,loudnorm=I=${o.lufs ?? -16}:TP=-1.5:LRA=11[out]`);
+    f.push(`[vmix][bgmix]amix=inputs=2:duration=first:normalize=0,loudnorm=I=${o.lufs ?? -16}:TP=${o.truePeak ?? -1}:LRA=11[out]`);
     f.push(`[vmeas]aformat=channel_layouts=mono,${mask}[vm]`, `[bgmeas]aformat=channel_layouts=mono,${mask}[bm]`);
     outs.push("vm", "bm");
   } else {
-    f.push(`[vmix]loudnorm=I=${o.lufs ?? -16}:TP=-1.5:LRA=11[out]`, `[vmeas]anullsink`);
+    f.push(`[vmix]loudnorm=I=${o.lufs ?? -16}:TP=${o.truePeak ?? -1}:LRA=11[out]`, `[vmeas]anullsink`);
   }
 
   const out = join(o.dir, "sample.mp3");
@@ -711,7 +712,7 @@ export async function makeSample(
     // 4. Mix (free), then the check (its speech-to-text result is kept per voice too).
     const mixWith = (bgDb: number) =>
       step(req.id, bgDb ? `mix again, background ${bgDb.toFixed(1)} dB (FFmpeg)` : "mix (FFmpeg)", () =>
-        mix({ dir, tag: tagPath, voice: voicePath, music: musicPath, effects, voiceStart, total, tagEndAt, swell: musicPath ? swell : null, lufs: rules.videoLufs, speech, bgDb }),
+        mix({ dir, tag: tagPath, voice: voicePath, music: musicPath, effects, voiceStart, total, tagEndAt, swell: musicPath ? swell : null, lufs: rules.videoLufs, truePeak: rules.truePeak, speech, bgDb }),
       );
     // The voice always clear of the background (engine §0.7): at least voice_clear dB while it
     // speaks. If the first mix falls short, the music and sounds come down by the shortfall and

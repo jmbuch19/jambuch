@@ -1,0 +1,409 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://jambuch.in/schemas/card-result.schema.json",
+ "title": "CardResult",
+ "description": "What the production-slice agent returns for one slice (docs/agent/production-card-prompt.md, v0.3, 28 Nov 2026). The website reads it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "card_id",
+  "engine_version",
+  "status",
+  "artifacts",
+  "assets_used",
+  "flags",
+  "qc_report",
+  "telemetry",
+  "escalation_reason"
+ ],
+ "properties": {
+  "card_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "engine_version": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The engine build that ran the card, copied from the card."
+  },
+  "status": {
+   "enum": [
+    "COMPLETE",
+    "NEEDS_HUMAN_REVIEW",
+    "ESCALATE_BUDGET"
+   ]
+  },
+  "artifacts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "master_audio_uri",
+    "master_video_uri",
+    "stems"
+   ],
+   "properties": {
+    "master_audio_uri": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "master_video_uri": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stems": {
+     "type": "object",
+     "description": "Internal only: kept for the engine's chapter re-mix, never delivered, deleted with the order.",
+     "additionalProperties": false,
+     "required": [
+      "internal_only",
+      "dialogue_uri",
+      "sfx_uri",
+      "ambience_uri"
+     ],
+     "properties": {
+      "internal_only": {
+       "const": true
+      },
+      "dialogue_uri": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sfx_uri": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "ambience_uri": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "assets_used": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "id",
+     "source",
+     "label"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "sfx",
+       "music",
+       "voice",
+       "picture"
+      ]
+     },
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "source": {
+      "enum": [
+       "library",
+       "generated",
+       "client"
+      ]
+     },
+     "label": {
+      "enum": [
+       "generic",
+       "story"
+      ],
+      "description": "generic: reusable (rain, a door); story: made for this story only, never reused for another creator."
+     }
+    }
+   }
+  },
+  "flags": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "type",
+     "where",
+     "note"
+    ],
+    "properties": {
+     "type": {
+      "enum": [
+       "direction_doubt",
+       "instruction_in_data",
+       "pronunciation",
+       "picture",
+       "other"
+      ]
+     },
+     "where": {
+      "type": "string",
+      "description": "A line key, shot key or timestamp."
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "qc_report": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "passed",
+    "measured_lufs",
+    "peak_db",
+    "max_painting_hold_sec",
+    "max_camera_move_sec",
+    "voice_over_bed_min_db",
+    "pronunciation",
+    "pictures",
+    "failed_checks"
+   ],
+   "properties": {
+    "passed": {
+     "type": "boolean"
+    },
+    "measured_lufs": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "The card's loudness before the chapter master is normalised; information only."
+    },
+    "peak_db": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "pronunciation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lines_checked",
+      "mismatches"
+     ],
+     "properties": {
+      "lines_checked": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mismatches": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "line",
+         "expected",
+         "heard"
+        ],
+        "properties": {
+         "line": {
+          "type": "string"
+         },
+         "expected": {
+          "type": "string"
+         },
+         "heard": {
+          "type": "string"
+         },
+         "kind": {
+          "enum": [
+           "misread",
+           "dropped",
+           "added",
+           "language_drift",
+           "mid_phrase_gap"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "pictures": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "checked",
+      "mismatches"
+     ],
+     "properties": {
+      "checked": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mismatches": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "shot",
+         "against",
+         "issue"
+        ],
+        "properties": {
+         "shot": {
+          "type": "string"
+         },
+         "against": {
+          "type": "string",
+          "description": "The character sheet or prompt it was compared with."
+         },
+         "issue": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "failed_checks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "max_painting_hold_sec": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Longest time one painting stayed on screen (s); limit from the playbook holdMax."
+    },
+    "max_camera_move_sec": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Longest single camera move (s); limit 12."
+    },
+    "voice_over_bed_min_db": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Lowest margin of any line over music + beds + effects (dB); must be >= 10."
+    }
+   }
+  },
+  "telemetry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "iterations_used",
+    "spend_credits",
+    "spend_usd",
+    "retries"
+   ],
+   "properties": {
+    "iterations_used": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "spend_credits": {
+     "type": "number",
+     "minimum": 0,
+     "description": "From the tools' receipts, never computed by the agent."
+    },
+    "spend_usd": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "retries": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "attempt",
+       "issue",
+       "fix_applied"
+      ],
+      "properties": {
+       "attempt": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "issue": {
+        "type": "string"
+       },
+       "fix_applied": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "escalation_reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "COMPLETE"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "qc_report": {
+      "properties": {
+       "passed": {
+        "const": true
+       }
+      }
+     },
+     "escalation_reason": {
+      "const": null
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "ESCALATE_BUDGET"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "escalation_reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ ]
+}

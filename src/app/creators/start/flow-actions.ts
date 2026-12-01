@@ -57,6 +57,7 @@ import {
   type CostLog,
   type FlowSettings,
 } from "@/lib/creators/flow";
+import { engineDirection, guardAudience } from "@/lib/creators/engine-bridge";
 import { priceOne, inputFrom, isDirected, launchOn, priceRange, type LaunchMissed, type PricingSettings, type Quote } from "@/lib/creators/pricing";
 import {
   BY_ID,
@@ -874,8 +875,20 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
     await saveDraft(id, d);
     return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
   }
-  if (got.judgment) d.judgment = got.judgment;
+  if (got.judgment) {
+    d.judgment = got.judgment;
+    d.engine_flags = got.engineFlags;
+  }
   if (!d.pronunciation.length && got.pronunciation.length) d.pronunciation = got.pronunciation;
+  // A first reading the engine would not accept is not kept and not tried again (each try is a paid
+  // story read): the questions end, the plan follows from the writer's choices, and the reviewer sees why.
+  if (asked === 0 && !got.judgment && got.judgmentErrors.length) {
+    d.judgment_errors = got.judgmentErrors.slice(0, 20);
+    d.followups_done = true;
+    await saveDraft(id, d);
+    await update(id, { state: "questions", current_step: "followups" });
+    return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
+  }
   d.followups.push({ questions: got.question ? [{ id: `q${asked + 1}`, ...got.question }] : [], answers: {} });
   if (!got.question) d.followups_done = true;
   await saveDraft(id, d);
@@ -986,6 +999,12 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
     .filter(Boolean)
     .join("\n");
 
+  // The engine's own direction for this story (rows 3–5 of the parity register): its playbooks, guardrails,
+  // turns and must-land holds, worked out by the engine's code. A guardrail that stops the order (for example,
+  // horror for a children's audience) stops it here, before any plan is written.
+  const direction = d.judgment?.suitable_for ? engineDirection(d.judgment, story, guardAudience(r.answers.audience, d.judgment)) : { lines: [], stops: [] };
+  if (direction.stops.length) return { error: direction.stops.join(" ") };
+
   const m = meterFor(`plan_${r.plan_version + 1}`, prices);
   let plan: string | null = null;
   try {
@@ -996,6 +1015,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
       characters: charactersText(d.characters),
       followups: followupsText(d),
       judgment: judgmentText(d),
+      engineDirection: direction.lines.join("\n"),
       facts,
       lang: uiLang(r.answers),
       change: changeText?.text,

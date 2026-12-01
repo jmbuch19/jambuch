@@ -1,0 +1,216 @@
+{
+ "made": "2026-11-21T05:44:04.812Z",
+ "settings": {
+  "credit_inr": 0.014025,
+  "narr_credits_per_char": 0.48,
+  "retake_factor_dramatised": 1.25,
+  "voice_factor_per_extra": 0.1,
+  "chars_per_minute_gu": 700,
+  "seconds_per_still_standard": 50,
+  "paintings_per_shot": 1.1,
+  "credits_per_painting": 920,
+  "credits_per_edit": 520,
+  "stt_credits_per_minute": 60,
+  "render_hours_per_narration_minute": 0.17,
+  "render_inr_per_hour": 30,
+  "retry_buffer": 1.4
+ },
+ "measured": {
+  "chars_per_minute": 698,
+  "credits_per_painting": 921,
+  "paintings_per_still": 1.07,
+  "seconds_per_still": 54,
+  "render_hours_per_narration_minute": 0.17
+ },
+ "rows": [
+  {
+   "ch": 38,
+   "chars": 9613,
+   "voices": 3,
+   "narrMin": 13.2,
+   "videoMin": 14.6,
+   "estMin": 13.7,
+   "stills": 17,
+   "finals": 17,
+   "edits": 0,
+   "drafts": 17,
+   "stillsEst": 18,
+   "real": {
+    "images": 21487,
+    "narration": 5076,
+    "stt": 792,
+    "credits": 27355,
+    "renderHours": 1.79
+   },
+   "est": {
+    "images": 18216,
+    "narration": 6921,
+    "stt": 1154,
+    "credits": 26291,
+    "renderHours": 2.33
+   }
+  },
+  {
+   "ch": 39,
+   "chars": 8527,
+   "voices": 4,
+   "narrMin": 12.6,
+   "videoMin": 14,
+   "estMin": 12.2,
+   "stills": 15,
+   "finals": 15,
+   "edits": 1,
+   "drafts": 0,
+   "stillsEst": 16,
+   "real": {
+    "images": 13297,
+    "narration": 4502,
+    "stt": 754,
+    "credits": 18553,
+    "renderHours": 2.33
+   },
+   "est": {
+    "images": 16192,
+    "narration": 6651,
+    "stt": 1023,
+    "credits": 23866,
+    "renderHours": 2.07
+   }
+  },
+  {
+   "ch": 40,
+   "chars": 15256,
+   "voices": 6,
+   "narrMin": 21.8,
+   "videoMin": 23.6,
+   "estMin": 21.8,
+   "stills": 18,
+   "finals": 18,
+   "edits": 1,
+   "drafts": 0,
+   "stillsEst": 28,
+   "real": {
+    "images": 13225,
+    "narration": 8055,
+    "stt": 1305,
+    "credits": 22585,
+    "renderHours": 3.55
+   },
+   "est": {
+    "images": 28336,
+    "narration": 13730,
+    "stt": 1831,
+    "credits": 43897,
+    "renderHours": 3.71
+   }
+  },
+  {
+   "ch": 41,
+   "chars": 5064,
+   "voices": 4,
+   "narrMin": 7.1,
+   "videoMin": 8.2,
+   "estMin": 7.2,
+   "stills": 11,
+   "finals": 11,
+   "edits": 1,
+   "drafts": 0,
+   "stillsEst": 10,
+   "real": {
+    "images": 14972,
+    "narration": 2674,
+    "stt": 428,
+    "credits": 18074,
+    "renderHours": 3.35
+   },
+   "est": {
+    "images": 10120,
+    "narration": 3950,
+    "stt": 608,
+    "credits": 14678,
+    "renderHours": 1.23
+   }
+  },
+  {
+   "ch": 42,
+   "chars": 8595,
+   "voices": 4,
+   "narrMin": 12.2,
+   "videoMin": 13.6,
+   "estMin": 12.3,
+   "stills": 13,
+   "finals": 14,
+   "edits": 0,
+   "drafts": 0,
+   "stillsEst": 16,
+   "real": {
+    "images": 15257,
+    "narration": 4538,
+    "stt": 732,
+    "credits": 20527,
+    "renderHours": 1.69
+   },
+   "est": {
+    "images": 16192,
+    "narration": 6704,
+    "stt": 1031,
+    "credits": 23928,
+    "renderHours": 2.09
+   }
+  },
+  {
+   "ch": 43,
+   "chars": 9681,
+   "voices": 3,
+   "narrMin": 13.9,
+   "videoMin": 15.5,
+   "estMin": 13.8,
+   "stills": 16,
+   "finals": 16,
+   "edits": 2,
+   "drafts": 0,
+   "stillsEst": 18,
+   "real": {
+    "images": 16481,
+    "narration": 5112,
+    "stt": 835,
+    "credits": 22428,
+    "renderHours": 1.74
+   },
+   "est": {
+    "images": 18216,
+    "narration": 6970,
+    "stt": 1162,
+    "credits": 26348,
+    "renderHours": 2.35
+   }
+  },
+  {
+   "ch": 44,
+   "chars": 8780,
+   "voices": 6,
+   "narrMin": 13,
+   "videoMin": 14.4,
+   "estMin": 12.5,
+   "stills": 14,
+   "finals": 14,
+   "edits": 1,
+   "drafts": 0,
+   "stillsEst": 17,
+   "real": {
+    "images": 11294,
+    "narration": 4636,
+    "stt": 782,
+    "credits": 16712,
+    "renderHours": 1.52
+   },
+   "est": {
+    "images": 17204,
+    "narration": 7902,
+    "stt": 1054,
+    "credits": 26160,
+    "renderHours": 2.13
+   }
+  }
+ ]
+}

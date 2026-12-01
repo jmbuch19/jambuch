@@ -46,6 +46,9 @@ export type NarrationRules = {
   standIn: (PauseName | LevelName)[];
   source: string | null;
   videoLufs: number;
+  // The master's true-peak ceiling (dBTP). The engine's mix uses −1 (engine/mix.mjs:105, quoted by the home PC on
+  // 1 Dec 2026; parity row 9); the stand-in until the export carries loudness.true_peak_dbtp.
+  truePeak: number;
 };
 
 let cache: { at: number; rules: NarrationRules } | null = null;
@@ -56,7 +59,12 @@ const valid = (v: unknown): v is number | [number, number] =>
 
 export async function narrationRules(): Promise<NarrationRules> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.rules;
-  let exported: { source?: string; pauses?: Record<string, unknown>; levels?: Record<string, unknown>; loudness?: { video_lufs?: number } } | null = null;
+  let exported: {
+    source?: string;
+    pauses?: Record<string, unknown>;
+    levels?: Record<string, unknown>;
+    loudness?: { video_lufs?: number; true_peak_dbtp?: number };
+  } | null = null;
   try {
     exported = JSON.parse(new TextDecoder().decode(await readPrivate("media/rules/narration.json")));
   } catch {
@@ -90,6 +98,7 @@ export async function narrationRules(): Promise<NarrationRules> {
     standIn,
     source: exported?.source ?? null,
     videoLufs: typeof lufs === "number" && lufs < -6 && lufs > -30 ? lufs : -16,
+    truePeak: typeof exported?.loudness?.true_peak_dbtp === "number" && exported.loudness.true_peak_dbtp <= 0 && exported.loudness.true_peak_dbtp >= -6 ? exported.loudness.true_peak_dbtp : -1,
   };
   cache = { at: Date.now(), rules };
   return rules;

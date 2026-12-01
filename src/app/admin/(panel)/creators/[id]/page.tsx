@@ -5,7 +5,7 @@ import { readBrief, readDraft, readPlan, readStory } from "@/lib/creators/files"
 import { signedPrivateUrl } from "@/lib/r2";
 import { BY_ID, STYLE_LABELS, COLOUR_LABELS } from "@/lib/creators/questions";
 import type { Quote } from "@/lib/creators/pricing";
-import { flowSettings, type CostLog } from "@/lib/creators/flow";
+import { flowSettings, readingWords, type CostLog } from "@/lib/creators/flow";
 import { PlanView } from "@/app/creators/start/steps";
 import { isStyleTopic } from "@/lib/creators/claude";
 import { sampleLink } from "@/lib/creators/delivery";
@@ -243,12 +243,21 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <h2 className={a.gapTop}>StudioSaathi’s reading</h2>
               <p>
                 {draft.judgment.primary_genre}
-                {draft.judgment.secondary_genres.length ? ` (also ${draft.judgment.secondary_genres.join(", ")})` : ""} · {[draft.judgment.tone].flat().join(", ")} ·{" "}
-                {draft.judgment.period_place} · suitable for{" "}
-                {/* Readings saved before 1 Dec 2026 (evening) used suitable_for and a free-text tone. */}
-                <b>{draft.judgment.audience ?? (draft.judgment as { suitable_for?: string }).suitable_for}</b> · confidence {draft.judgment.confidence.toFixed(2)}
+                {readingWords(draft.judgment).secondary.length ? ` (also ${readingWords(draft.judgment).secondary.join(", ")})` : ""} ·{" "}
+                {readingWords(draft.judgment).tone} · {draft.judgment.period_place ?? ""} · suitable for <b>{readingWords(draft.judgment).audience}</b> · confidence{" "}
+                {draft.judgment.confidence.toFixed(2)}
                 {draft.judgment.confidence < (await flowSettings()).saathi_min_confidence && <b> (low: check the plan)</b>}
               </p>
+              {/* What would stop this order at the studio engine (its own check, run here first; parity row 2). */}
+              {!!draft.engine_flags?.filter((f) => f.needs && f.needs !== "none").length && (
+                <p className={a.mutedSmall}>
+                  <b>The engine would stop on:</b>{" "}
+                  {draft.engine_flags
+                    .filter((f) => f.needs && f.needs !== "none")
+                    .map((f) => `${f.id}${f.genre ? ` (${String(f.genre)})` : ""}`)
+                    .join(" · ")}
+                </p>
+              )}
               <ul>
                 {draft.judgment.supporting_quotes.map((q, i) => (
                   <li key={`s${i}`}>

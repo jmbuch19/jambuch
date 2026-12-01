@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // The engine's own files, mirrored unchanged (scripts/engine-sync.mjs): never reformatted here.
+      "src/engine-mirror/**",
     ],
   },
 ];

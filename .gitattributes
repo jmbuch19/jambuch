@@ -1,0 +1,2 @@
+# The engine mirror is stored byte for byte as the engine has it (scripts/engine-sync.mjs).
+src/engine-mirror/** text eol=lf

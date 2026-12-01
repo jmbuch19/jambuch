@@ -1,0 +1,287 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://jambuch.in/schemas/studio-saathi/intake.v1.json",
+ "title": "Studio Saathi order: the creator's answers (website form → agent)",
+ "description": "Sent by the order form when the creator submits. Labels and samples: engine/order/labels.json. Spec: docs/order-pipeline.md (Genre: read, assess, prove, then behave).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "order_id",
+  "language",
+  "script",
+  "genres"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "order_id": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]{6,64}$"
+  },
+  "language": {
+   "enum": [
+    "gu",
+    "hi",
+    "en"
+   ],
+   "description": "the creator's language: the form, the questions and the delivery"
+  },
+  "script": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "paragraphs"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "paragraphs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": "the script as the creator gave it, split into paragraphs; quotes are checked against these, word for word"
+    },
+    "source_file": {
+     "type": "string"
+    }
+   }
+  },
+  "genres": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "not_sure": {
+     "type": "boolean",
+     "description": "\"Not sure\": the agent decides and shows why"
+    },
+    "primary": {
+     "enum": [
+      "drama",
+      "comedy",
+      "satire",
+      "thriller",
+      "mystery",
+      "romance",
+      "action",
+      "horror",
+      "fantasy",
+      "scifi",
+      "magical-realism",
+      "dystopian",
+      "historical",
+      "folklore",
+      "slice-of-life",
+      "tragedy",
+      "biographical",
+      "children",
+      "poetry",
+      "inspirational",
+      "devotional",
+      "educational",
+      "edutainment"
+     ]
+    },
+    "secondary": {
+     "type": "array",
+     "maxItems": 2,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "drama",
+       "comedy",
+       "satire",
+       "thriller",
+       "mystery",
+       "romance",
+       "action",
+       "horror",
+       "fantasy",
+       "scifi",
+       "magical-realism",
+       "dystopian",
+       "historical",
+       "folklore",
+       "slice-of-life",
+       "tragedy",
+       "biographical",
+       "children",
+       "poetry",
+       "inspirational",
+       "devotional",
+       "educational",
+       "edutainment"
+      ]
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "not_sure": {
+      "const": true
+     }
+    },
+    "required": [
+     "not_sure"
+    ]
+   },
+   "then": {},
+   "else": {
+    "required": [
+     "primary"
+    ]
+   }
+  },
+  "tone": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "not_sure": {
+     "type": "boolean",
+     "description": "\"Not sure\": the agent decides and shows why"
+    },
+    "values": {
+     "type": "array",
+     "maxItems": 3,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "gentle-smile",
+       "laugh-out-loud",
+       "warm",
+       "sober",
+       "gripping",
+       "eerie",
+       "tender",
+       "uplifting"
+      ]
+     }
+    }
+   }
+  },
+  "era_place": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "not_sure": {
+     "type": "boolean",
+     "description": "\"Not sure\": the agent decides and shows why"
+    },
+    "era": {
+     "type": "string",
+     "maxLength": 120,
+     "description": "e.g. 1880s; today; timeless"
+    },
+    "place": {
+     "type": "string",
+     "maxLength": 120
+    }
+   }
+  },
+  "audience": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "not_sure": {
+     "type": "boolean",
+     "description": "\"Not sure\": the agent decides and shows why"
+    },
+    "value": {
+     "enum": [
+      "children",
+      "family",
+      "adults"
+     ]
+    }
+   }
+  },
+  "must_land": {
+   "type": "array",
+   "maxItems": 10,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "text"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "punchline",
+       "reveal",
+       "death",
+       "twist",
+       "climax",
+       "other"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "the creator's words or a quote"
+     },
+     "para": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   }
+  },
+  "mixed_ok": {
+   "type": "boolean",
+   "description": "the creator already said the story turns (e.g. comic to tragic); no question about it"
+  },
+  "asked": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "comic-sounds"
+    ]
+   },
+   "description": "explicit asks that lift an askable guardrail"
+  },
+  "samples_heard": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "drama",
+     "comedy",
+     "satire",
+     "thriller",
+     "mystery",
+     "romance",
+     "action",
+     "horror",
+     "fantasy",
+     "scifi",
+     "magical-realism",
+     "dystopian",
+     "historical",
+     "folklore",
+     "slice-of-life",
+     "tragedy",
+     "biographical",
+     "children",
+     "poetry",
+     "inspirational",
+     "devotional",
+     "educational",
+     "edutainment"
+    ]
+   },
+   "description": "which 10-second genre samples the creator played (for learning, not for decisions)"
+  },
+  "submitted_at": {
+   "type": "string",
+   "format": "date-time"
+  }
+ }
+}

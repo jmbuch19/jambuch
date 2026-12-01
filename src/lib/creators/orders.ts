@@ -1,7 +1,8 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
-import { readDraft, savePack } from "./files";
+import { readDraft, readStory, savePack } from "./files";
+import { storyParagraphs } from "./engine-bridge";
 import { flowSettings, orderPack } from "./flow";
 import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
@@ -43,6 +44,9 @@ export async function buildOrder(requestId: string) {
       own_voice: !!consents?.some((c) => c.kind === "own_voice"),
     }),
     review: await reviewFor(String((r.answers as Record<string, unknown>)?.level ?? "standard")),
+    // The story's paragraphs as the website split them (the engine's intake: script.paragraphs), so the engine
+    // checks Saathi's quotes against exactly these (parity row 2, 1 Dec 2026).
+    script: { paragraphs: storyParagraphs(await readStory(requestId).catch(() => "")) },
     // Varta Vishva Directors: who directs it, and the credit line on the finished work.
     ...(await directorAndCredit(r.answers as Answers, r.director_id)),
   };

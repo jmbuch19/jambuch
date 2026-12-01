@@ -1,6 +1,7 @@
 import "server-only";
 import { deleteForever, listPrivate, readPrivate, uploadPrivate } from "@/lib/r2";
 import type { Judgment } from "./claude";
+import type { EngineFlag } from "./engine-bridge";
 
 // A request's creative files in the private R2 bucket (docs/CREATORS_SPACE_BRIEF.md §6B,
 // §6H; docs/CREATORS_QUESTION_FLOW.md §13). Nothing here is public, and none of it is
@@ -48,7 +49,9 @@ export type Draft = {
   followups: FollowUpRound[];
   followups_done: boolean;
   pronunciation: Pronunciation[];
-  judgment?: Judgment | null; // Saathi's reading of the story, quotes checked (stage 7)
+  judgment?: Judgment | null; // Saathi's reading, in the engine's shape, proven with the engine's own code (stage 7)
+  engine_flags?: EngineFlag[]; // what would stop the order at the engine (its own check, run here first)
+  judgment_errors?: string[]; // why a reading was not kept (not valid against the engine's schema)
   episodes: Episode[];
   pictures: string[]; // keys under ref/
   flagged: boolean; // the firewall saw instruction-like text somewhere
