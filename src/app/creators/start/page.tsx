@@ -48,14 +48,18 @@ export default async function StartPage() {
   const { data: requests } = user
     ? await db
         .from("creator_requests")
-        .select("id, state, created_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits")
+        .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(10)
     : { data: null };
 
-  // The writer's open draft, if any, is continued where they left off.
-  const open = requests?.find((r) => EDITABLE.includes(r.state));
+  // The writer's open draft, if any, is continued where they left off: the one touched last, so a
+  // request the reviewer has just let continue opens even if the writer started a newer one while
+  // waiting (owner's live test, 1 Dec 2026).
+  const open = [...(requests ?? [])]
+    .filter((r) => EDITABLE.includes(r.state))
+    .sort((a, b) => String(b.updated_at ?? b.created_at).localeCompare(String(a.updated_at ?? a.created_at)))[0];
   let initial: FlowInitial = null;
   if (open) {
     const { data: row } = await adminClient()
