@@ -124,6 +124,15 @@ async function own(id: string, states = EDITABLE): Promise<Row | null> {
   return data as Row;
 }
 
+// No AI step reads a story until it has passed the content check (brief §6A safeguards). The page
+// keeps the order, but each AI step checks it again here (gap found in the owner's live test,
+// 1 Dec 2026). Saathi says what is missing and what to do.
+const NOT_CHECKED: Record<ConsentLang, string> = {
+  en: "Your story hasn’t passed our content check yet, so Saathi can’t read it. Please go back to the boxes to tick, tick them and send your story for the check; then carry on from here.",
+  gu: "તમારી વાર્તા હજી અમારા કન્ટેન્ટ ચેકમાંથી પસાર થઈ નથી, એટલે સાથી તે વાંચી શકતો નથી. ટિક કરવાનાં ખાનાં પર પાછા જાઓ, ટિક કરીને વાર્તા ચેક માટે મોકલો; પછી અહીંથી આગળ વધો.",
+  hi: "आपकी कहानी अभी हमारे कंटेंट चेक से नहीं गुज़री है, इसलिए साथी उसे पढ़ नहीं सकता। टिक करने वाले बॉक्स पर वापस जाएँ, टिक करके कहानी चेक के लिए भेजें; फिर यहीं से आगे बढ़ें।",
+};
+
 const ctxOf = (r: Row, d?: Draft): Ctx => ({ storyChars: r.story_chars, storyLang: r.story_key ? r.language : null, characters: d?.characters.length ?? 0 });
 const stale = (r: Row) => (r.state === "plan" ? { state: "questions", quote: null } : {});
 const uiLang = (a: Answers): ConsentLang => (["gu", "hi", "en"].includes(String(a.lang)) ? (a.lang as ConsentLang) : "en");
@@ -633,6 +642,7 @@ export async function levelPrices(id: string): Promise<{ prices: Record<string, 
 export async function suggestLooksAction(id: string): Promise<{ looks?: Draft["looks"]; error?: string }> {
   const r = await own(id);
   if (!r) return { error: "This request can’t be changed any more." };
+  if (r.screening_result !== "clear") return { error: NOT_CHECKED[uiLang(r.answers)] };
   const [d, prices, settings] = await Promise.all([readDraft(id), claudePrices(), flowSettings()]);
   if (d.looks.length) return { looks: d.looks };
   if (overCap(r.claude_cost, settings)) return { error: "Please choose yourself: our suggestions are not available for this request." };
@@ -746,6 +756,7 @@ function splitPoints(story: string) {
 export async function proposeEpisodes(id: string): Promise<{ episodes?: Draft["episodes"]; error?: string }> {
   const r = await own(id);
   if (!r) return { error: "This request can’t be changed any more." };
+  if (r.screening_result !== "clear") return { error: NOT_CHECKED[uiLang(r.answers)] };
   const [story, d, prices] = await Promise.all([readStory(id), readDraft(id), claudePrices()]);
   if (d.episodes.length) return { episodes: d.episodes };
   const starts = splitPoints(story);
@@ -800,6 +811,7 @@ export type FollowUpsResult = { rounds?: Draft["followups"]; done?: boolean; pro
 export async function nextFollowUps(id: string, answers?: Record<string, string>): Promise<FollowUpsResult> {
   const r = await own(id);
   if (!r) return { error: "This request can’t be changed any more." };
+  if (r.screening_result !== "clear") return { error: NOT_CHECKED[uiLang(r.answers)] };
   const [d, prices, settings] = await Promise.all([readDraft(id), claudePrices(), flowSettings()]);
 
   // Save the answers to the current round (options, "__decide", or the writer's own words).
@@ -913,6 +925,7 @@ function quoteSummary(q: Quote, level: string, days: FlowSettings["delivery_days
 export async function makePlanAction(id: string, change?: string): Promise<PlanResult> {
   const r = await own(id);
   if (!r) return { error: "This request can’t be changed any more." };
+  if (r.screening_result !== "clear") return { error: NOT_CHECKED[uiLang(r.answers)] };
   const [d, prices, settings] = await Promise.all([readDraft(id), claudePrices(), flowSettings()]);
   const level = String(r.answers.level ?? "standard");
 

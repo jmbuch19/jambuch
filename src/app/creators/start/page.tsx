@@ -10,7 +10,7 @@ import { signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
 import { flowSettings } from "@/lib/creators/flow";
 import { OPEN_STATES } from "./limits";
-import type { Answers } from "@/lib/creators/questions";
+import { BY_ID, type Answers } from "@/lib/creators/questions";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
 
@@ -72,7 +72,14 @@ export default async function StartPage() {
       initial = {
         id: row.id,
         answers: (row.answers ?? {}) as Answers,
-        currentStep: row.state === "plan" ? "plan" : row.current_step,
+        // A story that hasn't passed the content check always reopens at the boxes to tick, never
+        // on a later step (1 Dec 2026): the later steps would refuse to read it anyway.
+        currentStep:
+          row.state === "plan"
+            ? "plan"
+            : row.story_key && row.screening_result !== "clear" && (BY_ID[row.current_step ?? ""]?.stage ?? 0) >= 2
+              ? "consent"
+              : row.current_step,
         name: row.name ?? "",
         whatsapp: row.whatsapp ?? "",
         storyChars: row.story_chars ?? 0,

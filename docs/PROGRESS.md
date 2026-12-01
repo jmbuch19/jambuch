@@ -1,5 +1,18 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (afternoon) — fixes from the owner's second live test
+
+- **"Let them continue"** now clears the content check for the new waiting reasons (written
+  permission, public domain); before, the writer was checked and stopped again. Its email explains
+  the decision, what next and how to get help (merged, `fix-continue`).
+- **The start page opens the request touched last**, so one the reviewer reopened isn't hidden
+  behind a newer empty one the writer started while waiting (merged, `fix-continue`).
+- **Gap closed (branch `fix-gate`):** the AI steps after the content check (style suggestions,
+  episode titles, Saathi's questions, the plan) did not check that the story had passed it; only
+  the page order kept it. Found when the test order reached "purpose" with the check still
+  "needs a person". Each step now refuses an unchecked story with Saathi's explanation, and such an
+  order always reopens at the boxes to tick.
+
 ## 1 Dec 2026 — Saathi reads with proof, one question at a time (branch `saathi-reads`)
 
 The owner shared a full StudioSaathi prompt (identity, doctrine, 4 stages, JSON contract) and, on
