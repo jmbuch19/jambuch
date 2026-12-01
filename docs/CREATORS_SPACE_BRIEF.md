@@ -1004,6 +1004,11 @@ After the content check and the questionnaire, Saathi (`saathiRead` in `src/lib/
 - Same hard rules as every Saathi call: story is untrusted data, no price or dates, nothing beyond
   the level, "we" voice, everyday Gujarati and Hindi. The story is prompt-cached between questions;
   the cost meter counts cached tokens.
+- **The engine's words** (agreed with the home PC, owner's go, 1 Dec 2026): genre from the engine's
+  23 genres, tone from its 8 tones, audience `children` / `family` / `adults`, moment kinds
+  punchline / reveal / death / twist / climax / other (`src/lib/creators/engine-words.ts`, copied
+  from `engine/order/genre.schema.json`). Confidence cut-off `creators.flow.saathi_min_confidence`,
+  0.6, the same as the engine's. The engine converts and re-checks the reading in its own code.
 
 ### StudioSaathi's chat on /creators (switch `studio_saathi`)
 A chat panel (Claude API) beside the order form that talks with the writer:
