@@ -69,6 +69,7 @@ import {
   type Ctx,
 } from "@/lib/creators/questions";
 import { CONSENT_LANGS, TERMS_VERSION, type ConsentLang } from "@/lib/creators/terms";
+import { PERMISSION_TICK, cannotMake, permissionDeclared, saathiEmail, waitingForPerson, type HumanWhy } from "@/lib/creators/saathi-says";
 import { LIMITS, OPEN_STATES } from "./limits";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo, directedStart } from "@/lib/creators/team";
 
@@ -392,15 +393,22 @@ export async function consentAndScreen(id: string, form: FormData): Promise<Scre
   const str = (k: string) => String(form.get(k) ?? "").trim();
   if (str("terms_version") !== TERMS_VERSION) return { status: "error", message: "Our terms have just been updated. Please reload the page and tick the boxes again." };
   if (!SCREEN_TICKS.every((k) => str(`consent_${k}`) === "yes")) return { status: "error", message: "Please tick all three boxes to continue." };
+  // Declared someone else's work with permission (or public domain): the writer takes responsibility
+  // with their own tick (owner, 1 Dec 2026). Stored as a second rights_origin row with its choice.
+  const declared = permissionDeclared(r.answers);
+  if (declared && str("consent_permission") !== "yes") return { status: "error", message: "Please tick the box about the rights to continue." };
   if (!claudeReady()) return { status: "error", message: "Requests are paused for a short while. Please try again later." };
   if (!(await passesTurnstile(str("cf-turnstile-response"), "creator"))) return { status: "error", message: "The spam check didn’t go through. Please try again." };
 
   const db = adminClient();
   const lang: ConsentLang = str("consent_lang") in CONSENT_LANGS ? (str("consent_lang") as ConsentLang) : uiLang(r.answers);
   // No story goes to any AI provider until the consents are on record.
-  const consents = await db.from("creator_consents").insert(
-    SCREEN_TICKS.map((kind) => ({ user_id: r.user_id, request_id: id, kind, terms_version: TERMS_VERSION, language: lang, accepted_at: now() })),
-  );
+  const consents = await db.from("creator_consents").insert([
+    ...SCREEN_TICKS.map((kind) => ({ user_id: r.user_id, request_id: id, kind, terms_version: TERMS_VERSION, language: lang, accepted_at: now() })),
+    ...(declared
+      ? [{ user_id: r.user_id, request_id: id, kind: "rights_origin", choice: declared === "written" ? "written_permission" : "public_domain", terms_version: TERMS_VERSION, language: lang, accepted_at: now() }]
+      : []),
+  ]);
   if (consents.error) return { status: "error", message: "Something went wrong on our side. Please try again." };
 
   const [story, d, prices, settings] = await Promise.all([readStory(id), readDraft(id), claudePrices(), flowSettings()]);
@@ -417,12 +425,17 @@ export async function consentAndScreen(id: string, form: FormData): Promise<Scre
 
 const MAX_RECHECKS = RULES.rechecks;
 
-// The writer's words when a story can't be made (Gujarati and Hindi: drafts for the admin to check).
-const FRESH_IDEA: Record<ConsentLang, string> = {
-  en: "We’re sorry: we can’t make this story as it is. You’re very welcome to come back with a fresh idea or a different story; we’d love to hear it. If you’d like to talk it over, reply to our email.",
-  gu: "માફ કરશો: આ વાર્તા જેમ છે તેમ અમે બનાવી શકતા નથી. નવા વિચાર કે બીજી વાર્તા સાથે ફરી આવજો; અમને સાંભળવું ગમશે. વાત કરવી હોય તો અમારા ઇમેઇલનો જવાબ આપજો.",
-  hi: "क्षमा करें: यह कहानी जैसी है वैसी हम नहीं बना सकते। नए विचार या दूसरी कहानी के साथ फिर आइए; हमें सुनना अच्छा लगेगा। बात करनी हो तो हमारे ईमेल का जवाब दें।",
-};
+// Saathi's explanation also goes to the writer by email, so they have it after closing the page
+// (owner, 1 Dec 2026). A failed email never blocks the flow.
+async function tellWriter(x: { email: string; name: string }, lang: ConsentLang, kind: "needs_human" | "refused", body: string) {
+  const mail = saathiEmail(lang, kind, x.name, body);
+  try {
+    const text = [mail.text, ...STUDIO_SIGNATURE].join("\n");
+    await sendEmail({ to: x.email, subject: mail.subject, text, replyTo: studioReplyTo(), from: STUDIO_FROM });
+  } catch (e) {
+    console.error("creators: could not email the writer:", e instanceof Error ? e.message : e);
+  }
+}
 
 type ScreenInput = Row & {
   story: string;
@@ -432,12 +445,16 @@ type ScreenInput = Row & {
   origin: string;
 };
 
-// Screening and what follows it (owner's decision, 25 Nov 2026):
-//   clear                          → continue (characters and setting are listed once)
-//   a problem the writer can fix   → a gentle page with suggestions that genuinely remove it;
-//                                    the writer edits and re-checks, at most 3 times
-//   anything else, or 3 re-checks  → the polite "come back with a fresh idea" page
-//   unsure, with nothing to fix    → a person at the studio reads it
+// Screening and what follows it (owner's decisions, 25 Nov and 1 Dec 2026):
+//   clear                               → continue; Saathi says so and what comes next
+//   only someone else's text, and the writer declared written permission or public domain with
+//   their own tick                      → a person checks (email to the reviewer); never refused
+//   a problem the writer can fix        → suggestions that genuinely remove it; edit and re-check
+//                                         (at most 3 times)
+//   Saathi unsure, nothing to fix       → a person checks; never refused
+//   a plain problem, or 3 re-checks     → refused, with the reason and where to start again
+// Every outcome tells the writer why, what happens next, who they wait for and where to start
+// again; "a person checks" and "refused" are also emailed to them (src/lib/creators/saathi-says.ts).
 async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
   const { id, story, d, prices, settings } = x;
   const lang = uiLang(x.answers);
@@ -445,7 +462,7 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
   let screening;
   try {
     await update(id, { state: "screening" });
-    screening = await screenStory(story, "", m.meter, x.origin);
+    screening = await screenStory(story, "", m.meter, x.origin, lang);
   } catch (e) {
     console.error("creators screening failed:", e instanceof Error ? e.message : e);
     await update(id, { state: "draft" });
@@ -459,38 +476,49 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
     screening_reason: screening.reason || null,
   });
 
+  const reason = screening.reasonWriter;
   const refuse = async (): Promise<ScreenResult> => {
     await update(id, { state: "refused", files_delete_at: now() });
+    const message = cannotMake(lang, reason);
+    await tellWriter(x, lang, "refused", message);
     revalidatePath("/creators/start");
-    return { status: "refused", message: FRESH_IDEA[lang] };
+    return { status: "refused", message };
   };
+  const toPerson = async (why: HumanWhy): Promise<ScreenResult> => {
+    await update(id, { state: "needs_human", needs_human_why: why === "unsure" ? "screening" : `screening_${why}` });
+    const ticked = why === "unsure" ? "" : PERMISSION_TICK[why === "permission" ? "written" : "public_domain"].en;
+    await mailStudio({
+      subject: `Creator's Space: request from ${x.name} needs your eye${ticked ? ` (declared ${why === "permission" ? "written permission" : "public domain"})` : ""}`,
+      lines: [
+        `${x.name} <${x.email}> sent a story that the automatic check could not settle.`,
+        `Check: ${screening.categories.join(", ") || "no answer from the checker"}${screening.reason ? ` — ${screening.reason}` : ""}`,
+        "",
+        "Where it comes from, as declared:",
+        x.origin || "(not given)",
+        ...(ticked ? ["", `The writer ticked: “${ticked}”`, "If you need a copy of the permission, reply to this email to ask for it."] : []),
+        "",
+        `Read the story: ${adminLink(id)}`,
+        "",
+        `Let them continue, close or refuse it on the request page. The writer has been told we write within ${RULES.replyWorkingDays} working days.`,
+      ],
+      replyTo: x.email,
+    });
+    const message = waitingForPerson(lang, why, reason);
+    await tellWriter(x, lang, "needs_human", message);
+    revalidatePath("/creators/start");
+    return { status: "needs_human", message };
+  };
+  // A borderline case always reaches a person; only a plain problem is refused.
+  const notFixed = () => (screening.result === "needs_human" ? toPerson("unsure") : refuse());
 
   if (screening.result !== "clear") {
+    const declared = permissionDeclared(x.answers);
+    const onlyOthersText = screening.categories.length > 0 && screening.categories.every((c) => c === "others_copyrighted_text");
+    if (declared && onlyOthersText) return toPerson(declared === "written" ? "permission" : "public_domain");
     const fixable = screening.categories.length > 0 && screening.categories.every((c) => FIXABLE.has(c));
-    if (!fixable) {
-      // Never offered a fix: refused outright, or unsure with nothing the writer could change.
-      if (screening.result === "refused" || screening.categories.length > 0) return refuse();
-      await update(id, { state: "needs_human", needs_human_why: "screening" });
-      await mailStudio({
-        subject: `Creator's Space: request from ${x.name} needs your eye`,
-        lines: [
-          `${x.name} <${x.email}> sent a story that the automatic check could not settle.`,
-          `Check: ${screening.categories.join(", ") || "no answer from the checker"}${screening.reason ? ` — ${screening.reason}` : ""}`,
-          "",
-          `Read the story: ${adminLink(id)}`,
-          "",
-          "Let them continue, close or refuse it on the request page.",
-        ],
-        replyTo: x.email,
-      });
-      revalidatePath("/creators/start");
-      return {
-        status: "needs_human",
-        message: "Thank you. Before we go further, a person at the studio will read your story. We’ll write to you by email, usually within two working days.",
-      };
-    }
+    if (!fixable) return notFixed();
     const { data: cur } = await adminClient().from("creator_requests").select("rechecks").eq("id", id).single();
-    if ((cur?.rechecks ?? 0) >= MAX_RECHECKS) return refuse();
+    if ((cur?.rechecks ?? 0) >= MAX_RECHECKS) return notFixed();
 
     const m2 = meterFor("fix_suggestions", prices);
     let suggestions = null;
@@ -500,9 +528,9 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
       console.error("creators fix suggestions failed:", e instanceof Error ? e.message : e);
     }
     log = await m2.save(id, log);
-    if (!suggestions?.length) return refuse();
+    if (!suggestions?.length) return notFixed();
     const first = !d.fix;
-    d.fix = { reason: screening.reason, suggestions };
+    d.fix = { reason, suggestions };
     await saveDraft(id, d);
     await update(id, { current_step: "consent" });
     if (first) {
@@ -521,7 +549,7 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
       from: STUDIO_FROM,
       });
     }
-    return { status: "fix", message: screening.reason, fix: { suggestions, story, left: MAX_RECHECKS - (cur?.rechecks ?? 0) } };
+    return { status: "fix", message: reason, fix: { suggestions, story, left: MAX_RECHECKS - (cur?.rechecks ?? 0) } };
   }
 
   // Clear: list the characters and the setting once (cheap model), to prefill stages 5–6.
@@ -563,7 +591,9 @@ export async function recheckStory(id: string, text: string): Promise<ScreenResu
   const { data: cur } = await adminClient().from("creator_requests").select("rechecks").eq("id", id).single();
   if ((cur?.rechecks ?? 0) >= MAX_RECHECKS) {
     await update(id, { state: "refused", files_delete_at: now() });
-    return { status: "refused", message: FRESH_IDEA[uiLang(r.answers)] };
+    const message = cannotMake(uiLang(r.answers), "");
+    await tellWriter(r, uiLang(r.answers), "refused", message);
+    return { status: "refused", message };
   }
   const { text: story, flagged } = cleanStory(text);
   if (story.length < STORY_MIN) return { status: "error", message: "Please keep at least a few paragraphs of the story." };

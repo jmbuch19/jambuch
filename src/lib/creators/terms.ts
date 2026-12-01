@@ -22,7 +22,11 @@
 // 2026-11-30.1: Gujarati and Hindi in everyday words (owner, 30 Nov 2026): સેમ્પલ / सैंपल,
 // નેરેશન / नैरेशन, ક્રેડિટ / क्रेडिट, પેમેન્ટ / पेमेंट, સાઉન્ડ / साउंड, પ્રાઇવસી પોલિસી /
 // प्राइवेसी पॉलिसी, રિક્વેસ્ટ / रिक्वेस्ट, ઓપ્શનલ / ऑप्शनल; meaning unchanged.
-export const TERMS_VERSION = "2026-11-30.1";
+// 2026-12-01.1: a fourth tick when the writer declares someone else's work with written permission
+// or as public domain: they take full responsibility and show proof if asked (PERMISSION_TICK in
+// saathi-says.ts; stored as a rights_origin row with choice written_permission / public_domain).
+// Such a story is checked by a person, never refused for that reason alone (owner, 1 Dec 2026).
+export const TERMS_VERSION = "2026-12-01.1";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;

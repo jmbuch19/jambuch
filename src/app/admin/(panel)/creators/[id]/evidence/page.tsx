@@ -3,6 +3,15 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { readPlan } from "@/lib/creators/files";
 import { CONSENT_TEXT, type ConsentKind, type ConsentLang } from "@/lib/creators/terms";
+import { PERMISSION_TICK } from "@/lib/creators/saathi-says";
+
+// The words of a tick: the declared-rights tick (1 Dec 2026) is a rights_origin row with a choice.
+const tickText = (kind: string, choice: string | null, lang: string): string | null => {
+  const l = (["en", "gu", "hi"].includes(lang) ? lang : "en") as ConsentLang;
+  if (kind === "rights_origin" && choice === "written_permission") return PERMISSION_TICK.written[l];
+  if (kind === "rights_origin" && choice === "public_domain") return PERMISSION_TICK.public_domain[l];
+  return CONSENT_TEXT[kind as ConsentKind]?.[l] ?? null;
+};
 import { BY_ID } from "@/lib/creators/questions";
 import type { Quote } from "@/lib/creators/pricing";
 import { PlanView } from "@/app/creators/start/steps";
@@ -23,7 +32,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
   const { data: r } = await db.from("creator_requests").select("*").eq("id", id).maybeSingle();
   if (!r) notFound();
   const [{ data: consents }, { data: payments }, { data: refunds }, { data: disputes }] = await Promise.all([
-    db.from("creator_consents").select("kind, terms_version, language, accepted_at").eq("request_id", id).order("accepted_at"),
+    db.from("creator_consents").select("kind, choice, terms_version, language, accepted_at").eq("request_id", id).order("accepted_at"),
     db.from("creator_payments").select("kind, amount_paise, status, razorpay_order_id, razorpay_payment_id, created_at, paid_at").eq("request_id", id).order("created_at"),
     db.from("creator_refunds").select("amount_paise, reason, status, razorpay_refund_id, by, created_at").eq("request_id", id).order("created_at"),
     db.from("creator_disputes").select("razorpay_dispute_id, razorpay_payment_id, amount_paise, reason_code, status, respond_by").eq("request_id", id),
@@ -61,11 +70,11 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
         {(consents ?? []).map((c, i) => (
           <li key={i}>
             <b>{when(c.accepted_at)}</b> · terms version {c.terms_version} · shown in {c.language}:
-            <br />“{CONSENT_TEXT[c.kind as ConsentKind]?.[c.language as ConsentLang] ?? c.kind}”
-            {c.language !== "en" && CONSENT_TEXT[c.kind as ConsentKind] ? (
+            <br />“{tickText(c.kind, c.choice, c.language) ?? c.kind}”
+            {c.language !== "en" && tickText(c.kind, c.choice, "en") ? (
               <>
                 <br />
-                <span className={a.mutedSmall}>English (binding): “{CONSENT_TEXT[c.kind as ConsentKind].en}”</span>
+                <span className={a.mutedSmall}>English (binding): “{tickText(c.kind, c.choice, "en")}”</span>
               </>
             ) : null}
           </li>

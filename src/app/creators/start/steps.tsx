@@ -30,6 +30,7 @@ import PayButton from "./pay-button";
 import { SpamCheckBox, sendLabel, useSpamCheck } from "../../spam-check";
 import { COLOUR_LABELS, LEVEL_PRESETS, STYLE_LABELS, UI, VOICE_TYPES, isCustom, narrationMinutes, t, type Answers, type L, type Lang } from "@/lib/creators/questions";
 import type { Character } from "@/lib/creators/files";
+import { CLEAR, PERMISSION_TICK, fixNext, permissionDeclared } from "@/lib/creators/saathi-says";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
 
@@ -61,6 +62,7 @@ const W: Record<string, L> = {
     hi: "अब आपकी कहानी हमारे नियमों के अनुसार एक स्वचालित पाठक जाँचेगा (कुछ सेकंड)। इसके लिए और आगे के सवालों के लिए यह AI सेवा को भेजी जाती है; कहानी आपकी ही रहती है।",
   },
   allThree: { en: "Please tick all three boxes to continue.", gu: "આગળ વધવા માટે ત્રણેય ખાનાં પર ટીક કરો.", hi: "आगे बढ़ने के लिए तीनों बॉक्स पर टिक करें।" },
+  allBoxes: { en: "Please tick all four boxes to continue.", gu: "આગળ વધવા માટે ચારેય ખાનાં પર ટીક કરો.", hi: "आगे बढ़ने के लिए चारों बॉक्स पर टिक करें।" },
   levelBasic: { en: "Sharing a story simply: audio or one picture, plain reading", gu: "વાર્તા સાદી રીતે: ઑડિયો કે એક ચિત્ર, સાદું નેરેશન", hi: "कहानी सरल रूप में: ऑडियो या एक चित्र, सादा नैरेशन" },
   levelStandard: { en: "YouTube-ready: a painting about every 50 seconds, up to 3 character voices, sound effects", gu: "YouTube માટે તૈયાર: દર ~50 સેકન્ડે ચિત્ર, 3 સુધી પાત્ર-અવાજો, સાઉન્ડ ઇફેક્ટ્સ", hi: "YouTube के लिए तैयार: हर ~50 सेकंड एक चित्र, 3 तक पात्र-आवाज़ें, साउंड इफ़ेक्ट्स" },
   levelPremium: { en: "A showpiece: more pictures and close-ups, up to 6 voices, 3 Shorts; always by Varta Vishva Directors", gu: "ખાસ રચના: વધુ ચિત્રો, 6 સુધી અવાજો, 3 Shorts; હંમેશાં વાર્તા વિશ્વ દિગ્દર્શકો દ્વારા", hi: "ख़ास रचना: अधिक चित्र, 6 तक आवाज़ें, 3 Shorts; हमेशा वार्ता विश्व के निर्देशकों द्वारा" },
@@ -313,13 +315,17 @@ export function StoryStep({
 
 const SCREEN_KINDS = ["terms_refund", "rights_origin", "data_processing"] as const;
 
-export function ConsentStep({ id, lang, setCd, onDone, onFinal }: StepProps) {
+export function ConsentStep({ id, lang, answers, setCd, onDone, onFinal }: StepProps) {
   const [fix, setFix] = useState<{ reason: string; suggestions: { where: string; change: string }[]; story: string; left: number } | null>(null);
   const [ticks, setTicks] = useState<Ticks>({});
   const [tickLang, setTickLang] = useState(lang);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [permTick, setPermTick] = useState(false);
+  const [cleared, setCleared] = useState(false);
   const check = useSpamCheck("creator");
+  // The writer's own tick for declared rights (owner, 1 Dec 2026).
+  const declared = permissionDeclared(answers);
 
   // Back after a fix was asked for: straight to the suggestions.
   useEffect(() => {
@@ -339,7 +345,7 @@ export function ConsentStep({ id, lang, setCd, onDone, onFinal }: StepProps) {
     setBusy(false);
     if (res.status === "clear") {
       if (res.draft) setCd(res.draft);
-      onDone();
+      setCleared(true);
     } else if (res.status === "fix" && res.fix) {
       setFix({ reason: res.message ?? "", ...res.fix });
     } else if (res.status === "error") {
@@ -349,6 +355,20 @@ export function ConsentStep({ id, lang, setCd, onDone, onFinal }: StepProps) {
   }
 
   if (busy) return <p className={c.working} role="status">{t(UI.working, lang)}</p>;
+  // Saathi says what it decided and what comes next, before the questions begin.
+  if (cleared)
+    return (
+      <div className={`${h.ideaSent} ${c.saathiSays}`} role="status" lang={lang}>
+        <p>
+          <b>{t(CLEAR.title, lang)}</b>
+        </p>
+        <p>{t(CLEAR.next, lang)}</p>
+        <p className={c.small}>{t(CLEAR.pause, lang)}</p>
+        <div className={c.nav}>
+          <Next lang={lang} onClick={() => onDone()} label={t(CLEAR.go, lang)} />
+        </div>
+      </div>
+    );
   if (fix)
     return (
       <FixStory
@@ -366,16 +386,22 @@ export function ConsentStep({ id, lang, setCd, onDone, onFinal }: StepProps) {
   return (
     <form onSubmit={go} className={`${h.ideaForm} ${c.form}`}>
       <ConsentTicks kinds={SCREEN_KINDS} lang={tickLang} setLang={setTickLang} ticks={ticks} setTicks={setTicks} />
+      {declared && (
+        <label className={c.tick} lang={tickLang}>
+          <input type="checkbox" name="consent_permission" value="yes" checked={permTick} onChange={(e) => setPermTick(e.target.checked)} />
+          <span>{PERMISSION_TICK[declared][tickLang]}</span>
+        </label>
+      )}
       <p className={c.formNote}>{w("screenNote", lang)}</p>
       <SpamCheckBox check={check} noteClass={h.ideaError} />
-      {!allTicked(SCREEN_KINDS, ticks) && <p className={c.formNote}>{w("allThree", lang)}</p>}
+      {(!allTicked(SCREEN_KINDS, ticks) || (!!declared && !permTick)) && <p className={c.formNote}>{w(declared ? "allBoxes" : "allThree", lang)}</p>}
       {error && (
         <p className={h.ideaError} role="alert">
           {error}
         </p>
       )}
       <div className={c.nav}>
-        <button type="submit" className={h.ideaSend} disabled={check.status !== "ready" || !allTicked(SCREEN_KINDS, ticks)}>
+        <button type="submit" className={h.ideaSend} disabled={check.status !== "ready" || !allTicked(SCREEN_KINDS, ticks) || (!!declared && !permTick)}>
           {sendLabel(check, busy, w("readStory", lang))}
         </button>
       </div>
@@ -438,6 +464,11 @@ function FixStory({
       <h3 className={c.q}>{fw("title", lang)}</h3>
       <p className={c.help}>{fw("intro", lang)}</p>
       {fix.reason && <p className={c.text}>{fix.reason}</p>}
+      {fixNext(lang, fix.left).split("\n").map((line) => (
+        <p key={line} className={c.small}>
+          {line}
+        </p>
+      ))}
       <ol className={c.episodeList}>
         {fix.suggestions.map((x, i) => (
           <li key={i}>

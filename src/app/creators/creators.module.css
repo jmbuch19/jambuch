@@ -656,3 +656,13 @@
   font-variant-caps: all-small-caps;
   font-size: 0.95rem;
 }
+
+/* Saathi's explanation after a decision (1 Dec 2026): one paragraph per point. */
+.saathiSays p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+
+.saathiSays p:last-of-type {
+  margin-bottom: 0;
+}

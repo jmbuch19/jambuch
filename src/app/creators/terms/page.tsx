@@ -3,6 +3,7 @@ import Link from "next/link";
 import { legalEntity, legalLine } from "@/lib/creators/legal";
 import { directedSettings } from "@/lib/creators/team";
 import { CONSENT_LANGS, CONSENT_TEXT, SUBMISSION_CONSENTS, SUMMARY, TERMS_VERSION, type ConsentLang } from "@/lib/creators/terms";
+import { PERMISSION_TICK } from "@/lib/creators/saathi-says";
 import LibraryHeader from "../../library/header";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
@@ -64,6 +65,17 @@ export default async function TermsPage() {
                   <li key={k}>{CONSENT_TEXT[k][l]}</li>
                 ))}
               </ol>
+              <p className={c.small}>
+                {l === "en"
+                  ? "Only if you tell us the story is someone else’s work used with written permission, or in the public domain, you also tick:"
+                  : l === "gu"
+                    ? "ફક્ત જો તમે જણાવો કે વાર્તા બીજાની રચના છે અને લેખિત પરવાનગીથી વાપરો છો, કે પબ્લિક ડોમેનમાં છે, તો આ પણ ટિક કરો છો:"
+                    : "केवल अगर आप बताएँ कि कहानी किसी और की रचना है और लिखित अनुमति से उपयोग कर रहे हैं, या पब्लिक डोमेन में है, तो आप यह भी टिक करते हैं:"}
+              </p>
+              <ul className={c.text}>
+                <li>{PERMISSION_TICK.written[l]}</li>
+                <li>{PERMISSION_TICK.public_domain[l]}</li>
+              </ul>
             </div>
           ))}
 

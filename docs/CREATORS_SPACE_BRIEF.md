@@ -53,6 +53,34 @@ The owner: "product under the space under the universe of Varta Vishva". Source:
   «રિક્વેસ્ટ», «ઓપ્શનલ»; Hindi «सैंपल», «नैरेशन», «क्रेडिट», «पेमेंट», «साउंड», «प्राइवेसी पॉलिसी»,
   «रिक्वेस्ट», «ऑप्शनल». Kept: અનુવાદ, દૃશ્ય, સુધારા, પ્રકાશિત, સંમતિ. Never Gujarati in English letters.
 
+## 0B. Saathi explains every decision (owner's decision, 1 Dec 2026)
+
+The owner: "Saathi means helping hand. Saathi, at each step, should help the creator about how, why,
+what, where, when… if Saathi makes any decision, favourable or unfavourable, or a human eye/ear is
+needed, it must inform the creator why the steps were taken, what will happen next, how to solve it
+if the problem persists, whether we are waiting for an answer from Saathi or a person, and where to
+start again if needed, and when."
+
+Every decision shown to a writer answers, in their language (everyday words, §0A):
+1. **What** Saathi decided, and **why** (Saathi's own reason, in the writer's language).
+2. **What happens next**, and whether anything is made or charged meanwhile.
+3. **Who** the writer is waiting for (Saathi, or a person from our team) and **for how long**
+   (`LIMITS.replyWorkingDays`).
+4. **How to solve it** if it doesn't move (reply to our email; it reaches the team).
+5. **Where and when to start again** (`jambuch.in/creators/start`; the request stays saved, or a
+   fresh start after a refusal).
+"A person checks" and "refused" are also emailed to the writer, with the same words. Texts live in
+`src/lib/creators/saathi-says.ts`. Built for the content check (1 Dec 2026); every later decision
+(follow-up stops, plan changes, sample checks, payments, delivery) is to follow the same five points.
+
+**Declared rights (owner, 1 Dec 2026):** "When someone says 'I have the rights/permission' we just put
+accountability on them by ticking the checkbox and yes sent to email for review." A writer who
+declares someone else's work with written permission, or as public domain, ticks a fourth box taking
+full responsibility (stored as a `rights_origin` consent with choice `written_permission` /
+`public_domain`). If Saathi's only concern is that the text follows a published work, the story goes
+to the reviewer by email, never refused. More generally: whenever Saathi says a person should look
+("needs_human"), a person looks, even if Saathi has no change to suggest.
+
 ---
 
 ## 1. Decisions already made (do not change without asking)

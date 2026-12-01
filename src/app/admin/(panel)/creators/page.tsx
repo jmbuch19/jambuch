@@ -17,6 +17,8 @@ const OPEN = ["draft", "screening", "questions", "plan", "sample_due", "submitte
 const WHY: Record<string, string> = {
   big_screen: "festival / TV / cinema",
   screening: "screening unsure",
+  screening_permission: "check the declared written permission",
+  screening_public_domain: "check the declared public domain",
   claude_cap: "Claude budget reached",
   plan_discuss: "wants to discuss the plan",
 };

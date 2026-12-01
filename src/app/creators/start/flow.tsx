@@ -175,10 +175,31 @@ export default function Flow({ signedIn, initial, voiceNotes }: { signedIn: bool
 
   // ------------------------------------------------------------ end screens
 
+  // Saathi's explanation, one paragraph per line: why, what happens next, who we wait for, and
+  // where to start again (src/lib/creators/saathi-says.ts). After a refusal, a fresh start is one
+  // tap away; while a person reads the story, the request stays saved.
   if (final) {
     return (
-      <div className={final.kind === "refused" ? c.refused : h.ideaSent} role="status">
-        <p>{final.message}</p>
+      <div className={`${final.kind === "refused" ? c.refused : h.ideaSent} ${c.saathiSays}`} role="status" lang={lang}>
+        {final.message.split("\n").map((line, i) => (
+          <p key={i}>{i === 0 ? <b>{line}</b> : line}</p>
+        ))}
+        {final.kind === "refused" && (
+          <button
+            type="button"
+            className={c.navBack}
+            onClick={() => {
+              writeLocal({ answers: { lang }, qid: "ready", age18: false });
+              setFinal(null);
+              setId(null);
+              setAnswers({ lang });
+              setQid("ready");
+              router.refresh();
+            }}
+          >
+            {t(UI.startOver, lang)}
+          </button>
+        )}
       </div>
     );
   }
