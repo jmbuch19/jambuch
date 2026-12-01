@@ -20,12 +20,32 @@ export type Script = { segments: Segment[]; sentences: string[]; spoken: string 
 export const normTitle = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 // If the story's first line is its title, it is not read twice.
-export function stripTitle(story: string, title: string) {
-  const text = story.replace(/\r\n?/g, "\n").replace(/^\s+/, "");
-  if (!title.trim()) return text;
-  const nl = text.indexOf("\n");
-  const first = nl < 0 ? text : text.slice(0, nl);
-  return normTitle(first) && normTitle(first) === normTitle(title) ? text.slice(nl < 0 ? text.length : nl + 1).replace(/^\s+/, "") : text;
+// The opening already says the title and the author, so neither is read again from the story (owner's test,
+// 1 Dec 2026: "The writer's name spoke two times"). At the top, up to two short lines go if they are only the title,
+// only a byline (the author's name, with or without "by", «લેખક», «लेखक», a dash), or "title – author" together.
+const BYLINE_WORDS = /^(by|written by|author|story by|લેખક|લેખિકા|लेखक|लेखिका|કથા|कथा|રચના|रचना|દ્વારા|द्वारा)$/u;
+export function stripTitle(story: string, title: string, author = "") {
+  let text = story.replace(/\r\n?/g, "\n").replace(/^\s+/, "");
+  const t = normTitle(title);
+  const a = normTitle(author);
+  for (let i = 0; i < 2; i++) {
+    const nl = text.indexOf("\n");
+    const first = nl < 0 ? text : text.slice(0, nl);
+    const f = normTitle(first);
+    if (!f || first.trim().length > 120) break;
+    // what is left of the line once the title and the author's name are taken out: only byline words, or nothing
+    let rest = first.toLowerCase();
+    for (const part of [title, author]) if (part.trim()) rest = rest.split(part.trim().toLowerCase()).join(" ");
+    const leftover = rest
+      .split(/[\s,.:;|·–—\-()"“”'‘’«»]+/u)
+      .filter(Boolean)
+      .filter((w) => !BYLINE_WORDS.test(w));
+    const isTitle = !!t && f === t;
+    const hasAuthor = !!a && f.includes(a);
+    if (!(isTitle || (hasAuthor && leftover.length === 0))) break;
+    text = text.slice(nl < 0 ? text.length : nl + 1).replace(/^\s+/, "");
+  }
+  return text;
 }
 
 const OPENING: Record<string, (title: string, author: string) => [string, string]> = {

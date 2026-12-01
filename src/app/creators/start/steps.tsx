@@ -161,7 +161,7 @@ const W: Record<string, L> = {
   },
   advance: { en: "{s} now for your sample. If you go ahead after it: {a} in advance (your {s} already counted), then {f} before the final download.", gu: "હમણાં સેમ્પલ માટે {s}. તે પછી આગળ વધો તો: {a} એડવાન્સ (તમારા {s} ગણાઈ ગયા છે), પછી અંતિમ ડાઉનલોડ પહેલાં {f}.", hi: "अभी सैंपल के लिए {s}। उसके बाद आगे बढ़ें तो: {a} अग्रिम (आपके {s} गिने जा चुके हैं), फिर अंतिम डाउनलोड से पहले {f}।" },
   episodesPrice: { en: "For {e} episodes, each paid separately.", gu: "{e} હપ્તા માટે, દરેકનું પેમેન્ટ અલગ.", hi: "{e} कड़ियों के लिए, हर एक का पेमेंट अलग।" },
-  delivery: { en: "About {m} minutes. Delivery within {d} days of the advance (at the latest).", gu: "આશરે {m} મિનિટ. એડવાન્સ પછી વધુમાં વધુ {d} દિવસમાં ડિલિવરી.", hi: "लगभग {m} मिनट। अग्रिम के बाद अधिकतम {d} दिनों में डिलीवरी।" },
+  delivery: { en: "About {m} {mins}. Delivery within {d} days of the advance (at the latest).", gu: "આશરે {m} મિનિટ. એડવાન્સ પછી વધુમાં વધુ {d} દિવસમાં ડિલિવરી.", hi: "लगभग {m} मिनट। अग्रिम के बाद अधिकतम {d} दिनों में डिलीवरी।" },
   directedSample: {
     en: "Once the {s} is paid, our director calls you within 2 days, then directs your 30–60 second sample and checks it before it reaches you. If you stop after the sample, the {s} is not refunded.",
     gu: "{s} ચૂકવાય પછી અમારા દિગ્દર્શક 2 દિવસમાં તમને ફોન કરશે, પછી તમારું 30–60 સેકન્ડનું સેમ્પલ દિગ્દર્શિત કરીને તમને મળે તે પહેલાં ચકાસશે. સેમ્પલ પછી અટકો તો {s} પાછા મળતા નથી.",
@@ -1137,7 +1137,7 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
         )}
         <p>{w("advance", lang, { s: money(q.sample), a: money(q.advance), f: money(q.final) })}</p>
         {q.episodes > 1 && <p>{w("episodesPrice", lang, { e: q.episodes })}</p>}
-        <p className={c.small}>{w("delivery", lang, { m: q.minutes, d: q.days })}</p>
+        <p className={c.small}>{w("delivery", lang, { m: Math.max(1, q.minutes), mins: Math.max(1, q.minutes) === 1 ? "minute" : "minutes", d: q.days })}</p>
         <p className={c.small}>{w(q.directed ? "directedSample" : "freeSample", lang, { s: money(q.sample) })}</p>
       </div>
 

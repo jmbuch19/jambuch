@@ -545,10 +545,10 @@ export async function makeSample(
 ): Promise<SampleResult> {
   const [base, story, draft, rules] = await Promise.all([sampleSettings(), readStory(req.id), readDraft(req.id), narrationRules()]);
   const lang = req.language in TAG_TEXT ? req.language : "en";
-  // Title and author are separate fields; a first line that repeats the title is not read twice.
+  // Title and author are separate fields; a first line that repeats the title or the byline is not read twice.
   const title = (draft.text.title ?? "").trim();
   const author = (draft.text.author ?? draft.text.credit_name ?? "").trim();
-  const script = buildScript(stripTitle(story, title), base.max_chars, { title, author, lang }, rules.pauses);
+  const script = buildScript(stripTitle(story, title, author), base.max_chars, { title, author, lang }, rules.pauses);
   const sentences = script.sentences;
   if (!sentences.length) throw new Error("The story has no text to read.");
   const passage = script.spoken;
