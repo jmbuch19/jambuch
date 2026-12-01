@@ -65,6 +65,22 @@ Still the owner's call (not changed):
    «તમારી» in the main line vs «આપની» in the definition (`docs/STUDIOSAATHI_COPY.md`).
 4. The definition says "audio play", the rest of `/creators` says "audio story". Kept as offered.
 
+## 1 Dec 2026 — merged and live; owner's answers
+
+- `studiosaathi` merged into `main` (fast-forward, b7ac91c) on the owner's word ("Preview seems
+  ok. we can merge"); Vercel deployed; `/creators` and `/creators/faq?lang=gu` checked live.
+  `creators-space` moved to the same commit.
+- Answers to the open questions of 30 Nov:
+  1. **Studio-made:** keep the name.
+  2. **The names, as a picture:** "Vartavishva is Universe (The umbrella), Creator's space is an
+     Earth and Studio.Saathi is your home where you will build your dream content using our
+     Saathi's updated agentic abilities." Recorded in brief §0A. The vartavishva.in move in brief
+     §2.12 is unchanged (Varta Vishva as the umbrella fits it).
+  3. **Hindi lockup:** not necessary right now.
+  4. **Ramayana:** the first, stand-alone project; keep it as it is (the podcast's «શ્રાવ્ય નાટક»
+     stays).
+  5. **Logo:** the owner will approve one soon.
+
 ## 27 Nov 2026 — decision board referenced in the brief (§6K)
 
 - Brief §6K added: the creator dashboard follows the engine repo's `docs/decision-board.md`
