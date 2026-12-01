@@ -9,6 +9,7 @@ import intakeSchema from "@/engine-mirror/engine/order/intake.schema.json";
 import labels from "@/engine-mirror/engine/order/labels.json";
 import { AUDIENCES, GENRES, GUARDRAILS, quoteFound, resolveSections as resolve } from "@/engine-mirror/engine/genres.mjs";
 import { checkSaathi, fromSaathi, moodmapFromSaathi } from "@/engine-mirror/engine/saathi.mjs";
+import { CARD_BY_ID } from "./genre-cards";
 
 // ---------------------------------------------------------------- the reading, in the engine's shape
 
@@ -118,17 +119,21 @@ const clip = (v: unknown, path: string[], fallback = 400) => String(v ?? "").tri
 // unproven); every length and count from the engine's schema. Then the engine's own fromSaathi() runs on it, and
 // any flag that would stop the order at the engine is returned, so the website can see it first ("both": the
 // website checks first and the engine proves it again).
-// The order as the engine's gate sees it (engine/order/intake.schema.json): the website doesn't ask the writer for a
-// genre (not sure: the reading decides), and passes the audience only when the writer chose children.
-export type IntakeInfo = { orderId: string; lang: string; writerAudience?: unknown };
+// The order as the engine's gate sees it (engine/order/intake.schema.json): the writer's genre card (genre-cards.ts)
+// is the intake's genres.primary, so the engine asks "primary-differs" when the reading disagrees; "not sure" or no
+// card leaves the reading to decide; "all moods" tells the engine the turns are wanted (mixed_ok). The audience goes
+// only when the writer chose children.
+export type IntakeInfo = { orderId: string; lang: string; writerAudience?: unknown; genre?: unknown };
 export type EngineGate = { ok: boolean; stop: boolean; questions: { id?: string; text?: string }[] };
 export function intakeFor(i: IntakeInfo, paragraphs: string[]) {
+  const card = CARD_BY_ID[String(i.genre ?? "")];
   return {
     schema_version: 1,
     order_id: i.orderId.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 64),
     language: ["gu", "hi", "en"].includes(i.lang) ? i.lang : "en",
     script: { paragraphs },
-    genres: { not_sure: true },
+    genres: card?.engine ? { primary: card.engine } : { not_sure: true },
+    ...(card?.mixed ? { mixed_ok: true } : {}),
     ...(i.writerAudience === "children" ? { audience: { value: "children" } } : {}),
   };
 }
@@ -242,6 +247,12 @@ const OPT: Record<string, (v: Record<string, unknown>, lang: Lang3) => string[]>
       gu: [`${audienceName(v.theirs, l)} રાખો, એ ભાગ હળવા કરીને`, `${audienceName(v.ours, l)} કરો`],
       hi: [`${audienceName(v.theirs, l)} रखें, उन भागों को हल्का करके`, `${audienceName(v.ours, l)} कर दें`],
     })[l],
+  "primary-differs": (v, l) =>
+    ({
+      en: [`Keep ${genreName(v.theirs, l)}, as I chose`, `Tell it as ${genreName(v.ours, l)}`],
+      gu: [`મેં પસંદ કર્યું તેમ ${genreName(v.theirs, l)} રાખો`, `${genreName(v.ours, l)} પ્રમાણે રજૂ કરો`],
+      hi: [`मेरे चुने अनुसार ${genreName(v.theirs, l)} रखें`, `${genreName(v.ours, l)} के अनुसार प्रस्तुत करें`],
+    })[l],
   "low-confidence": (v, l) => [v.ours, ...((v.alts as string[] | undefined) ?? [])].map((g) => genreName(g, l)),
 };
 
@@ -269,6 +280,8 @@ export function engineIntake(i: IntakeInfo, story: string, answered: { id: strin
     if (a.id === `${ENGINE_Q}mixed` && pick === 1) base.single_style = true;
     if (a.id === `${ENGINE_Q}audience-differs` && pick === 0) base.audience = { value: String(a.values?.theirs), confirmed: true };
     if (a.id === `${ENGINE_Q}audience-differs` && pick === 1) base.audience = { value: String(a.values?.ours) };
+    // The writer's genre card kept (the engine's playbook follows it), or the reading's genre taken instead.
+    if (a.id === `${ENGINE_Q}primary-differs` && pick === 1 && a.values?.ours) base.genres = { primary: String(a.values.ours) };
     if (a.id === `${ENGINE_Q}low-confidence` && pick >= 0) {
       const g = pick === 0 ? a.values?.ours : ((a.values?.alts as string[] | undefined) ?? [])[pick - 1];
       if (g) base.genres = { primary: g };

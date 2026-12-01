@@ -874,7 +874,7 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
       asked,
       maxQuestions: settings.max_saathi_questions,
       minConfidence: settings.saathi_min_confidence,
-      intake: { orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience },
+      intake: { orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience, genre: r.answers.genre },
       limits: `${level} level: about ${level === "premium" ? "1 picture per 28 seconds" : level === "standard" ? "1 picture per 50 seconds" : "1 picture or none"}; up to ${LEVEL_LIMITS[level]?.characters ?? 3} character voices`,
       meter: m.meter,
     });
@@ -1029,7 +1029,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
   // with the writer's intake so the engine's checkSaathi applies those answers itself.
   const reading = d.judgment?.suitable_for ? d.judgment : null;
   const answered = engineAnswers(d.followups);
-  const intake = engineIntake({ orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience }, story, answered).intake;
+  const intake = engineIntake({ orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience, genre: r.answers.genre }, story, answered).intake;
   const direction = reading ? engineDirection(reading, story, guardAudience(r.answers.audience, reading, answered), intake) : { lines: [], stops: [] };
   if (direction.stops.length) return { error: direction.stops.join(" ") };
 

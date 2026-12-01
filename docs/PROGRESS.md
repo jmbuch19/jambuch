@@ -1,5 +1,23 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (late night) — genre cards at the start (branch `genre-cards`)
+
+Owner's idea: preset cards when the writer starts with Saathi, each with a few lines about the genre and a "Begin
+your creation" button; then the usual questions.
+- **13 cards** (`src/lib/creators/genre-cards.ts`), shown right after the language choice: Fun and humour, Satire,
+  Life stories and memories, Religious and devotional, Folk tales and mythology, Children's stories, Suspense and
+  thriller, Crime stories, Education, Edutainment, Information, "My story will have all moods", "I'm not sure. Let my
+  Saathi decide" (the owner's "Random").
+- **Each card is one of the engine's genres:** the first line is the engine's own description (`labels.json`); the
+  choice goes to the engine's intake as `genres.primary`. Crime → mystery, Life → biographical; Information →
+  educational until the engine has its own (asked of the home PC). "All moods" → `mixed_ok`; "Not sure" → the reading
+  decides.
+- **Presets:** the card fills only choices not yet made (feel, delivery, sound; devotional music; children's
+  audience); every one stays changeable. Saathi still reads the story: if it reads differently, the engine's own
+  "primary-differs" question asks the writer which should lead (keep my card / tell it as the reading says).
+- The plan's summary shows the card. Typecheck and lint clean; all 13 cards give an intake valid against the
+  engine's schema; the "tell it as the reading says" answer switches the genre.
+
 ## 1 Dec 2026 (night) — short-story pricing, the double name, the sample's cost (branch `fix-byline`)
 
 Owner's live test: a 761-character (1-minute) piece quoted ₹1,799 ("too steep"); the sample read the writer's name

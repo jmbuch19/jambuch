@@ -24,6 +24,7 @@ import {
   FollowUpsStep,
   LengthCheck,
   LevelStep,
+  GenreCards,
   LookStep,
   PicturesStep,
   PlanStep,
@@ -417,6 +418,8 @@ function QuestionBody(p: {
       return <EpisodesStep {...props} />;
     case "followups":
       return <FollowUpsStep {...props} />;
+    case "genre_cards":
+      return <GenreCards {...props} />;
     case "plan":
       return <PlanStep {...props} />;
   }

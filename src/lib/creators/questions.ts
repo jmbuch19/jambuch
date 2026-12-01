@@ -16,6 +16,7 @@
 // Gujarati and Hindi are first drafts: the admin checks every line before launch.
 
 import { VOCABULARY } from "./vocabulary";
+import { GENRE_CARD_IDS } from "./genre-cards";
 
 export type Lang = "en" | "gu" | "hi";
 export type L = Record<Lang, string>;
@@ -38,7 +39,8 @@ export type Special =
   | "pictures"
   | "episodes"
   | "followups"
-  | "plan";
+  | "plan"
+  | "genre_cards";
 
 export type Question = {
   id: string;
@@ -110,6 +112,14 @@ export const QUESTIONS: Question[] = [
       { id: "en", label: { en: "English", gu: "English", hi: "English" } },
     ],
     default: "gu",
+  },
+  {
+    // The genre cards (owner, 1 Dec 2026): the writer picks the kind of story; Saathi starts from its presets.
+    id: "genre",
+    stage: 0,
+    kind: "special",
+    special: "genre_cards",
+    label: { en: "What kind of story is it?", gu: "કેવા પ્રકારની વાર્તા છે?", hi: "यह कैसी कहानी है?" },
   },
   {
     id: "ready",
@@ -847,6 +857,7 @@ export function cleanAnswer(id: string, value: unknown): Answer | undefined {
   if (!q) return undefined;
   if (id === "length_check") return ["all", "shorten", "episodes"].includes(String(value)) ? String(value) : undefined;
   if (id === "level") return ["basic", "standard", "premium"].includes(String(value)) ? String(value) : undefined;
+  if (id === "genre") return GENRE_CARD_IDS.includes(String(value)) ? String(value) : undefined;
   const ids = new Set((q.options ?? []).map((o) => o.id));
   if (q.kind === "single") return ids.has(String(value)) ? String(value) : undefined;
   if (q.kind === "multi") {

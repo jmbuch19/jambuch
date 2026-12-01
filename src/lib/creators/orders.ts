@@ -45,7 +45,7 @@ export async function buildOrder(requestId: string) {
   const answered = engineAnswers(draft.followups);
   const answers = r.answers as Answers;
   const intake = engineIntake(
-    { orderId: requestId, lang: String(answers.lang ?? "en"), writerAudience: answers.audience },
+    { orderId: requestId, lang: String(answers.lang ?? "en"), writerAudience: answers.audience, genre: answers.genre },
     story,
     answered,
   );

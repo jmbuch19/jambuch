@@ -3,6 +3,26 @@
 Website branch `engine-mirror` (from main 5ce5401). Answers `docs/saathi-parity.md`. Copy the "Website status"
 column into the register. **Read the update at the top first** (after your answers, engine 44e93ae).
 
+## Update 3: genre cards on the website (branch `genre-cards`); three asks for the engine
+
+The writer now picks a genre card at the start; the card's engine genre goes to your intake as `genres.primary`
+(so your "primary-differs" question runs when the reading disagrees; the website offers "keep my card" / "tell it
+as the reading says", the second sets `genres.primary` to `ours`). "All moods" sends `mixed_ok: true`; "Not sure"
+sends `genres.not_sure`. Mirror unchanged (361e3c8).
+
+Cards → your genres: fun→comedy, satire→satire, life stories and memories→biographical, religious and
+devotional→devotional, folk tales and mythology→folklore, children's stories→children, suspense and
+thriller→thriller, **crime stories→mystery**, education→educational, edutainment→edutainment,
+**information→educational (stand-in)**, all moods→(none, `mixed_ok`), not sure→(none, `not_sure`).
+
+**Asks (Jaydeep agreed):**
+1. **An "information" genre** (facts, news, explainers told plainly): its playbook and its `labels.json`
+   description in en/gu/hi. Until then the website sends `educational`.
+2. **Confirm or correct** crime→`mystery` (or a `crime` genre of its own?) and life stories→`biographical`
+   (memoir under it, or its own?).
+3. **The 10-second samples per genre** for the cards (one listen per card), when you make them; the website will
+   show them on the cards.
+
 ## Update 2, after your night note (engine 361e3c8), website branch `engine-361e3c8`
 
 - **Mirror commit: 361e3c8** (`MANIFEST.json`). Your mirror test passed before the copy; the three changed files
