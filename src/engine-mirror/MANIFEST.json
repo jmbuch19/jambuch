@@ -1,21 +1,21 @@
 {
   "note": "Copied unchanged from the engine by scripts/engine-sync.mjs. Do not edit; run the sync instead.",
   "engine_repo": "jmbuch19/jambuch-audio-pilot",
-  "engine_commit": "77962536d3c73b1dd61fec07dd485350e5004e15",
-  "engine_commit_subject": "decisions: ch70 Akampana and grace excerpts passed",
-  "synced_at": "2026-12-01T08:58:32.871Z",
+  "engine_commit": "44e93aee1f4974b855a6a8b0ebd341f81fc6bf91",
+  "engine_commit_subject": "Mirror for the website: purity and freshness test, sound words as JSON, calibration in USD; licences clarified; answers to the office PC's audit",
+  "synced_at": "2026-12-01T09:15:35.514Z",
   "files": {
     "engine/genres.mjs": "52ce636b835dd2dfc5e6ac0206d9273cd14242f88a410e9cba18d12711db0385",
     "engine/saathi.mjs": "fb63079b4443e7e18b47926c6ba2f015c4ecd6317d7ae943f5007fb55356a218",
     "engine/moods.mjs": "4449bc7f816eead7da15e9c22faf9564fe06407854dd85acfcbcbea78398c8bf",
-    "engine/order/saathi-judgment.schema.json": "578d8e7408d96d3e14d094d736281cf315319848ff61e441eea8f94f187fef32",
-    "engine/order/genre.schema.json": "43eb0b1c28383b3e4f4e336235c90ead741681a79eb529888bf1e69c8afaa95b",
+    "engine/lexicon.mjs": "23e1d30abc53e8903ed154fb47cb8e5912bdafb3bb4298aa856b9f34152d6e0a",
     "engine/order/intake.schema.json": "81d0d6ff103b121e898e5ae3fd5b4f2f599c3c493cce1fc90a2b4e8b84e56108",
+    "engine/order/genre.schema.json": "43eb0b1c28383b3e4f4e336235c90ead741681a79eb529888bf1e69c8afaa95b",
+    "engine/order/saathi-judgment.schema.json": "578d8e7408d96d3e14d094d736281cf315319848ff61e441eea8f94f187fef32",
     "engine/order/labels.json": "0576539d3bf17da1f937abcc03a63b93d667ec5a26201db962e14715ba87e5a7",
-    "engine/order/prompts/genre-assess.md": "9ac4ac9b24077f7ad9df5fa3ad2ee9f64dd80d1757a619e76601600be8a971b7",
+    "engine/order/soundwords.json": "ee8fbb40631fef3e93775a369377f30a0007c5d62a3f732eee9884505a763b1b",
     "docs/agent/card-result.schema.json": "514dca53737d46db9b2953c6fa49fca4a3b6b0f782be539204c1d0ddcf6b6fcc",
     "docs/agent/feedback-report.schema.json": "98ab2a0d4d96670488b6d953f7e2fa06da6da51df24e54ab570b043e0c92f5c4",
-    "docs/pricing-calibration.json": "29891e31018dc07102c09cb239ea887c03581181299489388067b1a741781c63",
-    "docs/saathi-parity.md": "91a1001097e43049e397ca91b0c12a642ac6b336aaa0e8dbe4ca7fa155402a1a"
+    "docs/pricing-calibration.json": "483c6195fe9cb175de3a085c135e3c827bdbaee1f967ea91d84a0344838ee120"
   }
 }

@@ -258,6 +258,14 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                     .join(" · ")}
                 </p>
               )}
+              {draft.engine_gate && (
+                <p className={a.mutedSmall}>
+                  <b>Engine gate (checkSaathi):</b> {draft.engine_gate.stop ? "would stop this order" : draft.engine_gate.ok ? "passes" : "has questions"}
+                  {draft.engine_gate.questions.length
+                    ? ` · it would ask: ${draft.engine_gate.questions.map((q) => q.text ?? q.id ?? "").filter(Boolean).join(" | ")}`
+                    : ""}
+                </p>
+              )}
               <ul>
                 {draft.judgment.supporting_quotes.map((q, i) => (
                   <li key={`s${i}`}>

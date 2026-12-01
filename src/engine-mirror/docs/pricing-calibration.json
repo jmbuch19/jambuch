@@ -1,7 +1,7 @@
 {
- "made": "2026-11-21T05:44:04.812Z",
+ "made": "2026-12-01T08:57:21.436Z",
  "settings": {
-  "credit_inr": 0.014025,
+  "credit_usd": 0.000165,
   "narr_credits_per_char": 0.48,
   "retake_factor_dramatised": 1.25,
   "voice_factor_per_extra": 0.1,
@@ -12,7 +12,7 @@
   "credits_per_edit": 520,
   "stt_credits_per_minute": 60,
   "render_hours_per_narration_minute": 0.17,
-  "render_inr_per_hour": 30,
+  "render_usd_per_hour": 0.35,
   "retry_buffer": 1.4
  },
  "measured": {

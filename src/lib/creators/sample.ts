@@ -247,7 +247,9 @@ async function freesound(query: string, minSec: number, maxSec: number): Promise
   if (!token) return null;
   const params = new URLSearchParams({
     query,
-    filter: `license:("Creative Commons 0" OR "Attribution") duration:[${minSec} TO ${maxSec}]`,
+    // New fetches are CC0 only (engine docs/licences.md, home PC's answer, 1 Dec 2026); CC BY with a credit is
+    // allowed only for files already cleared in the library (library.ts).
+    filter: `license:"Creative Commons 0" duration:[${minSec} TO ${maxSec}]`,
     fields: "id,name,username,license,duration,url,previews",
     sort: "rating_desc",
     page_size: "5",
@@ -259,9 +261,8 @@ async function freesound(query: string, minSec: number, maxSec: number): Promise
     return null;
   }
   const data = (await res.json()) as { results?: FreesoundHit[] };
-  // Double-check the licence on our side too: CC0 first, then CC BY; NonCommercial never.
-  const ok = (data.results ?? []).filter((r) => freesoundLicence(r.license) !== null);
-  return ok.find((r) => freesoundLicence(r.license)?.cc0) ?? ok[0] ?? null;
+  // Double-check the licence on our side too: a new fetch is CC0 only; anything else is never used.
+  return (data.results ?? []).find((r) => freesoundLicence(r.license)?.cc0) ?? null;
 }
 
 async function download(url: string, path: string) {

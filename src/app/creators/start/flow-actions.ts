@@ -57,7 +57,7 @@ import {
   type CostLog,
   type FlowSettings,
 } from "@/lib/creators/flow";
-import { engineDirection, guardAudience } from "@/lib/creators/engine-bridge";
+import { ENGINE_Q, engineAnswers, engineDirection, guardAudience, nextEngineQuestion, withEngineAnswers } from "@/lib/creators/engine-bridge";
 import { priceOne, inputFrom, isDirected, launchOn, priceRange, type LaunchMissed, type PricingSettings, type Quote } from "@/lib/creators/pricing";
 import {
   BY_ID,
@@ -833,13 +833,25 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
   // One question at a time (owner, 1 Dec 2026): each round holds at most one question. The first
   // call also reads and judges the whole story; later calls only decide whether one more question
   // is worth asking. Done when Saathi has nothing important left, or at the setting's limit.
-  const asked = d.followups.reduce((n, rd) => n + rd.questions.length, 0);
-  const lastEmpty = !!cur && cur.questions.length === 0;
-  if (d.followups_done || lastEmpty || asked >= settings.max_saathi_questions) {
+  // Then the engine's own questions (its gate, parity rows 2 and 4), one at a time, in its own words; their answers
+  // go to the engine in its intake shape (engine-bridge.ts engineIntake).
+  const asked = d.followups.reduce((n, rd) => n + rd.questions.filter((q) => !q.id.startsWith(ENGINE_Q)).length, 0);
+  const askedIds = d.followups.flatMap((rd) => rd.questions.map((q) => q.id));
+  const engineNext = () => nextEngineQuestion(d.engine_gate, askedIds, uiLang(r.answers), d.judgment?.secondary_genres?.map((s) => s.genre) ?? []);
+  const finish = async () => {
     d.followups_done = true;
     await saveDraft(id, d);
     await update(id, { state: "questions", current_step: "followups" });
     return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
+  };
+  if (cur && cur.questions.length === 0) d.saathi_done = true;
+  if (d.followups_done) return finish();
+  if (d.saathi_done || asked >= settings.max_saathi_questions) {
+    const eq = engineNext();
+    if (!eq) return finish();
+    d.followups.push({ questions: [eq], answers: {} });
+    await saveDraft(id, d);
+    return { rounds: d.followups, done: false, pronunciation: d.pronunciation };
   }
   if (overCap(r.claude_cost, settings)) {
     await toHuman(r, "claude_cap", [`The draft reached the Claude budget of US$${settings.claude_cap_usd} before the follow-up questions.`]);
@@ -862,6 +874,7 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
       asked,
       maxQuestions: settings.max_saathi_questions,
       minConfidence: settings.saathi_min_confidence,
+      intake: { orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience },
       limits: `${level} level: about ${level === "premium" ? "1 picture per 28 seconds" : level === "standard" ? "1 picture per 50 seconds" : "1 picture or none"}; up to ${LEVEL_LIMITS[level]?.characters ?? 3} character voices`,
       meter: m.meter,
     });
@@ -878,6 +891,7 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
   if (got.judgment) {
     d.judgment = got.judgment;
     d.engine_flags = got.engineFlags;
+    d.engine_gate = got.engineGate;
   }
   if (!d.pronunciation.length && got.pronunciation.length) d.pronunciation = got.pronunciation;
   // A first reading the engine would not accept is not kept and not tried again (each try is a paid
@@ -889,8 +903,17 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
     await update(id, { state: "questions", current_step: "followups" });
     return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
   }
-  d.followups.push({ questions: got.question ? [{ id: `q${asked + 1}`, ...got.question }] : [], answers: {} });
-  if (!got.question) d.followups_done = true;
+  if (got.question) d.followups.push({ questions: [{ id: `q${asked + 1}`, ...got.question }], answers: {} });
+  else {
+    // Saathi has nothing more of its own: the engine's questions, if any, come next.
+    d.saathi_done = true;
+    const eq = engineNext();
+    if (eq) d.followups.push({ questions: [eq], answers: {} });
+    else {
+      d.followups.push({ questions: [], answers: {} });
+      d.followups_done = true;
+    }
+  }
   await saveDraft(id, d);
   await update(id, { state: "questions", current_step: "followups" });
   return { rounds: d.followups, done: d.followups_done, pronunciation: d.pronunciation };
@@ -1002,7 +1025,8 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
   // The engine's own direction for this story (rows 3–5 of the parity register): its playbooks, guardrails,
   // turns and must-land holds, worked out by the engine's code. A guardrail that stops the order (for example,
   // horror for a children's audience) stops it here, before any plan is written.
-  const direction = d.judgment?.suitable_for ? engineDirection(d.judgment, story, guardAudience(r.answers.audience, d.judgment)) : { lines: [], stops: [] };
+  const reading = d.judgment?.suitable_for ? withEngineAnswers(d.judgment, engineAnswers(d.followups)) : null;
+  const direction = reading ? engineDirection(reading, story, guardAudience(r.answers.audience, reading, engineAnswers(d.followups))) : { lines: [], stops: [] };
   if (direction.stops.length) return { error: direction.stops.join(" ") };
 
   const m = meterFor(`plan_${r.plan_version + 1}`, prices);

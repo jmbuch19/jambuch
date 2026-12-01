@@ -5,8 +5,10 @@
 // exact words").
 
 import schema from "@/engine-mirror/engine/order/saathi-judgment.schema.json";
+import intakeSchema from "@/engine-mirror/engine/order/intake.schema.json";
+import labels from "@/engine-mirror/engine/order/labels.json";
 import { AUDIENCES, GENRES, GUARDRAILS, quoteFound, resolveSections as resolve } from "@/engine-mirror/engine/genres.mjs";
-import { fromSaathi, moodmapFromSaathi } from "@/engine-mirror/engine/saathi.mjs";
+import { checkSaathi, fromSaathi, moodmapFromSaathi } from "@/engine-mirror/engine/saathi.mjs";
 
 // ---------------------------------------------------------------- the reading, in the engine's shape
 
@@ -116,7 +118,26 @@ const clip = (v: unknown, path: string[], fallback = 400) => String(v ?? "").tri
 // unproven); every length and count from the engine's schema. Then the engine's own fromSaathi() runs on it, and
 // any flag that would stop the order at the engine is returned, so the website can see it first ("both": the
 // website checks first and the engine proves it again).
-export function proveReading(raw: SaathiJudgment, story: string): { judgment: SaathiJudgment | null; flags: EngineFlag[]; errors: string[] } {
+// The order as the engine's gate sees it (engine/order/intake.schema.json): the website doesn't ask the writer for a
+// genre (not sure: the reading decides), and passes the audience only when the writer chose children.
+export type IntakeInfo = { orderId: string; lang: string; writerAudience?: unknown };
+export type EngineGate = { ok: boolean; stop: boolean; questions: { id?: string; text?: string }[] };
+export function intakeFor(i: IntakeInfo, paragraphs: string[]) {
+  return {
+    schema_version: 1,
+    order_id: i.orderId.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 64),
+    language: ["gu", "hi", "en"].includes(i.lang) ? i.lang : "en",
+    script: { paragraphs },
+    genres: { not_sure: true },
+    ...(i.writerAudience === "children" ? { audience: { value: "children" } } : {}),
+  };
+}
+
+export function proveReading(
+  raw: SaathiJudgment,
+  story: string,
+  intake?: IntakeInfo,
+): { judgment: SaathiJudgment | null; flags: EngineFlag[]; gate: EngineGate | null; errors: string[] } {
   const paragraphs = storyParagraphs(story);
   const found = (q: unknown) => quoteFound(String(q ?? ""), paragraphs).ok;
   const quotes = (list: EngineQuote[] | undefined, path: string[]) =>
@@ -167,10 +188,102 @@ export function proveReading(raw: SaathiJudgment, story: string): { judgment: Sa
 
   const errors = validateEngine(judgment);
   if (!genreOk(judgment.primary_genre) || !ENGINE_AUDIENCE_IDS.includes(judgment.suitable_for) || errors.length) {
-    return { judgment: null, flags: [], errors: errors.length ? errors : ["primary genre or audience is not an engine word"] };
+    return { judgment: null, flags: [], gate: null, errors: errors.length ? errors : ["primary genre or audience is not an engine word"] };
   }
-  const converted = fromSaathi(judgment, paragraphs) as { flags: EngineFlag[] };
-  return { judgment, flags: converted.flags ?? [], errors: [] };
+  // The engine's own checkSaathi (home PC, 1 Dec 2026: "run the copied checkSaathi before saving"): its conversion,
+  // its gate, and the questions the engine would ask. Without an intake (older callers), fromSaathi alone.
+  if (!intake) {
+    const converted = fromSaathi(judgment, paragraphs) as { flags: EngineFlag[] };
+    return { judgment, flags: converted.flags ?? [], gate: null, errors: [] };
+  }
+  const checked = (checkSaathi as (i: unknown, j: unknown, p: string[]) => unknown)(intakeFor(intake, paragraphs), judgment, paragraphs) as {
+    flags?: EngineFlag[];
+    ok?: boolean;
+    stop?: boolean;
+    gate?: { questions?: { id?: string; text?: string }[] };
+  };
+  return {
+    judgment,
+    flags: checked.flags ?? [],
+    gate: { ok: !!checked.ok, stop: !!checked.stop, questions: checked.gate?.questions ?? [] },
+    errors: [],
+  };
+}
+
+// ---------------------------------------------------------------- the engine's own questions, asked on the website
+
+// The engine's gate stops a story until the writer answers its questions (a story that turns from light to heavy,
+// an audience that differs from what the story suits, a genre it is unsure of). The website asks them after
+// Saathi's own questions, one at a time, in the engine's own words (its text, in the writer's language), and sends
+// the answers back in the engine's intake shape. Options are the plain answers those fields can take; genre names
+// come from the engine's labels.json.
+type Lang3 = "en" | "gu" | "hi";
+type GateQ = { id?: string; text?: string; values?: Record<string, unknown> };
+export const ENGINE_Q = "engine-";
+const L = (lang: string): Lang3 => (["gu", "hi", "en"].includes(lang) ? (lang as Lang3) : "en");
+const genreName = (g: unknown, lang: Lang3) => (labels as { genres: Record<string, Record<Lang3, string[]>> }).genres[String(g)]?.[lang]?.[0] ?? String(g);
+const audienceName = (a: unknown, lang: Lang3) => (labels as { audiences: Record<string, Record<Lang3, string>> }).audiences[String(a)]?.[lang] ?? String(a);
+const WHY: Record<Lang3, string> = {
+  en: "Our studio engine asks this so the sound and the pictures follow your story the right way.",
+  gu: "અમારું સ્ટુડિયો એન્જિન આ પૂછે છે, જેથી સાઉન્ડ અને ચિત્રો તમારી વાર્તાને બરાબર અનુસરે.",
+  hi: "हमारा स्टूडियो इंजन यह पूछता है, ताकि साउंड और चित्र आपकी कहानी का सही ढंग से साथ दें।",
+};
+const OPT: Record<string, (v: Record<string, unknown>, lang: Lang3) => string[]> = {
+  mixed: (v, l) =>
+    ({
+      en: [`Yes: from there, tell it as ${genreName(v.turn, l)}`, "No: keep one style throughout"],
+      gu: [`હા: ત્યાંથી ${genreName(v.turn, l)} પ્રમાણે`, "ના: આખી વાર્તા એક જ શૈલીમાં"],
+      hi: [`हाँ: वहाँ से ${genreName(v.turn, l)} के अनुसार`, "नहीं: पूरी कहानी एक ही शैली में"],
+    })[l],
+  "audience-differs": (v, l) =>
+    ({
+      en: [`Keep ${audienceName(v.theirs, l)}, and soften those parts`, `Change it to ${audienceName(v.ours, l)}`],
+      gu: [`${audienceName(v.theirs, l)} રાખો, એ ભાગ હળવા કરીને`, `${audienceName(v.ours, l)} કરો`],
+      hi: [`${audienceName(v.theirs, l)} रखें, उन भागों को हल्का करके`, `${audienceName(v.ours, l)} कर दें`],
+    })[l],
+  "low-confidence": (v, l) => [v.ours, ...((v.alts as string[] | undefined) ?? [])].map((g) => genreName(g, l)),
+};
+
+// The next engine question not yet asked (a guardrail's "stop" has no answer here: it stops the plan instead).
+export function nextEngineQuestion(gate: EngineGate | null | undefined, askedIds: string[], lang: string, otherGenres: string[] = []) {
+  const l = L(lang);
+  for (const q of (gate?.questions ?? []) as GateQ[]) {
+    if (!q.id || !OPT[q.id] || askedIds.includes(`${ENGINE_Q}${q.id}`)) continue;
+    const values = q.id === "low-confidence" ? { ...(q.values ?? {}), alts: otherGenres.filter((g) => g !== q.values?.ours).slice(0, 2) } : (q.values ?? {});
+    return { id: `${ENGINE_Q}${q.id}`, topic: "engine", question: String(q.text ?? ""), options: OPT[q.id](values, l), why: WHY[l], values };
+  }
+  return null;
+}
+
+// The order in the engine's intake shape (engine/order/intake.schema.json), with the writer's answers to the
+// engine's questions; checked against that schema before it goes into the order pack.
+export function engineIntake(i: IntakeInfo, story: string, answered: { id: string; answer: string; options: string[]; values?: Record<string, unknown> }[]) {
+  const base = intakeFor(i, storyParagraphs(story)) as Record<string, unknown>;
+  for (const a of answered) {
+    const pick = a.options.indexOf(a.answer); // 0 = the first option; "you decide" or own words = no change
+    if (a.id === `${ENGINE_Q}mixed`) base.mixed_ok = pick === 0;
+    if (a.id === `${ENGINE_Q}audience-differs` && pick >= 0) base.audience = { value: String(pick === 0 ? a.values?.theirs : a.values?.ours) };
+    if (a.id === `${ENGINE_Q}low-confidence` && pick >= 0) {
+      const g = pick === 0 ? a.values?.ours : ((a.values?.alts as string[] | undefined) ?? [])[pick - 1];
+      if (g) base.genres = { primary: g };
+    }
+  }
+  return { intake: base, errors: validateEngine(base, intakeSchema as unknown as JsonSchema, "intake") };
+}
+
+// The writer's answers to the engine's questions, from the draft's rounds.
+export function engineAnswers(rounds: { questions: { id: string; options: string[]; values?: Record<string, unknown> }[]; answers: Record<string, string> }[]) {
+  return rounds.flatMap((rd) =>
+    rd.questions.filter((q) => q.id.startsWith(ENGINE_Q)).map((q) => ({ id: q.id, answer: rd.answers[q.id] ?? "", options: q.options, values: q.values })),
+  );
+}
+
+// A writer who answered the mixed-story question "No: keep one style throughout" has decided the story is told in
+// one style, so its turns leave the reading that drives the direction and goes to the engine (the intake has no
+// field for that answer yet: asked of the home PC, 1 Dec 2026).
+export function withEngineAnswers(j: SaathiJudgment, answered: ReturnType<typeof engineAnswers>): SaathiJudgment {
+  const mixed = answered.find((a) => a.id === `${ENGINE_Q}mixed`);
+  return mixed && mixed.options.indexOf(mixed.answer) === 1 ? { ...j, tonal_pivots: [] } : j;
 }
 
 // ---------------------------------------------------------------- the engine's direction for this story (rows 3–5)
@@ -184,7 +297,12 @@ type Section = { from_para: number; to_para: number | null; genre: string; holdM
 type Moment = { at: { para: number; quote: string }; kind: string; section: string; pauseBefore: number; hush?: number; hold: { seconds: number; mood: string }; theme?: boolean; themeFadeSec?: number; musicOutBefore?: boolean; status: string };
 
 // The writer's intended audience in the engine's words: a children's choice is children; otherwise the reading's own.
-export const guardAudience = (writerAudience: unknown, j: SaathiJudgment) => (writerAudience === "children" ? "children" : j.suitable_for);
+// After the engine's audience question, the writer's answer decides (the second option: the story's own audience).
+export const guardAudience = (writerAudience: unknown, j: SaathiJudgment, answered: { id: string; answer: string; options: string[] }[] = []) => {
+  const q = answered.find((a) => a.id === `${ENGINE_Q}audience-differs`);
+  if (q && q.options.indexOf(q.answer) === 1) return j.suitable_for;
+  return writerAudience === "children" ? "children" : j.suitable_for;
+};
 
 // What the engine will do with this story, worked out by the engine's own code (resolveSections, GUARDRAILS,
 // TRANSITIONS, MUST_LAND via moodmapFromSaathi), written as plain lines for the plan writer, plus any guardrail that

@@ -14,7 +14,7 @@ import { readPrivate } from "@/lib/r2";
 // "yes-online" for online-only delivery; prefer a high asset_scores score; rotate so the same
 // sound isn't reused for recent writers; a seed from the request breaks ties. Every pick is
 // logged in asset_usage. When the library has nothing for a tag, Freesound is the fallback
-// (CC0, or CC BY with an automatic credit line; NonCommercial never).
+// (new fetches CC0 only, engine licences rule; CC BY with a credit only for cleared library files).
 
 export type Card = {
   id: string;

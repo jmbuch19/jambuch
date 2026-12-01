@@ -1,0 +1,301 @@
+{
+ "source": "docs/sound-guide.md, LEXICON MAPPING RULES",
+ "words": [
+  {
+   "word": "ટંકાર (twang / resonance)",
+   "stems": [
+    "ટંકાર"
+   ],
+   "sound": "bowstring twang, metallic string vibration, long echo tail",
+   "lib": "bowstring",
+   "place": "post",
+   "gap": 1.5,
+   "fade": "out 2.5 s"
+  },
+  {
+   "word": "ધબાક (thud / crash)",
+   "stems": [
+    "ધબાક"
+   ],
+   "sound": "heavy low-end impact, abrupt stop",
+   "lib": "thud",
+   "place": "mid",
+   "gap": 0.6,
+   "fade": "cut / out 0.5 s"
+  },
+  {
+   "word": "ધબકે છે (heartbeat)",
+   "stems": [
+    "ધબક"
+   ],
+   "sound": "rhythmic low-pass heartbeat pulse",
+   "lib": "heartbeat",
+   "place": "under",
+   "gap": 0,
+   "fade": "loop under the line at ~15%"
+  },
+  {
+   "word": "તમાચો (slap)",
+   "stems": [
+    "તમાચ",
+    "લપડાક"
+   ],
+   "sound": "sharp high-transient slap crack, then silence",
+   "lib": "make: slap",
+   "place": "mid",
+   "gap": 1,
+   "fade": "cut; 1 s silence after for shock"
+  },
+  {
+   "word": "ફરફરાટ (flutter)",
+   "stems": [
+    "ફરફરાટ",
+    "ફરફર"
+   ],
+   "sound": "rapid cloth / wing flutter, panned left → right",
+   "lib": "make: flutter",
+   "place": "mid",
+   "gap": 0.5,
+   "fade": "out 1 s"
+  },
+  {
+   "word": "ટપ ટપ (drip / patter)",
+   "stems": [
+    "ટપ ટપ",
+    "ટપટપ"
+   ],
+   "sound": "rhythmic water drops, light reverb, steady tempo",
+   "lib": "make: drips",
+   "place": "under",
+   "gap": 0,
+   "fade": "in/out 1 s"
+  },
+  {
+   "word": "પવનનો સુસવાટો (howling wind)",
+   "stems": [
+    "સુસવાટ"
+   ],
+   "sound": "atmospheric wind sweep",
+   "lib": "gusty-wind",
+   "place": "pre",
+   "gap": 1,
+   "fade": "in 2 s, then sits as BG"
+  },
+  {
+   "word": "ફૂંફાડો (hiss)",
+   "stems": [
+    "ફૂંફાડ",
+    "ફૂફાડ"
+   ],
+   "sound": "sharp close-mic snake / air hiss",
+   "lib": "serpents-hiss",
+   "place": "mid",
+   "gap": 0.6,
+   "fade": "quick out 0.4 s"
+  },
+  {
+   "word": "ખળખળ (babbling water)",
+   "stems": [
+    "ખળખળ"
+   ],
+   "sound": "brook / river babbling",
+   "lib": "river-lap",
+   "place": "under",
+   "gap": 0,
+   "fade": "in 1.5 s, out 2 s"
+  },
+  {
+   "word": "કડાકો (thunder crack)",
+   "stems": [
+    "કડાક"
+   ],
+   "sound": "thunder crack, sharp then rolling",
+   "lib": "lightning",
+   "place": "pre",
+   "gap": 1,
+   "fade": "out 2 s"
+  },
+  {
+   "word": "ગડગડાટ (rumble)",
+   "stems": [
+    "ગડગડાટ",
+    "ગડગડ"
+   ],
+   "sound": "low rolling thunder rumble",
+   "lib": "distant-thunder",
+   "place": "pre",
+   "gap": 0.8,
+   "fade": "in 1 s, out 3 s"
+  },
+  {
+   "word": "મેઘગર્જના (thunder of the clouds; a voice like it)",
+   "stems": [
+    "મેઘગર્જ"
+   ],
+   "sound": "distant rolling thunder",
+   "lib": "distant-thunder",
+   "place": "under",
+   "gap": 0,
+   "fade": "heard (−33 dB) from the word, out 2 s (ch62, 26 Nov 2026)"
+  },
+  {
+   "word": "ખણખણાટ (clink / jingle)",
+   "stems": [
+    "ખણખણ"
+   ],
+   "sound": "metal and ornaments clinking",
+   "lib": "jewels-thrown",
+   "place": "mid",
+   "gap": 0.5,
+   "fade": "out 1 s"
+  },
+  {
+   "word": "ગર્જના (roar)",
+   "stems": [
+    "ગર્જના",
+    "ગર્જ"
+   ],
+   "sound": "deep beast roar",
+   "lib": "beast-roar",
+   "place": "post",
+   "gap": 1.2,
+   "fade": "out 2 s"
+  },
+  {
+   "word": "ડૂસકાં (sobs)",
+   "stems": [
+    "ડૂસક"
+   ],
+   "sound": "soft muffled sobbing, a woman, far off",
+   "lib": "make: soft-sobs",
+   "place": "post",
+   "gap": 0.8,
+   "fade": "in 0.5 s, out 2 s, very low"
+  },
+  {
+   "word": "ચીસ (scream)",
+   "stems": [
+    "ચીસ"
+   ],
+   "sound": "a woman's scream, short, cut off (never gory)",
+   "lib": "make: scream-short",
+   "place": "post",
+   "gap": 1,
+   "fade": "out 1 s"
+  },
+  {
+   "word": "રુદન (crying)",
+   "stems": [
+    "રુદન"
+   ],
+   "sound": "a woman weeping softly, distant",
+   "lib": "soft-sobs",
+   "place": "post",
+   "gap": 0.8,
+   "fade": "in 0.5 s, out 2 s, very low"
+  },
+  {
+   "word": "કલ્પાંત (wailing)",
+   "stems": [
+    "કલ્પાંત"
+   ],
+   "sound": "many women wailing far away",
+   "lib": "women-wailing",
+   "place": "post",
+   "gap": 1,
+   "fade": "in 1 s, out 2.5 s, faint"
+  },
+  {
+   "word": "ઘસઘસાટ (deep sleep, snoring)",
+   "stems": [
+    "ઘસઘસાટ"
+   ],
+   "sound": "a deep slow snore, once or twice",
+   "lib": "giant-snore",
+   "place": "post",
+   "gap": 0.8,
+   "fade": "out 1 s, faint"
+  },
+  {
+   "word": "કૂદ (a leap, Hanuman jumps)",
+   "stems": [
+    "કૂદ્યા",
+    "કૂદીને",
+    "કૂદતી",
+    "કૂદકો"
+   ],
+   "sound": "a fast rushing whoosh of a body through air",
+   "lib": "flight-whoosh",
+   "place": "mid / post",
+   "gap": 0.8,
+   "fade": "out 0.8 s; foretold or many = far and faint"
+  },
+  {
+   "word": "ચાંચ (a crow pecks)",
+   "stems": [
+    "ચાંચ"
+   ],
+   "sound": "a crow's harsh caws and beating wings",
+   "lib": "crow-cry",
+   "place": "mid",
+   "gap": 0.8,
+   "fade": "out 1 s; memory = soft"
+  },
+  {
+   "word": "બાણ છોડ (an arrow released)",
+   "stems": [
+    "બાણ છોડ્યું",
+    "બાણ છોડે"
+   ],
+   "sound": "a bowstring twang, then the arrow's whoosh going away",
+   "lib": "bowstring + arrow-whoosh",
+   "place": "post",
+   "gap": 1.2,
+   "fade": "out 1 s"
+  },
+  {
+   "word": "ગાંઠ છોડ (a knot untied, a jewel revealed)",
+   "stems": [
+    "ગાંઠ છોડી"
+   ],
+   "sound": "a soft glittering shimmer of light",
+   "lib": "maya-shimmer",
+   "place": "post, held",
+   "gap": 1.5,
+   "fade": "out 2 s, very soft"
+  },
+  {
+   "word": "જયઘોષ (victory shout)",
+   "stems": [
+    "જયઘોષ"
+   ],
+   "sound": "a hall or army cheering, rising and dying away",
+   "lib": "assembly-cheer",
+   "place": "post",
+   "gap": 1,
+   "fade": "out 2 s"
+  },
+  {
+   "word": "જયજયકાર (cheering)",
+   "stems": [
+    "જયજયકાર"
+   ],
+   "sound": "an army cheering in joy",
+   "lib": "vanara-jubilation (vanaras) / assembly-cheer (a hall)",
+   "place": "post",
+   "gap": 1,
+   "fade": "out 2 s (ch67, 25 Nov 2026)"
+  },
+  {
+   "word": "વિલાપ (lament)",
+   "stems": [
+    "વિલાપ"
+   ],
+   "sound": "a woman weeping softly, far off (never wailing for Sita)",
+   "lib": "soft-sobs",
+   "place": "post",
+   "gap": 0.8,
+   "fade": "in 0.5 s, out 2 s, very low (ch68, 25 Nov 2026)"
+  }
+ ]
+}

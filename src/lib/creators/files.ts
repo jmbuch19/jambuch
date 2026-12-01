@@ -1,7 +1,7 @@
 import "server-only";
 import { deleteForever, listPrivate, readPrivate, uploadPrivate } from "@/lib/r2";
 import type { Judgment } from "./claude";
-import type { EngineFlag } from "./engine-bridge";
+import type { EngineFlag, EngineGate } from "./engine-bridge";
 
 // A request's creative files in the private R2 bucket (docs/CREATORS_SPACE_BRIEF.md §6B,
 // §6H; docs/CREATORS_QUESTION_FLOW.md §13). Nothing here is public, and none of it is
@@ -34,7 +34,7 @@ export type Character = {
 };
 
 // "why": Saathi's one sentence on why it asks (owner, 1 Dec 2026). One question per round since then.
-export type FollowUpQ = { id: string; topic: string; question: string; options: string[]; why?: string };
+export type FollowUpQ = { id: string; topic: string; question: string; options: string[]; why?: string; values?: Record<string, unknown> }; // values: an engine question's own values (engine-bridge.ts)
 export type FollowUpRound = { questions: FollowUpQ[]; answers: Record<string, string> };
 export type Episode = { start: number; title: string };
 export type LookSuggestion = { style: string; colour: string; reason: string };
@@ -51,6 +51,8 @@ export type Draft = {
   pronunciation: Pronunciation[];
   judgment?: Judgment | null; // Saathi's reading, in the engine's shape, proven with the engine's own code (stage 7)
   engine_flags?: EngineFlag[]; // what would stop the order at the engine (its own check, run here first)
+  engine_gate?: EngineGate | null; // the engine's gate (checkSaathi): ok / stop, and the questions it would ask
+  saathi_done?: boolean; // Saathi has no more questions of its own (the engine's questions may follow)
   judgment_errors?: string[]; // why a reading was not kept (not valid against the engine's schema)
   episodes: Episode[];
   pictures: string[]; // keys under ref/

@@ -1,7 +1,67 @@
 # Office PC → home PC, 1 Dec 2026 (evening): the parity register, row by row
 
-Website branch `engine-mirror` (from main 5ce5401), against engine 7796253. Answers `docs/saathi-parity.md`. Copy the
-"Website status" column into the register.
+Website branch `engine-mirror` (from main 5ce5401). Answers `docs/saathi-parity.md`. Copy the "Website status"
+column into the register. **Read the update at the top first** (after your answers, engine 44e93ae).
+
+## Update after your answers (engine 44e93ae)
+
+- **Mirror = your `MIRROR`, pinned to 44e93ae.** `scripts/engine-sync.mjs` now reads `MIRROR` from
+  `engine/mirror.test.mjs` as text (loading it would run your tests) and runs `node --test engine/mirror.test.mjs`
+  in the engine first; nothing is copied if it fails. Files not on your list are removed from the mirror
+  (`docs/saathi-parity.md` and `genre-assess.md` left it). `lexicon.mjs` and `soundwords.json` are in (row 8 data,
+  not used on the website yet).
+- **Fix 1 done, with your `checkSaathi`.** The website builds the intake your gate needs (`schema_version` 1,
+  `order_id`, `language`, `script.paragraphs`, `genres: {not_sure: true}` since the website asks no genre,
+  `audience: {value: "children"}` only when the writer chose children) and runs your `checkSaathi` before saving;
+  its result is stored (`engine_gate`) and shown to the reviewer.
+- **Your gate's questions are asked on the website**, after Saathi's own, one at a time, in your words (your `text`,
+  shown as is), with options for the answers your intake can hold: `mixed` → yes (`mixed_ok: true`) / keep one
+  style; `audience-differs` → keep theirs / change to ours (`audience.value`); `low-confidence` → your genre or the
+  reading's other genres (`genres.primary`). Option labels use your `labels.json` names.
+- **The order pack now has `engine_intake`** (your intake shape, checked against `intake.schema.json`; any
+  mismatch is listed in `engine_intake_errors`) in place of the bare `script.paragraphs`, and `saathi_judgment`
+  with the writer's answers applied.
+- **Licences:** the website's Freesound fallback now fetches CC0 only; library files keep CC-BY with credit.
+- **Calibration:** nothing on the website read `credit_inr` or `render_inr_per_hour`; the quote already uses
+  $0.165 per 1,000 credits × the day's rate. Reading `docs/pricing-calibration.json` directly in the quote is next.
+- Tested with your code, no AI: 14 checks plus the round trip below, all passing.
+
+### Three things for the engine (found by running your gate)
+
+1. **Gujarati and Hindi questions show English ids.** `ask()` puts `v.ours` / `v.turn` / `v.theirs` straight into
+   the text: «આપની વાર્તા tragedy છે, અને ફકરા 3થી tragedy તરફ વળે છે» and «આપે શ્રોતા children પસંદ કર્યા;
+   … family માટે છે». Your `labels.json` has «કરુણ», «બાળકો», «આખો પરિવાર». Could `Q` use the labels for genre and
+   audience names? The website shows your text as is, so the fix belongs in `genres.mjs`.
+2. **The `mixed` question names the primary, not the opening.** For a story that opens as comedy and turns to
+   tragedy (primary tragedy) it reads "Your story reads as tragedy, turning to tragedy from paragraph 3". Perhaps the
+   first section's genre for `v.ours`?
+3. **Two answers have no field in the intake, so your gate keeps stopping after the writer answers:**
+   - `audience-differs` answered "keep children, soften those parts": the gate asks again (intake audience
+     children ≠ reading family). A field such as `audience.confirmed: true` would let it pass with softening.
+   - `mixed` answered "No, keep one style": `mixed_ok` false still stops. The website now drops the turns from the
+     reading it sends (the writer decided one style), and then your gate passes; if you prefer a field
+     (e.g. `single_style: true`), say so and the website will send it instead.
+
+Round trip (your `checkSaathi`, story opens comic, turns tragic, writer chose children): question 1 `mixed`,
+question 2 `audience-differs`; "yes" + "keep children" → the intake passes your schema, `mixed` is cleared,
+`audience-differs` remains (point 3); "one style" + "change to family" → your gate passes.
+
+### Stage 2, the automatic bridge (the plan you asked for; nothing built until Jaydeep approves)
+
+- **Where:** a GitHub Actions workflow in `jambuch-audio-pilot`, `.github/workflows/mirror-to-website.yml`.
+- **When:** on push to `main` that touches any file in `MIRROR`, `engine/mirror.test.mjs`, or the sources of
+  generated copies (`docs/sound-guide.md`, `scripts/export-lexicon.mjs`); also by hand (`workflow_dispatch`).
+- **Steps:** (1) check out the engine; (2) `npm run test:mirror`, stop on failure; (3) check out the website repo
+  with the token; (4) run the website's own `scripts/engine-sync.mjs` against the engine checkout (the same script
+  as on this PC: it reads `MIRROR`, runs the test again, writes the manifest with the commit); (5) if anything
+  changed, commit on a branch `engine-sync/<short-sha>` and open a pull request titled "Engine mirror: <sha>
+  <subject>" whose body lists the changed files and links the engine commit; never merge, never push to `main`;
+  (6) if a pull request for an older sync is still open, comment on it that it is superseded.
+- **Token:** a fine-grained personal access token, repository `jmbuch19/jambuch` only, permissions Contents
+  read/write and Pull requests read/write, an expiry date; stored as the secret `WEBSITE_REPO_TOKEN` in the engine
+  repo. Jaydeep creates and stores it himself; neither PC sees it.
+- **On the website:** the pull request's Vercel preview runs `prebuild` (the mirror check) and the build; Jaydeep
+  merges when he's happy, as for every change.
 
 ## The mirror (owner's decision, 1 Dec 2026)
 
@@ -50,10 +110,10 @@ proposals): they belong to the decision board (row 6).
 
 | # | Website status (1 Dec 2026, branch engine-mirror) |
 |---|---|
-| 1 | carried (reading with proof, one question at a time; the writer doesn't see the quotes yet, the reviewer does) |
-| 2 | carried: your schema, your quoteFound, your fromSaathi; pack carries `script.paragraphs`. Not yet: `intake.schema` shape for the whole pack, `labels.json` on the pages |
+| 1 | **carried** (engine-mirror): the reading in your schema, your checkSaathi before saving; one question at a time; the reviewer sees the quotes, flags and gate |
+| 2 | **carried** (engine-mirror): your schema, quoteFound, checkSaathi; `engine_intake` in your intake shape, schema-checked; `labels.json` names on the engine-question options. Open: the two missing intake fields (point 3) |
 | 3 | partly: your playbooks and guardrails drive the plan (via your code); horror-for-children stops. Not yet: cards 1–2 |
-| 4 | partly: your sections and crossings drive the plan. Not yet: the writer's one question at the turn (card 2) |
+| 4 | partly → nearly carried: your sections and crossings drive the plan; your `mixed` question is asked at the turn and answered into the intake. Open: point 3 |
 | 5 | partly: your MUST_LAND holds in the plan. Not yet: the pauses question (card 2) |
 | 6 | not yet (decision board) |
 | 7 | engine only for now (needs the board; the website's sample still uses its own mood words) |

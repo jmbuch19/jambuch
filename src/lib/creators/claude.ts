@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { ALL_TAGS, VOCABULARY, onlyVocabulary, type StyleTag } from "./vocabulary";
-import { ENGINE_JUDGMENT_SCHEMA, answerSchemaFrom, proveReading, type EngineFlag, type SaathiJudgment } from "./engine-bridge";
+import { ENGINE_JUDGMENT_SCHEMA, answerSchemaFrom, proveReading, type EngineFlag, type EngineGate, type IntakeInfo, type SaathiJudgment } from "./engine-bridge";
 
 // Claude for Creator's Space (docs/CREATORS_SPACE_BRIEF.md §6A "Safeguards").
 // Three small jobs, each with a fixed JSON answer shape:
@@ -451,6 +451,7 @@ export type Judgment = SaathiJudgment;
 export type SaathiRead = {
   judgment: Judgment | null;
   engineFlags: EngineFlag[];
+  engineGate: EngineGate | null; // the engine's gate on this reading (checkSaathi): ok / stop and its questions
   judgmentErrors: string[];
   question: FlowQuestion | null;
   pronunciation: { word: string; say_as: string }[];
@@ -524,6 +525,7 @@ export async function saathiRead(o: {
   asked: number; // questions asked so far
   maxQuestions: number;
   minConfidence: number; // below it Saathi asks about genre or tone (same cut-off as the engine)
+  intake: IntakeInfo; // the order as the engine's gate sees it
   limits: string; // what the level allows (images, voices)
   meter?: Meter;
 }): Promise<SaathiRead | null> {
@@ -587,11 +589,12 @@ export async function saathiRead(o: {
       ? { topic: FOLLOWUP_TOPICS.includes(q.topic) ? q.topic : "other", question: q.question.trim().slice(0, 300), options, why: String(q.why ?? "").trim().slice(0, 300) }
       : null;
   // The reading is kept only if the engine would accept it (its schema, its quote rule, its own check).
-  const proven = first && answer.judgment ? proveReading(answer.judgment, o.story) : { judgment: null, flags: [], errors: [] };
+  const proven = first && answer.judgment ? proveReading(answer.judgment, o.story, o.intake) : { judgment: null, flags: [], gate: null, errors: [] };
   if (proven.errors.length) console.warn("creators saathiRead: reading not kept:", proven.errors.slice(0, 5).join("; "));
   return {
     judgment: proven.judgment,
     engineFlags: proven.flags,
+    engineGate: proven.gate,
     judgmentErrors: proven.errors,
     question,
     pronunciation: first

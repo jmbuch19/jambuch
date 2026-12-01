@@ -2,7 +2,7 @@ import "server-only";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { readDraft, readStory, savePack } from "./files";
-import { storyParagraphs } from "./engine-bridge";
+import { engineAnswers, engineIntake, withEngineAnswers } from "./engine-bridge";
 import { flowSettings, orderPack } from "./flow";
 import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
@@ -37,16 +37,29 @@ export async function buildOrder(requestId: string) {
   if (!r || r.state !== "submitted" || r.sample_state !== "sent" || !r.plan_version) return false;
   const { data: consents } = await db.from("creator_consents").select("kind, terms_version").eq("request_id", requestId);
   const version = (k: string) => consents?.find((c) => c.kind === k)?.terms_version ?? "";
+  const draft = await readDraft(requestId);
+  const story = await readStory(requestId).catch(() => "");
+  // The engine's side (parity row 2, 1 Dec 2026): the order in the engine's intake shape (the story's paragraphs as
+  // the website split them, and the writer's answers to the engine's own questions), checked against the engine's
+  // intake schema; and Saathi's reading with those answers applied.
+  const answered = engineAnswers(draft.followups);
+  const answers = r.answers as Answers;
+  const intake = engineIntake(
+    { orderId: requestId, lang: String(answers.lang ?? "en"), writerAudience: answers.audience },
+    story,
+    answered,
+  );
+  if (intake.errors.length) console.error("creators: order intake does not match the engine's schema:", requestId, intake.errors.slice(0, 5).join("; "));
   const pack = {
-    ...orderPack(r, await readDraft(requestId), {
+    ...orderPack(r, draft, {
       terms_version: version("terms_refund"),
       data_consent_version: version("data_processing"),
       own_voice: !!consents?.some((c) => c.kind === "own_voice"),
     }),
     review: await reviewFor(String((r.answers as Record<string, unknown>)?.level ?? "standard")),
-    // The story's paragraphs as the website split them (the engine's intake: script.paragraphs), so the engine
-    // checks Saathi's quotes against exactly these (parity row 2, 1 Dec 2026).
-    script: { paragraphs: storyParagraphs(await readStory(requestId).catch(() => "")) },
+    engine_intake: intake.intake,
+    engine_intake_errors: intake.errors,
+    saathi_judgment: draft.judgment?.suitable_for ? withEngineAnswers(draft.judgment, answered) : (draft.judgment ?? null),
     // Varta Vishva Directors: who directs it, and the credit line on the finished work.
     ...(await directorAndCredit(r.answers as Answers, r.director_id)),
   };

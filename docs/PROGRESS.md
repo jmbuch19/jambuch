@@ -1,5 +1,19 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (night) — after the home PC's answers (engine 44e93ae), same branch `engine-mirror`
+
+- Mirror list = the engine's `MIRROR` (read from `engine/mirror.test.mjs`), pinned to 44e93ae; the engine's own
+  mirror test runs before any copy. `lexicon.mjs` and `soundwords.json` added; the parity register and the prompt
+  file left the mirror.
+- Saathi's reading is checked with the engine's `checkSaathi` (with an intake the website builds); the engine gate's
+  questions (`mixed`, `audience-differs`, `low-confidence`) are asked after Saathi's, one at a time, in the engine's
+  own words, with options from its `labels.json`; the order pack carries `engine_intake` (checked against the
+  engine's intake schema) and the reading with the writer's answers applied.
+- Freesound fallback: new fetches CC0 only (engine licence rule).
+- Stage 2 (automatic GitHub bridge) planned in the handoff note; waits for the owner's approval and his token.
+- For the engine (in the handoff): English ids inside its Gujarati/Hindi questions; the `mixed` question naming the
+  primary instead of the opening; no intake field for "keep children, soften" or "keep one style".
+
 ## 1 Dec 2026 (evening) — the engine mirror; Saathi's reading proven by the engine's own code (branch `engine-mirror`)
 
 Owner, 1 Dec 2026: "We must have identical/mirror image engine in our webcodebase as a patron of our Saathi, as a
