@@ -1,5 +1,18 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (night) — finance: the report and the provider rates form
+
+- **Finance and usage** (`/admin/creators/finance`, merged): one row per creation with credits and tokens per provider
+  (estimated and used so far), cost so far, regular price, discount, team's charge, price, paid, refunded, profit so
+  far and expected profit with percentages; totals; CSV download.
+- **Provider rates form** (branch `rates-form`), owner: "Start with the rates form". On the finance page: ElevenLabs
+  in $ per 10,000 credits; Anthropic per model (in / out, $ per million tokens; add or remove models); other providers
+  for the future (name, what for, unit, $ per unit); "checked on" dates; ₹ at the day's rate beside each price. It
+  writes to the same settings the quote reads (`creators.pricing.credit_usd_per_1000`, `creators.claude_prices`), so
+  quotes and the report change together, and records every change in `creators.pricing.rates_history` (who, when,
+  from, to; last 50). Other providers are shown, not yet used in costs (no order uses them yet).
+- Next, as the owner chose: real production credits reported back by the engine; monthly totals and a date filter.
+
 ## 1 Dec 2026 (night) — "Let my Saathi decide" and the film reel (branch `saathi-decide`, on `engine-361e3c8`)
 
 Owner, during his live test: "Few things yet not up. Like 'Let your saathi choose' and an icon of reel or camera".

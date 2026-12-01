@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { claudePrices, pricingSettings, type CostLog } from "@/lib/creators/flow";
 import type { Quote } from "@/lib/creators/pricing";
+import type { ProviderRate, RateChange } from "../rates-actions";
+import RatesForm from "./rates-form";
 import a from "../../../admin.module.css";
 
 // Finance and usage, one row per creation (owner, 1 Dec 2026): who, what was used per provider (credits and tokens),
@@ -157,6 +159,11 @@ export default async function FinancePage() {
   const csvHref = `data:text/csv;charset=utf-8,${encodeURIComponent("﻿" + csv)}`;
 
   const models = Object.entries(cp?.models ?? {});
+  // Extra fields the rates form keeps in creators.pricing (rates-actions.ts).
+  const extra = s as typeof s & { rates_checked?: Record<string, string>; other_providers?: ProviderRate[]; rates_history?: RateChange[] };
+  const checked = extra.rates_checked ?? {};
+  const others = extra.other_providers ?? [];
+  const history = extra.rates_history ?? [];
 
   return (
     <>
@@ -171,55 +178,32 @@ export default async function FinancePage() {
         reported. <a href={csvHref} download={`creators-finance-${new Date().toISOString().slice(0, 10)}.csv`}>Download as CSV</a>.
       </p>
 
-      <h2 className={a.gapTop}>Rates in use</h2>
+      <h2 className={a.gapTop}>Provider rates</h2>
       <p className={a.mutedSmall}>
-        From the same settings the quote uses; change them on the <Link href="/admin/creators">Creator’s Space page</Link> (Pricing
-        settings: <code>credit_usd_per_1000</code>; Claude prices per model), and both the quote and this report follow.
+        Change a price when a provider changes its terms, and save: the quote and this report use it at once. Prices stay in
+        dollars; rupees follow the day’s rate (<b>₹{rate.toFixed(2)} per $</b>: {s.fx.source}, {s.fx.date}, ₹{s.fx.rate.toFixed(2)}{" "}
+        + {(s.fx.markup * 100).toFixed(2)}% card markup). The last line of each kind adds a new model or provider.
       </p>
-      <div className={a.tableWrap}>
-        <table className={a.table}>
-          <thead>
-            <tr>
-              <th>Provider</th>
-              <th>What</th>
-              <th>Rate</th>
-              <th>In ₹ today</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>ElevenLabs</td>
-              <td>voices, sound, music (credits)</td>
-              <td>
-                {usd(s.credit_usd_per_1000 * 10)} per 10,000 credits
-              </td>
-              <td>{inr(s.credit_usd_per_1000 * 10 * rate)} per 10,000</td>
-            </tr>
-            {models.map(([m, p]) => (
-              <tr key={m}>
-                <td>Anthropic</td>
-                <td>{m}</td>
-                <td>
-                  ${p.input} in / ${p.output} out per million tokens
-                </td>
-                <td>
-                  {inr(p.input * rate)} / {inr(p.output * rate)}
-                </td>
-              </tr>
+      <RatesForm
+        elUsdPer10k={Math.round(s.credit_usd_per_1000 * 10 * 1e6) / 1e6}
+        elChecked={checked.elevenlabs ?? ""}
+        anChecked={checked.anthropic ?? ""}
+        models={models}
+        others={others}
+        rupeesPerUsd={rate}
+      />
+      {history.length > 0 && (
+        <details className={a.gapTop}>
+          <summary>Rate changes ({history.length})</summary>
+          <ul>
+            {history.map((h, i) => (
+              <li key={i} className={a.mutedSmall}>
+                {h.at.slice(0, 16).replace("T", " ")} UTC · {h.by}: {h.what}: {h.from} → {h.to}
+              </li>
             ))}
-            <tr>
-              <td>Dollar rate</td>
-              <td>
-                {s.fx.source}, {s.fx.date}
-              </td>
-              <td>
-                ₹{s.fx.rate.toFixed(2)} + {(s.fx.markup * 100).toFixed(2)}% card markup
-              </td>
-              <td>₹{rate.toFixed(2)} per $</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        </details>
+      )}
 
       <h2 className={a.gapTop}>Creations ({lines.length})</h2>
       <div className={a.tableWrap}>
