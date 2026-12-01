@@ -26,7 +26,15 @@ made from your work here"). Never mix the two in copy, data or navigation.
 
 ## 0A. Names: universe, space, product (owner's decision, 29 Nov 2026)
 
-The owner: "product under the space under the universe of Varta Vishva". Source:
+The owner, 1 Dec 2026, in his words: "Vartavishva is Universe (The umbrella), Creator's space is an
+Earth and Studio.Saathi is your home where you will build your dream content using our Saathi's
+updated agentic abilities." So: **Varta Vishva** is the umbrella over everything; **Creator's
+Space** is the world where creators live and work; **StudioSaathi** is the creator's home in it,
+where they build their content with Saathi's agentic abilities. The service mode name
+**Studio-made** stays (owner, 1 Dec 2026). The Ramayana is the first, stand-alone project and
+stays as it is (its podcast and videos unchanged).
+
+Earlier, 29 Nov: "product under the space under the universe of Varta Vishva". Source:
 `jambuch-audio-pilot/docs/decisions.md`, "29 Nov 2026: the product's name is StudioSaathi".
 
 | Level | Name | Gujarati | Hindi | What it is |

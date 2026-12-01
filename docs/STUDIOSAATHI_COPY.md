@@ -53,10 +53,13 @@ StudioSaathi (Gujarati beside it), the main line, the definition (EN + GU), then
 cards (EN, GU) with the whisper under each. Site colours and fonts only; no logo, no Baloo fonts,
 since the logo and its palette are not approved. Hindi is not shown: the page has no Hindi yet.
 
-## Questions for the owner
+## Status (1 Dec 2026)
 
-1. Is the definition final in English and Gujarati, as offered on 29 Nov?
-2. Hindi definition: OK as drafted?
-3. Hindi lockup: A or B (or another)?
-4. Register: the Gujarati main line says «તમારી» (familiar), the definition says «આપની» (formal).
-   Keep both as they are?
+- Definition: approved in EN, GU and HI (everyday words, 30 Nov); EN and GU live on `/creators`
+  since 30 Nov.
+- Hindi lockup (A or B): **not needed for now** (owner, 1 Dec). The page has no Hindi version yet.
+- Gujarati register «તમારી» (main line) / «આપની» (definition): kept as live.
+- Logo: the owner will approve one soon; until then no logo on the site.
+- Owner's picture of the names (1 Dec): Varta Vishva the universe (umbrella), Creator's Space the
+  Earth, StudioSaathi your home, where you build your content with Saathi's agentic abilities.
+  A possible line for the site later; not on the page.
