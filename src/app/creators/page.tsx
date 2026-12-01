@@ -3,6 +3,8 @@ import Link from "next/link";
 import { WORK_SLUG, loadShow } from "@/lib/podcast";
 import { adminClient } from "@/lib/supabase-admin";
 import { youtubeId } from "@/lib/youtube";
+import { storedPricingSettings } from "@/lib/creators/flow";
+import { launchOn } from "@/lib/creators/pricing";
 import LibraryHeader from "../library/header";
 import YouTubePlayer from "../youtube-player";
 import h from "../home.module.css";
@@ -23,10 +25,16 @@ export const revalidate = 300;
 // The configurator, quotes and payments come later (docs/CREATORS_SPACE_BRIEF.md).
 export default async function CreatorsPage() {
   const db = adminClient();
-  const [show, text] = await Promise.all([
+  const [show, text, pricing] = await Promise.all([
     loadShow(db).catch(() => null),
     db.from("site_text").select("key, en").like("key", "creators.%").then((r) => Object.fromEntries((r.data ?? []).map((x) => [x.key, x.en ?? ""]))),
+    storedPricingSettings().catch(() => null),
   ]);
+  // The launch terms, from the same setting as the price (owner, 1 Dec 2026); off by itself after the date.
+  const launch = pricing && launchOn(pricing) ? pricing.launch : null;
+  const launchUntil = launch
+    ? new Date(`${launch.until}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+    : "";
   // An example video can be set in admin (site_text "creators.example_video": a YouTube link).
   const video = youtubeId(text["creators.example_video"] ?? null);
 
@@ -53,6 +61,13 @@ export default async function CreatorsPage() {
               Hear and see our work
             </a>
           </div>
+          {launch && (
+            <p className={c.small}>
+              <b>Launch price until {launchUntil}:</b> our cost only, nothing for our team’s time; from ₹
+              {launch.minimum_inr.toLocaleString("en-IN")}. For stories up to about {launch.max_minutes} minutes, one story at a
+              time, while this month’s launch places last.
+            </p>
+          )}
         </section>
 
         {/* StudioSaathi intro (draft, 30 Nov 2026, branch only until the owner approves the copy).

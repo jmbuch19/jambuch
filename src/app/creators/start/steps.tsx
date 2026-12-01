@@ -128,6 +128,31 @@ const W: Record<string, L> = {
   pronHelp: { en: "Correct any guide that is wrong; leave it empty if you’re unsure. This list goes into your script.", gu: "ખોટું માર્ગદર્શન સુધારો; ખાતરી ન હોય તો ખાલી રાખો. આ યાદી સ્ક્રિપ્ટમાં જશે.", hi: "गलत मार्गदर्शन सुधारें; पक्का न हो तो खाली छोड़ें। यह सूची स्क्रिप्ट में जाएगी।" },
   writingPlan: { en: "Writing your creative plan… (up to a minute)", gu: "તમારો ક્રિએટિવ પ્લાન લખીએ છીએ… (એક મિનિટ સુધી)", hi: "आपकी क्रिएटिव योजना लिख रहे हैं… (एक मिनट तक)" },
   price: { en: "Your fixed price", gu: "તમારી નક્કી કિંમત", hi: "आपकी तय कीमत" },
+  launchTerms: {
+    en: "Launch price until {u}: our cost only, nothing for our team’s time; at least {p}. For stories up to about {m} minutes, one story at a time, while this month’s launch places last.",
+    gu: "{u} સુધી લૉન્ચ કિંમત: ફક્ત અમારો ખર્ચ, અમારી ટીમના સમયનો કોઈ ચાર્જ નહીં; ઓછામાં ઓછા {p}. આશરે {m} મિનિટ સુધીની વાર્તાઓ માટે, એક વખતે એક વાર્તા, આ મહિનાની લૉન્ચ જગ્યાઓ હોય ત્યાં સુધી.",
+    hi: "{u} तक लॉन्च कीमत: सिर्फ़ हमारी लागत, हमारी टीम के समय का कोई चार्ज नहीं; कम से कम {p}। लगभग {m} मिनट तक की कहानियों के लिए, एक बार में एक कहानी, जब तक इस महीने की लॉन्च जगहें बची हैं।",
+  },
+  aboutMinutes: {
+    en: "about {m} minutes of narration",
+    gu: "આશરે {m} મિનિટનું નેરેશન",
+    hi: "लगभग {m} मिनट का नैरेशन",
+  },
+  launchMissed_too_long: {
+    en: "Our launch price (until {u}) is for stories up to about {m} minutes; yours is about {n}. This is the regular price. To get the launch price, split it into episodes of up to {m} minutes.",
+    gu: "અમારી લૉન્ચ કિંમત ({u} સુધી) આશરે {m} મિનિટ સુધીની વાર્તાઓ માટે છે; તમારી આશરે {n} મિનિટની છે. આ નિયમિત કિંમત છે. લૉન્ચ કિંમત માટે, તેને {m} મિનિટ સુધીના એપિસોડમાં વહેંચો.",
+    hi: "हमारी लॉन्च कीमत ({u} तक) लगभग {m} मिनट तक की कहानियों के लिए है; आपकी लगभग {n} मिनट की है। यह नियमित कीमत है। लॉन्च कीमत के लिए, इसे {m} मिनट तक के एपिसोड में बाँटें।",
+  },
+  launchMissed_one_at_a_time: {
+    en: "You have one story at our launch price in progress, and it is one at a time. This is the regular price. When that story is delivered, your next one gets the launch price (until {u}).",
+    gu: "તમારી એક વાર્તા અમારી લૉન્ચ કિંમત પર ચાલુ છે, અને એ એક વખતે એક જ માટે છે. આ નિયમિત કિંમત છે. એ વાર્તા ડિલિવર થાય પછી, તમારી નવી વાર્તાને લૉન્ચ કિંમત મળશે ({u} સુધી).",
+    hi: "आपकी एक कहानी हमारी लॉन्च कीमत पर चल रही है, और यह एक बार में एक के लिए है। यह नियमित कीमत है। वह कहानी डिलीवर होने के बाद, आपकी अगली कहानी को लॉन्च कीमत मिलेगी ({u} तक)।",
+  },
+  launchMissed_month_full: {
+    en: "This month’s launch places are full. This is the regular price. You can make it now, or come back next month for the launch price (until {u}).",
+    gu: "આ મહિનાની લૉન્ચ જગ્યાઓ ભરાઈ ગઈ છે. આ નિયમિત કિંમત છે. અત્યારે બનાવી શકો છો, અથવા લૉન્ચ કિંમત માટે આવતા મહિને આવો ({u} સુધી).",
+    hi: "इस महीने की लॉन्च जगहें भर गई हैं। यह नियमित कीमत है। अभी बना सकते हैं, या लॉन्च कीमत के लिए अगले महीने आइए ({u} तक)।",
+  },
   launchPrice: {
     en: "Launch price, until {u}: our cost only, nothing for our team’s time. From then on, this story would cost {r}.",
     gu: "લૉન્ચ કિંમત, {u} સુધી: ફક્ત અમારો ખર્ચ, અમારી ટીમના સમયનો કોઈ ચાર્જ નહીં. ત્યાર પછી આ વાર્તાની કિંમત {r} થાય.",
@@ -185,7 +210,12 @@ function Next({ lang, onClick, disabled, label }: { lang: Lang; onClick: () => v
 // ---------------------------------------------------------------- 0.4 price range
 
 export function PriceRange({ lang, answers, onDone }: StepProps) {
-  const [range, setRange] = useState<{ from: number; to: number; episodes: boolean } | null>(null);
+  const [range, setRange] = useState<{
+    from: number;
+    to: number;
+    episodes: boolean;
+    launch: { until: string; minimum: number; max_minutes: number } | null;
+  } | null>(null);
   useEffect(() => {
     priceRangeAction(answers).then(setRange).catch(() => setRange(null));
   }, [answers]);
@@ -195,6 +225,17 @@ export function PriceRange({ lang, answers, onDone }: StepProps) {
         <p>{t(UI.typicalPrice, lang)}</p>
         <p className={c.bigPrice}>{range ? (range.from === range.to ? money(range.from) : `${money(range.from)} – ${money(range.to)}`) : "…"}</p>
         {range?.episodes && <p className={c.small}>{w("episodesPrice", lang, { e: "2+" })}</p>}
+        {range?.launch && (
+          <p className={c.small}>
+            <b>
+              {w("launchTerms", lang, {
+                u: launchDate(range.launch.until, lang),
+                p: money(range.launch.minimum),
+                m: range.launch.max_minutes,
+              })}
+            </b>
+          </p>
+        )}
         <p className={c.small}>{t(UI.rangeNote, lang)}</p>
       </div>
       <div className={c.nav}>
@@ -240,7 +281,8 @@ export function StoryStep({
     return (
       <>
         <p className={c.text}>
-          {w("chars", lang, { n: saved.chars.toLocaleString("en-IN") })} ·{" "}
+          {/* The length right away, so the writer knows what they are making (owner, 1 Dec 2026). */}
+          {w("chars", lang, { n: saved.chars.toLocaleString("en-IN") })} · {w("aboutMinutes", lang, { m: Math.max(1, Math.round(narrationMinutes(saved.chars, saved.lang))) })} ·{" "}
           {w("detected", lang, { l: t(LANG_NAME[saved.lang ?? "gu"], lang) })}
         </p>
         <div className={c.opts} role="group">
@@ -1084,6 +1126,12 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
         {q.launch && q.launch.regular > q.total && (
           <p className={c.small}>
             {w("launchPrice", lang, { u: launchDate(q.launch.until, lang), r: money(q.launch.regular) })}
+          </p>
+        )}
+        {/* The launch is on, but not for this order: Saathi says why (owner's limits, 1 Dec 2026). */}
+        {q.launch_missed && (
+          <p className={c.small}>
+            {w(`launchMissed_${q.launch_missed.why}`, lang, { m: q.launch_missed.max_minutes, n: q.minutes, u: launchDate(q.launch_missed.until, lang) })}
           </p>
         )}
         <p>{w("advance", lang, { s: money(q.sample), a: money(q.advance), f: money(q.final) })}</p>

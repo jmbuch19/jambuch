@@ -45,6 +45,8 @@ import {
   choicesText,
   claudePrices,
   flowSettings,
+  storedPricingSettings,
+  launchBlock,
   followupsText,
   judgmentText,
   makeQuote,
@@ -55,7 +57,7 @@ import {
   type CostLog,
   type FlowSettings,
 } from "@/lib/creators/flow";
-import { priceOne, inputFrom, isDirected, priceRange, type Quote } from "@/lib/creators/pricing";
+import { priceOne, inputFrom, isDirected, launchOn, priceRange, type LaunchMissed, type PricingSettings, type Quote } from "@/lib/creators/pricing";
 import {
   BY_ID,
   CHOICE_IDS,
@@ -168,7 +170,9 @@ export async function priceRangeAction(answers: Answers) {
     if (v !== undefined) a[k] = v;
   }
   const [s, cp] = await Promise.all([pricingSettings(), claudePrices()]);
-  return priceRange(a, s, cp);
+  // The launch terms are announced before the writer invests any time (owner, 1 Dec 2026).
+  const launch = launchOn(s) ? { until: s.launch.until, minimum: s.launch.minimum_inr, max_minutes: s.launch.max_minutes } : null;
+  return { ...priceRange(a, s, cp), launch };
 }
 
 // After sign-in: the draft row is created with the stage-0 answers and the 18+ tick.
@@ -907,13 +911,14 @@ export type PlanResult = {
     days: number;
     directed: boolean;
     launch: { until: string; regular: number } | null; // launch price on: its end date and the price after it
+    launch_missed: { why: LaunchMissed; until: string; max_minutes: number } | null; // launch on, but not for this order
   };
   error?: string;
   stopped?: boolean;
 };
 
 // Delivery days come from the flow settings (delivery_days), the same numbers the FAQ shows.
-function quoteSummary(q: Quote, level: string, days: FlowSettings["delivery_days"]) {
+function quoteSummary(q: Quote, level: string, days: FlowSettings["delivery_days"], pricing: Pick<PricingSettings, "launch"> | null = null) {
   const lv = (["basic", "standard", "premium"].includes(level) ? level : "standard") as "basic" | "standard" | "premium";
   const minutes = q.episodes.reduce((a, e) => a + e.breakdown.minutes, 0);
   return {
@@ -931,7 +936,15 @@ function quoteSummary(q: Quote, level: string, days: FlowSettings["delivery_days
     directed: q.input.service === "directed",
     // Quotes made before 1 Dec 2026 have no launch field.
     launch: q.episodes[0]?.launch ? { until: q.episodes[0].launch.until, regular: q.episodes.reduce((a, e) => a + (e.launch?.regular ?? e.price), 0) } : null,
+    launch_missed: missedOf(q, pricing),
   };
+}
+
+// The first reason the launch price doesn't apply to an order (any part of it).
+function missedOf(q: Quote, pricing: Pick<PricingSettings, "launch"> | null): { why: LaunchMissed; until: string; max_minutes: number } | null {
+  const why = q.episodes.find((e) => e.launch_missed)?.launch_missed;
+  if (!why || !pricing) return null;
+  return { why, until: pricing.launch.until, max_minutes: pricing.launch.max_minutes };
 }
 
 export async function makePlanAction(id: string, change?: string): Promise<PlanResult> {
@@ -947,7 +960,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
       plan: (await readPlan(id, r.plan_version)) ?? "",
       version: r.plan_version,
       roundsLeft: Math.max(0, settings.max_plan_rounds - r.plan_rounds),
-      quote: quoteSummary(r.quote, level, (await flowSettings()).delivery_days),
+      quote: quoteSummary(r.quote, level, (await flowSettings()).delivery_days, await storedPricingSettings()),
     };
   }
   if (change && r.plan_rounds >= settings.max_plan_rounds) return { error: "No more changes here. Choose “Let’s discuss” and we’ll talk it through." };
@@ -957,7 +970,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
   }
 
   const story = await readStory(id);
-  const q = await makeQuote(r.answers, d, r.story_chars, r.language);
+  const q = await makeQuote(r.answers, d, r.story_chars, r.language, { userId: r.user_id, requestId: id });
   const { notes } = cleanNotes(d.text);
   const changeText = change ? cleanText(change, 800) : null;
   if (changeText?.flagged) d.flagged = true;
@@ -1021,7 +1034,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
     plan_rounds: r.plan_rounds + (change ? 1 : 0),
     style_tags: tags,
   });
-  return { plan, version, roundsLeft: Math.max(0, settings.max_plan_rounds - r.plan_rounds - (change ? 1 : 0)), quote: quoteSummary(q, level, settings.delivery_days) };
+  return { plan, version, roundsLeft: Math.max(0, settings.max_plan_rounds - r.plan_rounds - (change ? 1 : 0)), quote: quoteSummary(q, level, settings.delivery_days, await storedPricingSettings()) };
 }
 
 export async function discussPlan(id: string): Promise<{ ok: boolean }> {
@@ -1033,6 +1046,20 @@ export async function discussPlan(id: string): Promise<{ ok: boolean }> {
 
 // Approve plan → the baseline (brief §6E) → 'sample_due': the writer pays the sample fee, then
 // the sample is made, checked and sent automatically (owner's decision, 25 Nov 2026). A
+// The launch price was taken between the quote and the approval: Saathi says why and the new price.
+const LAUNCH_GONE: Record<"one_at_a_time" | "month_full", Record<ConsentLang, string>> = {
+  one_at_a_time: {
+    en: "Another of your stories now holds our launch price, and it is one story at a time. This story’s price is now {p}; please read it and approve again. When the other story is delivered, your next one gets the launch price again.",
+    gu: "તમારી બીજી એક વાર્તા હવે અમારી લૉન્ચ કિંમત પર છે, અને એ એક વખતે એક જ વાર્તા માટે છે. આ વાર્તાની કિંમત હવે {p} છે; વાંચીને ફરી મંજૂર કરો. બીજી વાર્તા ડિલિવર થાય પછી, તમારી નવી વાર્તાને ફરી લૉન્ચ કિંમત મળશે.",
+    hi: "आपकी एक और कहानी अब हमारी लॉन्च कीमत पर है, और यह एक बार में एक ही कहानी के लिए है। इस कहानी की कीमत अब {p} है; पढ़कर फिर से स्वीकार करें। दूसरी कहानी डिलीवर होने के बाद, आपकी नई कहानी को फिर लॉन्च कीमत मिलेगी।",
+  },
+  month_full: {
+    en: "This month’s launch places have just been taken. This story’s price is now {p}; please read it and approve again, or come back next month for the launch price.",
+    gu: "આ મહિનાની લૉન્ચ જગ્યાઓ હમણાં જ ભરાઈ ગઈ. આ વાર્તાની કિંમત હવે {p} છે; વાંચીને ફરી મંજૂર કરો, અથવા લૉન્ચ કિંમત માટે આવતા મહિને આવો.",
+    hi: "इस महीने की लॉन्च जगहें अभी-अभी भर गईं। इस कहानी की कीमत अब {p} है; पढ़कर फिर से स्वीकार करें, या लॉन्च कीमत के लिए अगले महीने आइए।",
+  },
+};
+
 // Varta Vishva Directors order is approved only when a director has room this week (team.ts);
 // its sample is made by the assigned director.
 export async function approvePlan(id: string, form: FormData): Promise<{ ok: boolean; error?: string; pay?: { amount: number; online: boolean } }> {
@@ -1049,6 +1076,18 @@ export async function approvePlan(id: string, form: FormData): Promise<{ ok: boo
     }
   }
   const lang = uiLang(r.answers);
+  // A launch price is checked again at approval: another of this writer's stories, or the month's
+  // last launch place, may have been taken since the quote (owner's limits, 1 Dec 2026). Then the
+  // quote is made again and the writer sees the new price before approving.
+  const held = r.quote?.episodes?.some((e) => e.launch);
+  if (held) {
+    const block = await launchBlock(await pricingSettings(), { userId: r.user_id, requestId: id });
+    if (block) {
+      const fresh = await makeQuote(r.answers, await readDraft(id), r.story_chars, r.language, { userId: r.user_id, requestId: id });
+      await update(id, { quote: fresh });
+      return { ok: false, error: LAUNCH_GONE[block][lang].replace("{p}", `₹${fresh.total.toLocaleString("en-IN")}`) };
+    }
+  }
   const db = adminClient();
   await db.from("creator_consents").insert({ user_id: r.user_id, request_id: id, kind: "plan_baseline", terms_version: TERMS_VERSION, language: lang });
 

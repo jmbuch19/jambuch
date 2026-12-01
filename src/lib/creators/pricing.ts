@@ -68,7 +68,9 @@ export type PricingSettings = {
   // Launch price (owner's decision, 1 Dec 2026): until `until` (inclusive, India time), studio-made
   // orders cost their real cost (tools at 1×, the fixed-cost share, add-ons and the payment fee), with
   // no review time and no margin, never below `minimum_inr`. Directed orders keep the normal price.
-  launch: { until: string; minimum_inr: number };
+  // Limits (owner, 1 Dec 2026, "agreed"): stories up to `max_minutes` of narration per part, one
+  // launch-priced story in progress per writer, `monthly_cap` launch orders a month (India time).
+  launch: { until: string; minimum_inr: number; max_minutes: number; per_writer: number; monthly_cap: number };
   fx: FxUsed; // run time only
 };
 
@@ -122,7 +124,7 @@ export const PRICING_DEFAULTS: Omit<PricingSettings, "fx"> = {
   ],
   expected_orders_per_month: 5,
   sample_fee_inr: 499,
-  launch: { until: "2027-03-31", minimum_inr: 999 },
+  launch: { until: "2027-03-31", minimum_inr: 999, max_minutes: 15, per_writer: 1, monthly_cap: 20 },
 };
 
 // Is the launch price on today (India time)? A missing or past date means no.
@@ -173,7 +175,12 @@ export type PriceInput = {
   delivery: "plain" | "dramatised";
   secondLanguage: boolean;
   addons: string[];
+  // Set by the caller from the database: why this writer can't have the launch price right now.
+  launchBlocked?: "one_at_a_time" | "month_full" | null;
 };
+
+// Why the launch price is on but doesn't apply to this order (shown to the writer with the reason).
+export type LaunchMissed = "too_long" | "one_at_a_time" | "month_full";
 
 export type Breakdown = {
   minutes: number;
@@ -185,7 +192,14 @@ export type Breakdown = {
   fx: FxUsed;
 };
 // launch: set while the launch price applies, with the regular price this order will have after it.
-export type Price = { price: number; advance: number; final: number; launch: { until: string; regular: number } | null; breakdown: Breakdown };
+export type Price = {
+  price: number;
+  advance: number;
+  final: number;
+  launch: { until: string; regular: number } | null;
+  launch_missed: LaunchMissed | null; // the launch is on, but not for this order, and why
+  breakdown: Breakdown;
+};
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -274,7 +288,13 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
 
   // The regular price, and during the launch the cost-to-cost price (studio-made only).
   const regularBeforeFee = 2 * toolCost + hours * s.hourly_inr + addons + overhead;
-  const launch = !directed && launchOn(s);
+  const launchPeriod = !directed && launchOn(s);
+  const missed: LaunchMissed | null = !launchPeriod
+    ? null
+    : minutes > (s.launch.max_minutes ?? 15)
+      ? "too_long"
+      : (i.launchBlocked ?? null);
+  const launch = launchPeriod && !missed;
   let price = launch ? toolCost + addons + overhead : regularBeforeFee;
   price = price / (1 - s.gateway_fee_rate);
   price = Math.max(price, launch ? s.launch.minimum_inr : s.minimum_inr);
@@ -292,6 +312,7 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
     advance,
     final: price - advance,
     launch: launch ? { until: s.launch.until, regular: regular! } : null,
+    launch_missed: missed,
     breakdown: {
       minutes: r2(minutes),
       stills,

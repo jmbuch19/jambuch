@@ -234,14 +234,32 @@ export function episodeChars(chars: number, eps: Episode[]) {
   return starts.map((s, i) => (starts[i + 1] ?? chars) - s);
 }
 
-export async function makeQuote(a: Answers, d: Draft, chars: number, storyLang: string | null): Promise<Quote> {
+// A launch-priced story holds its place from plan approval until it is delivered or stopped.
+const LAUNCH_HELD = ["sample_due", "submitted", "ordered"];
+const usedLaunch = (q: unknown) => !!(q as Quote | null)?.episodes?.some((e) => e.launch);
+
+// Why this writer can't have the launch price now: one launch story at a time per writer, and
+// the month's launch places (India time). The request itself never counts against itself.
+export async function launchBlock(s: PricingSettings, holder?: { userId: string; requestId: string }) {
+  if (!holder) return null;
+  const db = adminClient();
+  const { data: mine } = await db.from("creator_requests").select("id, quote").eq("user_id", holder.userId).in("state", LAUNCH_HELD).neq("id", holder.requestId);
+  if ((mine ?? []).filter((r) => usedLaunch(r.quote)).length >= Math.max(1, s.launch.per_writer ?? 1)) return "one_at_a_time" as const;
+  const ist = new Date(Date.now() + 5.5 * 3600_000);
+  const monthStart = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), 1) - 5.5 * 3600_000).toISOString();
+  const { data: month } = await db.from("creator_requests").select("id, quote").gte("plan_approved_at", monthStart).neq("id", holder.requestId);
+  if ((month ?? []).filter((r) => usedLaunch(r.quote)).length >= (s.launch.monthly_cap ?? 20)) return "month_full" as const;
+  return null;
+}
+
+export async function makeQuote(a: Answers, d: Draft, chars: number, storyLang: string | null, holder?: { userId: string; requestId: string }): Promise<Quote> {
   const [s, cp] = await Promise.all([pricingSettings(), claudePrices()]);
   // Writer chose "shorten" in the length check: price the target length, not the full text.
   let priced = chars;
   if (a.text_mode === "shape" && a.length_check === "shorten" && Number(a.target_minutes)) {
     priced = Math.min(chars, Math.round(Number(a.target_minutes) * (s.chars_per_minute[storyLang ?? "gu"] ?? 700)));
   }
-  const input = inputFrom(a, priced, storyLang, characterVoices(a, d));
+  const input = { ...inputFrom(a, priced, storyLang, characterVoices(a, d)), launchBlocked: await launchBlock(s, holder) };
   return quote(input, priced === chars ? episodeChars(chars, d.episodes) : [priced], s, cp);
 }
 

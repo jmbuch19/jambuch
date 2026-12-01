@@ -22,6 +22,20 @@ audio ₹1,099 (₹2,799); standard illustrated video of 8,000 characters ₹1,1
 orders almost nothing is left after costs; the estimate's 40% retry allowance is the only cushion.
 The owner's test order keeps its old quote (₹3,299).
 
+**Launch limits (owner: "agreed", 1 Dec 2026),** in `creators.pricing.launch`:
+- up to **15 minutes** of narration per part (`max_minutes`); longer stories get the regular price
+  or are split into episodes;
+- **one launch-priced story at a time** per writer (`per_writer`): a place is held from plan approval
+  (sample due, submitted, ordered) until delivered or stopped;
+- **20 launch orders a month** (`monthly_cap`, counted by plan approval in India time).
+Checked when the quote is made and again at "Plan approved" (if the place was taken meanwhile, the
+quote is made again and the writer sees why and the new price). The terms are announced up front: on
+the typical-price step and on /creators ("Launch price until 31 March 2027: our cost only… For
+stories up to about 15 minutes, one story at a time, while this month's launch places last."). The
+story step now shows the length right after saving ("about 8 minutes of narration"). When the launch
+doesn't apply, the plan says why (too long / one at a time / month full). A Creator membership is to
+be decided in April 2027, with real numbers.
+
 ## 1 Dec 2026 (afternoon) — fixes from the owner's second live test
 
 - **"Let them continue"** now clears the content check for the new waiting reasons (written
