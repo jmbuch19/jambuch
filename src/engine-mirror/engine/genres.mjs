@@ -165,9 +165,15 @@ export function quoteFound(quote, paragraphs, para) {
   return anywhere >= 0 ? { ok: false, why: `found in ¶${anywhere + 1}, not ¶${para + 1} as cited` } : { ok: false, why: "not in the script word for word" };
 }
 
-export function gate(intake, genre, paragraphs) {
+// labels: engine/order/labels.json, passed in by the caller (this module stays pure for the website's mirror), so the
+// questions name genres and audiences in the writer's language («કરુણ», «બાળકો»), never by their ids (office PC, 1 Dec).
+// The writer's answers the intake can hold (1 Dec 2026): mixed_ok (score the turn), single_style (one style, the turns
+// are not scored: no question), audience.confirmed (keep the writer's audience; the guardrails soften what needs it).
+export function gate(intake, genre, paragraphs, { labels } = {}) {
   const flags = [], questions = [];
   const lang = intake.language ?? "en";
+  const ask = (id, v) => askIn(lang, id, v, labels);
+  const secs = (genre.sections ?? []).slice().sort((a, b) => a.from_para - b.from_para);
   // a. the agent's own claims must hold: every quote word for word, in the paragraph it cites
   const claims = [genre.primary, ...(genre.secondary ?? [])];
   for (const c of claims) {
@@ -187,19 +193,19 @@ export function gate(intake, genre, paragraphs) {
   const agentAll = claims.map((c) => c.genre);
   if (creator) {
     if (creator.primary !== genre.primary.genre)
-      questions.push(ask(lang, "primary-differs", { theirs: creator.primary, ours: genre.primary.genre, why: genre.primary.evidence?.[0]?.quote }));
+      questions.push(ask("primary-differs", { theirs: creator.primary, ours: genre.primary.genre, why: genre.primary.evidence?.[0]?.quote }));
     for (const s of creator.secondary ?? []) if (!agentAll.includes(s)) flags.push({ id: "creator-genre-not-seen", genre: s, needs: "agent", note: "find it in the script or ask" });
   }
-  if ((genre.primary.confidence ?? 0) < MIN_CONFIDENCE) questions.push(ask(lang, "low-confidence", { ours: genre.primary.genre }));
-  const weights = new Set((genre.sections ?? []).map((s) => GENRES[s.genre]?.weight).filter((w) => w && w !== "neutral"));
-  if (weights.size > 1 && !intake.mixed_ok) {
-    const turn = (genre.sections ?? []).find((s, i, a) => i > 0 && GENRES[s.genre]?.weight !== GENRES[a[i - 1].genre]?.weight && GENRES[s.genre]?.weight !== "neutral");
-    questions.push(ask(lang, "mixed", { ours: genre.primary.genre, turn: turn?.genre, at: turn?.from_para }));
+  if ((genre.primary.confidence ?? 0) < MIN_CONFIDENCE) questions.push(ask("low-confidence", { ours: genre.primary.genre }));
+  const weights = new Set(secs.map((s) => GENRES[s.genre]?.weight).filter((w) => w && w !== "neutral"));
+  if (weights.size > 1 && !intake.mixed_ok && !intake.single_style) {
+    const turn = secs.find((s, i, a) => i > 0 && GENRES[s.genre]?.weight !== GENRES[a[i - 1].genre]?.weight && GENRES[s.genre]?.weight !== "neutral");
+    questions.push(ask("mixed", { ours: secs[0]?.genre ?? genre.primary.genre, turn: turn?.genre, at: turn?.from_para }));
   }
-  if (intake.audience && !intake.audience.not_sure && genre.audience && genre.audience !== intake.audience.value)
-    questions.push(ask(lang, "audience-differs", { theirs: intake.audience.value, ours: genre.audience }));
+  if (intake.audience && !intake.audience.not_sure && !intake.audience.confirmed && genre.audience && genre.audience !== intake.audience.value)
+    questions.push(ask("audience-differs", { theirs: intake.audience.value, ours: genre.audience }));
   // c. guardrails over the agreed genres (the creator's primary when given, else the agent's)
-  const agreed = { genres: [creator?.primary ?? genre.primary.genre, ...(creator?.secondary ?? genre.secondary?.map((c) => c.genre) ?? []), ...(genre.sections ?? []).map((s) => s.genre)],
+  const agreed = { genres: [creator?.primary ?? genre.primary.genre, ...(creator?.secondary ?? genre.secondary?.map((c) => c.genre) ?? []), ...(intake.single_style ? [] : secs.map((s) => s.genre))],
     audience: intake.audience?.not_sure ? genre.audience : intake.audience?.value ?? genre.audience, asked: intake.asked ?? [] };
   const forced = [];
   let stop = false;
@@ -250,7 +256,17 @@ const Q = {
     hi: (v) => `आपने श्रोता ${v.theirs} चुने; कहानी के कुछ भाग ${v.ours} के लिए हैं. ${v.theirs} रखें (उन भागों को हल्का करके) या बदलें?`,
   },
 };
-const ask = (lang, id, v) => ({ id, text: (Q[id][lang] ?? Q[id].en)(v), values: v });
+// The text names genres and audiences by their labels in the writer's language; values keep the ids (for the answers).
+const AUDIENCE_KEYS = { "audience-differs": ["theirs", "ours"] };
+function askIn(lang, id, v, labels) {
+  const name = (k, x) => {
+    if (x == null) return x;
+    const l = (AUDIENCE_KEYS[id] ?? []).includes(k) ? labels?.audiences?.[x]?.[lang] : labels?.genres?.[x]?.[lang]?.[0];
+    return l ? (lang === "en" ? l.toLowerCase() : l) : x;
+  };
+  const shown = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ["theirs", "ours", "turn"].includes(k) ? name(k, x) : x]));
+  return { id, text: (Q[id][lang] ?? Q[id].en)(shown), values: v };
+}
 
 // ── 3b. the fact-check (edutainment; any playbook with structure.factCheck) ──────────────────────────────────────────
 // Before any narration is paid, the reader lists every checkable claim (a date, a number, a name, a cause, a

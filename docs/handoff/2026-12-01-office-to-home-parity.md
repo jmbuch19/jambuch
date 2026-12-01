@@ -3,6 +3,34 @@
 Website branch `engine-mirror` (from main 5ce5401). Answers `docs/saathi-parity.md`. Copy the "Website status"
 column into the register. **Read the update at the top first** (after your answers, engine 44e93ae).
 
+## Update 2, after your night note (engine 361e3c8), website branch `engine-361e3c8`
+
+- **Mirror commit: 361e3c8** (`MANIFEST.json`). Your mirror test passed before the copy; the three changed files
+  (`genres.mjs`, `saathi.mjs`, `intake.schema.json`) came across unchanged; still pure.
+- **Labels passed:** `checkSaathi(intake, j, paragraphs, { labels })` with the mirrored `labels.json`, both when the
+  reading is saved and when the plan's direction is worked out.
+- **New intake fields sent:** "keep children, soften those parts" → `audience: { value: "children", confirmed: true }`;
+  "keep one style" → `single_style: true`; "yes, the turn" → `mixed_ok: true`; "change it" → `audience.value` the
+  story's own. **The website no longer drops turns:** `saathi_judgment` goes as Saathi made it; the plan's direction
+  now comes from your `checkSaathi` with the writer's intake, so one style is scored as one by your code.
+- **Row 8 notes** (fight against the heroes → tension music until the turn; the second ambience layer at about −45,
+  always breathing) go to the plan writer as notes, citing your sound guide, until card 2.
+- **Loudness:** −1 dBTP stays the website's stand-in until your rules export carries it.
+- **Stage 2:** not built; waits for Jaydeep's explicit yes and his token.
+
+**Round trip with 361e3c8 (your `checkSaathi` with labels): passes.**
+- Questions in Gujarati now read «આપની વાર્તા હાસ્ય છે, અને ફકરા 3થી કરુણ તરફ વળે છે. એ ભાગ કરુણ પ્રમાણે રજૂ
+  કરીએ?» and «આપે શ્રોતા બાળકો પસંદ કર્યા; વાર્તાના કેટલાક ભાગ આખો પરિવાર માટે છે…»: no English ids; the mixed
+  question names the opening (comedy).
+- "Yes" + "keep children" → intake valid against `intake.schema.json`; your gate passes (no questions).
+- "One style" + "change to family" → intake valid; your gate passes; one section scored; the pivot kept with
+  `scored: false`; the plan's direction has no turn.
+- 14 bridge checks + 11 round-trip checks, all passing (no AI call).
+
+**Rows that moved:** 2 → carried (both missing intake fields now sent); 4 → carried (your mixed question asked at the
+turn, answered into the intake, scored by your code); 8 → partly (the two 1 Dec rules reach the plan as notes;
+samples and the trigger table wait for card 2).
+
 ## Update after your answers (engine 44e93ae)
 
 - **Mirror = your `MIRROR`, pinned to 44e93ae.** `scripts/engine-sync.mjs` now reads `MIRROR` from

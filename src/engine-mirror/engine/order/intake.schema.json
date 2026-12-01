@@ -198,6 +198,10 @@
       "family",
       "adults"
      ]
+    },
+    "confirmed": {
+     "type": "boolean",
+     "description": "the creator keeps this audience after the engine's audience question; the guardrails soften what needs it (1 Dec 2026)"
     }
    }
   },
@@ -282,6 +286,10 @@
   "submitted_at": {
    "type": "string",
    "format": "date-time"
+  },
+  "single_style": {
+   "type": "boolean",
+   "description": "the creator answered the mixed-story question with one style: the turns are not scored (1 Dec 2026)"
   }
  }
 }

@@ -126,10 +126,18 @@ export function fromSaathi(j, paragraphs, { order_id = "unknown" } = {}) {
 // The order stops on any flag that needs the website (an unknown word, a quote not in the story, an unproven genre),
 // as well as on everything the gate stops for. The confidence the website sent is kept for the reviewer.
 export const LOW_CONFIDENCE_NOTE = 0.78; // the website shows "low" under this (handoff, 1 Dec 2026); the gate asks under 0.6
-export function checkSaathi(intake, j, paragraphs) {
+// labels: engine/order/labels.json (the caller passes it; questions then name genres and audiences in the writer's
+// language). intake.single_style: the writer chose one style, so the turns are not scored (the reading keeps them for
+// the reviewer in `pivots`, marked unscored).
+export function checkSaathi(intake, j, paragraphs, { labels } = {}) {
   const c = fromSaathi(j, paragraphs, { order_id: intake?.order_id });
+  if (c.genre && intake?.single_style) {
+    const one = intake.genres?.not_sure ? c.genre.primary.genre : intake.genres?.primary ?? c.genre.primary.genre;
+    c.genre.sections = [{ from_para: 1, genre: one }];
+    c.pivots = c.pivots.map((p) => ({ ...p, scored: false }));
+  }
   if (!c.genre) return { ...c, gate: { ok: false, stop: true, questions: [], flags: [] }, ok: false };
-  const g = gate(intake, c.genre, paragraphs);
+  const g = gate(intake, c.genre, paragraphs, { labels });
   const flags = [...c.flags, ...g.flags];
   if (c.genre.primary.confidence < LOW_CONFIDENCE_NOTE) flags.push({ id: "saathi-confidence-low", confidence: c.genre.primary.confidence, needs: "none" });
   const blocking = flags.some((f) => f.needs === "website" || f.needs === "agent");
@@ -189,7 +197,7 @@ export function moodmapFromSaathi(checked, { audience, asked = [], lang = "en" }
     };
   });
   // each pivot carries the crossing the engine uses at that genre change (TRANSITIONS in genres.mjs)
-  const pivots = checked.pivots.map((p) => ({ ...p, transition: sections.find((s) => s.from_para === p.para)?.transition ?? null }));
+  const pivots = checked.pivots.filter((p) => p.scored !== false).map((p) => ({ ...p, transition: sections.find((s) => s.from_para === p.para)?.transition ?? null }));
 
   const questions = [];
   if (mustLand.length) questions.push({ id: "must-land-pauses", text: (PAUSE_Q[lang] ?? PAUSE_Q.en)(mustLand.length),

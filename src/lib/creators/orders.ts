@@ -2,7 +2,7 @@ import "server-only";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { readDraft, readStory, savePack } from "./files";
-import { engineAnswers, engineIntake, withEngineAnswers } from "./engine-bridge";
+import { engineAnswers, engineIntake } from "./engine-bridge";
 import { flowSettings, orderPack } from "./flow";
 import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
@@ -59,7 +59,7 @@ export async function buildOrder(requestId: string) {
     review: await reviewFor(String((r.answers as Record<string, unknown>)?.level ?? "standard")),
     engine_intake: intake.intake,
     engine_intake_errors: intake.errors,
-    saathi_judgment: draft.judgment?.suitable_for ? withEngineAnswers(draft.judgment, answered) : (draft.judgment ?? null),
+    saathi_judgment: draft.judgment ?? null, // as Saathi made it: the engine keeps every turn (single_style scores one)
     // Varta Vishva Directors: who directs it, and the credit line on the finished work.
     ...(await directorAndCredit(r.answers as Answers, r.director_id)),
   };

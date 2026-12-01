@@ -57,7 +57,7 @@ import {
   type CostLog,
   type FlowSettings,
 } from "@/lib/creators/flow";
-import { ENGINE_Q, engineAnswers, engineDirection, guardAudience, nextEngineQuestion, withEngineAnswers } from "@/lib/creators/engine-bridge";
+import { ENGINE_Q, engineAnswers, engineDirection, engineIntake, guardAudience, nextEngineQuestion } from "@/lib/creators/engine-bridge";
 import { priceOne, inputFrom, isDirected, launchOn, priceRange, type LaunchMissed, type PricingSettings, type Quote } from "@/lib/creators/pricing";
 import {
   BY_ID,
@@ -1025,8 +1025,12 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
   // The engine's own direction for this story (rows 3–5 of the parity register): its playbooks, guardrails,
   // turns and must-land holds, worked out by the engine's code. A guardrail that stops the order (for example,
   // horror for a children's audience) stops it here, before any plan is written.
-  const reading = d.judgment?.suitable_for ? withEngineAnswers(d.judgment, engineAnswers(d.followups)) : null;
-  const direction = reading ? engineDirection(reading, story, guardAudience(r.answers.audience, reading, engineAnswers(d.followups))) : { lines: [], stops: [] };
+  // The reading as Saathi made it (the engine keeps every turn, scoring them or not from the writer's answers),
+  // with the writer's intake so the engine's checkSaathi applies those answers itself.
+  const reading = d.judgment?.suitable_for ? d.judgment : null;
+  const answered = engineAnswers(d.followups);
+  const intake = engineIntake({ orderId: id, lang: uiLang(r.answers), writerAudience: r.answers.audience }, story, answered).intake;
+  const direction = reading ? engineDirection(reading, story, guardAudience(r.answers.audience, reading, answered), intake) : { lines: [], stops: [] };
   if (direction.stops.length) return { error: direction.stops.join(" ") };
 
   const m = meterFor(`plan_${r.plan_version + 1}`, prices);

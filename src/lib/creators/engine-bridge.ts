@@ -196,7 +196,8 @@ export function proveReading(
     const converted = fromSaathi(judgment, paragraphs) as { flags: EngineFlag[] };
     return { judgment, flags: converted.flags ?? [], gate: null, errors: [] };
   }
-  const checked = (checkSaathi as (i: unknown, j: unknown, p: string[]) => unknown)(intakeFor(intake, paragraphs), judgment, paragraphs) as {
+  // With the engine's labels, its questions name genres and audiences in the writer's language (engine 361e3c8).
+  const checked = (checkSaathi as (i: unknown, j: unknown, p: string[], o: unknown) => unknown)(intakeFor(intake, paragraphs), judgment, paragraphs, { labels }) as {
     flags?: EngineFlag[];
     ok?: boolean;
     stop?: boolean;
@@ -261,8 +262,13 @@ export function engineIntake(i: IntakeInfo, story: string, answered: { id: strin
   const base = intakeFor(i, storyParagraphs(story)) as Record<string, unknown>;
   for (const a of answered) {
     const pick = a.options.indexOf(a.answer); // 0 = the first option; "you decide" or own words = no change
-    if (a.id === `${ENGINE_Q}mixed`) base.mixed_ok = pick === 0;
-    if (a.id === `${ENGINE_Q}audience-differs` && pick >= 0) base.audience = { value: String(pick === 0 ? a.values?.theirs : a.values?.ours) };
+    // The engine's intake fields for these answers (engine 361e3c8): the turn wanted (mixed_ok) or one style
+    // (single_style: the engine scores one style and keeps the turns, unscored, for the reviewer); the writer's
+    // audience kept with softening (audience.confirmed) or changed to the story's own.
+    if (a.id === `${ENGINE_Q}mixed` && pick === 0) base.mixed_ok = true;
+    if (a.id === `${ENGINE_Q}mixed` && pick === 1) base.single_style = true;
+    if (a.id === `${ENGINE_Q}audience-differs` && pick === 0) base.audience = { value: String(a.values?.theirs), confirmed: true };
+    if (a.id === `${ENGINE_Q}audience-differs` && pick === 1) base.audience = { value: String(a.values?.ours) };
     if (a.id === `${ENGINE_Q}low-confidence` && pick >= 0) {
       const g = pick === 0 ? a.values?.ours : ((a.values?.alts as string[] | undefined) ?? [])[pick - 1];
       if (g) base.genres = { primary: g };
@@ -278,15 +284,14 @@ export function engineAnswers(rounds: { questions: { id: string; options: string
   );
 }
 
-// A writer who answered the mixed-story question "No: keep one style throughout" has decided the story is told in
-// one style, so its turns leave the reading that drives the direction and goes to the engine (the intake has no
-// field for that answer yet: asked of the home PC, 1 Dec 2026).
-export function withEngineAnswers(j: SaathiJudgment, answered: ReturnType<typeof engineAnswers>): SaathiJudgment {
-  const mixed = answered.find((a) => a.id === `${ENGINE_Q}mixed`);
-  return mixed && mixed.options.indexOf(mixed.answer) === 1 ? { ...j, tonal_pivots: [] } : j;
-}
-
 // ---------------------------------------------------------------- the engine's direction for this story (rows 3–5)
+
+// From the engine's docs/sound-guide.md (row 8, home PC's note of 1 Dec 2026, engine 361e3c8): passed to the plan
+// writer as notes, word for word in meaning, until the engine exports them as data and card 2 shows them.
+const SOUND_GUIDE_NOTES = [
+  "Sound guide: a fight that turns against the heroes gets tension music, not battle music, until the turn.",
+  "Sound guide: a constant second ambience layer runs under the whole piece at about −45 dB, always breathing, never flat.",
+];
 
 type Playbook = {
   narration: { pace: number; gapScale: number; punchPause: number; characterVocalSounds: boolean; dialogueTools: boolean; conceptPause: number };
@@ -307,9 +312,15 @@ export const guardAudience = (writerAudience: unknown, j: SaathiJudgment, answer
 // What the engine will do with this story, worked out by the engine's own code (resolveSections, GUARDRAILS,
 // TRANSITIONS, MUST_LAND via moodmapFromSaathi), written as plain lines for the plan writer, plus any guardrail that
 // stops the order (for example, horror for a children's audience). Nothing here is the website's own rule.
-export function engineDirection(j: SaathiJudgment, story: string, audience: string): { lines: string[]; stops: string[] } {
+// With the writer's intake (engineIntake), the engine's checkSaathi applies their answers itself (e.g. single_style:
+// one style scored, the turns kept unscored for the reviewer).
+export function engineDirection(j: SaathiJudgment, story: string, audience: string, intake?: Record<string, unknown>): { lines: string[]; stops: string[] } {
   const paragraphs = storyParagraphs(story);
-  const checked = fromSaathi(j, paragraphs) as { genre: { primary: { genre: string }; secondary?: { genre: string }[] } | null };
+  const checked = (
+    intake
+      ? (checkSaathi as (i: unknown, j: unknown, p: string[], o: unknown) => unknown)(intake, j, paragraphs, { labels })
+      : fromSaathi(j, paragraphs)
+  ) as { genre: { primary: { genre: string }; secondary?: { genre: string }[] } | null };
   if (!checked.genre) return { lines: [], stops: [] };
   const genres = [checked.genre.primary.genre, ...(checked.genre.secondary ?? []).map((s) => s.genre)];
   const stops = (GUARDRAILS as { id: string; stop?: string; when: (o: unknown) => boolean }[])
@@ -343,6 +354,8 @@ export function engineDirection(j: SaathiJudgment, story: string, audience: stri
     );
   }
   for (const n of notes) lines.push(`Guardrail: ${n}.`);
+  // Row 8, changed twice on 1 Dec 2026 (engine docs/sound-guide.md); notes for the plan writer until card 2 shows them.
+  lines.push(...SOUND_GUIDE_NOTES);
   return { lines, stops };
 }
 
