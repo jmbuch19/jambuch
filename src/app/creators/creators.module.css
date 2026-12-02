@@ -813,3 +813,15 @@
 .dupeAsk p {
   margin: 0;
 }
+
+/* A request that needs the writer (sample ready, plan ready, a payment due): first in the list, marked (2 Dec 2026). */
+.requests li.reqAction {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+details > .requests {
+  margin-top: 0.5rem;
+}

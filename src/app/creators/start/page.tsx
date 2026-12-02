@@ -36,8 +36,19 @@ const STATE_LABEL: Record<string, string> = {
   refused: "Not accepted",
   withdrawn: "Withdrawn",
   closed: "Closed",
+  // Ready for Stage 2 (the finished piece from the engine); the database allows these states once that is built.
+  delivered: "Delivered: ready to download",
+  changes_requested: "Changes requested · we reply within 2 working days",
 };
 const EDITABLE = ["draft", "questions", "plan"];
+// The list (owner, 2 Dec 2026): what needs the writer first and highlighted; finished-with requests folded away
+// under "Earlier requests" (kept, not deleted: a paid request's row belongs with its invoice).
+const FINISHED = ["withdrawn", "refused", "closed"];
+type Row = { id: string; state: string; created_at: string; story_chars: number; sample_state: string | null; sample_key: string | null; files_delete_at: string | null; quote: unknown; sample_credits: unknown };
+const sampleReady = (r: Row) => r.state === "submitted" && r.sample_state === "sent" && !!r.sample_key;
+const needsWriter = (r: Row) => ["plan", "sample_due", "delivered", "changes_requested"].includes(r.state) || sampleReady(r);
+const rowLabel = (r: Row) =>
+  r.state === "closed" && r.sample_state === "sent" ? "Sample expired" : sampleReady(r) ? "Your sample is ready" : (STATE_LABEL[r.state] ?? r.state);
 
 export default async function StartPage() {
   const db = await sessionClient();
@@ -51,7 +62,7 @@ export default async function StartPage() {
         .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .limit(10)
+        .limit(30)
     : { data: null };
 
   // The writer's GST invoices and credit notes (their own rows only, by the database's policy).
@@ -104,7 +115,60 @@ export default async function StartPage() {
   const [settings, pricing] = await Promise.all([flowSettings(), storedPricingSettings()]);
   // Payments open only when switched on in admin and the keys are set (brief §2).
   const payments = settings.payments_enabled && !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
-  const others = (requests ?? []).filter((r) => r.id !== open?.id);
+  const others = ((requests ?? []) as Row[]).filter((r) => r.id !== open?.id);
+  const current = others.filter((r) => !FINISHED.includes(r.state)).sort((a, b) => Number(needsWriter(b)) - Number(needsWriter(a)));
+  const earlier = others.filter((r) => FINISHED.includes(r.state));
+  const quoteOf = (r: Row) => (r.quote ?? {}) as { sample?: number; advance?: number; final?: number };
+
+  const row = (r: Row, full: boolean) => (
+    <li key={r.id} className={full && needsWriter(r) ? c.reqAction : undefined}>
+      <span>{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+      <span>{r.story_chars.toLocaleString("en-IN")} characters</span>
+      <b>{rowLabel(r)}</b>
+      {full && sampleReady(r) && <ListenButton id={r.id} />}
+      {full &&
+        sampleReady(r) &&
+        ((r.sample_credits ?? []) as { attribution?: string | null }[])
+          .filter((x) => x.attribution)
+          .map((x) => (
+            <span key={x.attribution!} className={c.small}>
+              Sound: {x.attribution}
+            </span>
+          ))}
+      {full && payments && sampleReady(r) && !!quoteOf(r).advance && <PayButton id={r.id} kind="advance" amount={quoteOf(r).advance!} />}
+      {/* A short piece: the sample fee already covers the first half, so nothing to pay now. */}
+      {full && sampleReady(r) && quoteOf(r).advance === 0 && (
+        <form action={goAheadNoAdvance} className={c.inlineForm}>
+          <input type="hidden" name="id" value={r.id} />
+          <button type="submit" className={c.linkButton}>
+            Go ahead with the full story (nothing to pay now; ₹{(quoteOf(r).final ?? 0).toLocaleString("en-IN")} before the download)
+          </button>
+        </form>
+      )}
+      {full &&
+        r.state === "sample_due" &&
+        (payments && quoteOf(r).sample ? (
+          <PayButton id={r.id} kind="sample" amount={quoteOf(r).sample!} />
+        ) : (
+          <span className={c.small}>Online payment opens soon; we’ll email you when you can pay for your sample.</span>
+        ))}
+      {full && r.state === "submitted" && r.sample_state !== "sent" && <span className={c.small}>your sample is being made</span>}
+      {full && r.state === "ordered" && <span className={c.small}>advance paid · in production</span>}
+      {full && sampleReady(r) && r.files_delete_at && (
+        <span className={c.small}>
+          deleted after {new Date(r.files_delete_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}
+        </span>
+      )}
+      {full && OPEN_STATES.includes(r.state) && (
+        <form action={withdrawRequest} className={c.inlineForm}>
+          <input type="hidden" name="id" value={r.id} />
+          <button type="submit" className={c.linkButton}>
+            withdraw
+          </button>
+        </form>
+      )}
+    </li>
+  );
 
   return (
     <>
@@ -127,60 +191,17 @@ export default async function StartPage() {
             </div>
           )}
 
-          {!!others.length && (
+          {!!current.length && (
             <ul className={c.requests} aria-label="Your requests">
-              {others.map((r) => (
-                <li key={r.id}>
-                  <span>{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
-                  <span>{r.story_chars.toLocaleString("en-IN")} characters</span>
-                  <b>{r.sample_state === "sent" && r.sample_key ? "Your sample is ready" : (STATE_LABEL[r.state] ?? r.state)}</b>
-                  {r.sample_state === "sent" && r.sample_key && <ListenButton id={r.id} />}
-                  {r.sample_state === "sent" &&
-                    ((r.sample_credits ?? []) as { attribution?: string | null }[])
-                      .filter((x) => x.attribution)
-                      .map((x) => (
-                        <span key={x.attribution!} className={c.small}>
-                          Sound: {x.attribution}
-                        </span>
-                      ))}
-                  {payments && r.state === "submitted" && r.sample_state === "sent" && !!(r.quote as { advance?: number } | null)?.advance && (
-                    <PayButton id={r.id} kind="advance" amount={(r.quote as { advance: number }).advance} />
-                  )}
-                  {/* A short piece: the sample fee already covers the first half, so nothing to pay now. */}
-                  {r.state === "submitted" && r.sample_state === "sent" && (r.quote as { advance?: number } | null)?.advance === 0 && (
-                    <form action={goAheadNoAdvance} className={c.inlineForm}>
-                      <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" className={c.linkButton}>
-                        Go ahead with the full story (nothing to pay now; ₹
-                        {((r.quote as { final?: number } | null)?.final ?? 0).toLocaleString("en-IN")} before the download)
-                      </button>
-                    </form>
-                  )}
-                  {r.state === "sample_due" &&
-                    (payments && (r.quote as { sample?: number } | null)?.sample ? (
-                      <PayButton id={r.id} kind="sample" amount={(r.quote as { sample: number }).sample} />
-                    ) : (
-                      <span className={c.small}>Online payment opens soon; we’ll email you when you can pay for your sample.</span>
-                    ))}
-                  {r.state === "submitted" && r.sample_state !== "sent" && <span className={c.small}>your sample is being made</span>}
-                  {r.state === "ordered" && <span className={c.small}>advance paid · in production</span>}
-                  {r.sample_state === "sent" && r.files_delete_at && (
-                    <span className={c.small}>
-                      deleted after{" "}
-                      {new Date(r.files_delete_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}
-                    </span>
-                  )}
-                  {OPEN_STATES.includes(r.state) && (
-                    <form action={withdrawRequest} className={c.inlineForm}>
-                      <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" className={c.linkButton}>
-                        withdraw
-                      </button>
-                    </form>
-                  )}
-                </li>
-              ))}
+              {current.map((r) => row(r, true))}
             </ul>
+          )}
+
+          {!!earlier.length && (
+            <details className={c.small}>
+              <summary>Earlier requests ({earlier.length})</summary>
+              <ul className={c.requests}>{earlier.map((r) => row(r, false))}</ul>
+            </details>
           )}
 
           {docs.length > 0 && (

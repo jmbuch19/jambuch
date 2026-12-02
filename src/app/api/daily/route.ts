@@ -34,11 +34,66 @@ async function purgeCreatorFiles(db: ReturnType<typeof adminClient>, now: string
     if (!due) continue;
     await deleteRequestFiles(r.id);
     if (r.sample_key) await deleteSample(r.sample_key);
-    await db.from("creator_requests").update({ story_key: null, sample_key: null, files_purged_at: now, updated_at: now }).eq("id", r.id);
-    console.log("daily: creator files deleted for", r.id);
+    // A sample the writer didn't go ahead with in time: the request closes ("Sample expired"), so it can no longer be
+    // paid for or shown as with the studio (owner, 2 Dec 2026). The payment checks accept only "submitted".
+    const expiredSample = r.state === "submitted" && r.sample_state === "sent";
+    await db
+      .from("creator_requests")
+      .update({ story_key: null, sample_key: null, files_purged_at: now, updated_at: now, ...(expiredSample ? { state: "closed" } : {}) })
+      .eq("id", r.id);
+    console.log("daily: creator files deleted for", r.id, expiredSample ? "(sample expired)" : "");
     n++;
   }
   return n;
+}
+
+// A sample about to be deleted (owner, 2 Dec 2026): one email 2 days before, so the writer can go ahead in time.
+// reminded_at is otherwise used only before payment, so "reminded after the sample was sent" marks this one.
+const SAMPLE_WARN_DAYS = 2;
+async function sampleExpiryReminders(db: ReturnType<typeof adminClient>, now: string) {
+  const soon = new Date(Date.parse(now) + SAMPLE_WARN_DAYS * 86400_000).toISOString();
+  const { data: rows, error } = await db
+    .from("creator_requests")
+    .select("id, email, name, language, files_delete_at, sample_sent_at, reminded_at")
+    .eq("state", "submitted")
+    .eq("sample_state", "sent")
+    .is("files_purged_at", null)
+    .gt("files_delete_at", now)
+    .lte("files_delete_at", soon)
+    .limit(200);
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const r of rows ?? []) {
+    if (r.reminded_at && r.sample_sent_at && r.reminded_at > r.sample_sent_at) continue;
+    const day = new Date(r.files_delete_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+    const gu = r.language === "gu";
+    const hi = r.language === "hi";
+    const ok = await sendEmail({
+      to: r.email,
+      subject: gu ? `તમારું સેમ્પલ ${day}એ ડિલીટ થશે · Your sample` : hi ? `आपका सैंपल ${day} को डिलीट होगा · Your sample` : `Creator's Space: your sample will be deleted on ${day}`,
+      text: [
+        `Dear ${r.name || "writer"},`,
+        "",
+        gu ? `તમારી વાર્તાનું સેમ્પલ અને વાર્તા ${day}એ ડિલીટ થશે. આખી વાર્તા બનાવવા માટે તે પહેલાં આગળ વધો:` : "",
+        hi ? `आपकी कहानी का सैंपल और कहानी ${day} को डिलीट होंगे। पूरी कहानी बनवाने के लिए उससे पहले आगे बढ़ें:` : "",
+        `Your sample and your story will be deleted on ${day}. To have the full story made, go ahead before then:`,
+        "https://jambuch.in/creators/start",
+        "",
+        "If you don't go ahead, nothing more is needed from you: the request simply closes.",
+        "",
+        ...STUDIO_SIGNATURE,
+      ]
+        .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+        .join("\n"),
+      replyTo: studioReplyTo(),
+      from: STUDIO_FROM,
+    });
+    if (ok) {
+      await db.from("creator_requests").update({ reminded_at: now }).eq("id", r.id);
+      sent++;
+    }
+  }
+  return sent;
 }
 
 // Question-flow drafts left unfinished (docs/CREATORS_QUESTION_FLOW.md §13): a reminder at
@@ -231,6 +286,13 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.creator_drafts = err instanceof Error ? err.message : String(err);
     console.error("daily: creator drafts failed:", failed.creator_drafts);
+  }
+
+  try {
+    purged.creator_sample_reminders = await sampleExpiryReminders(db, now);
+  } catch (err) {
+    failed.creator_sample_reminders = err instanceof Error ? err.message : String(err);
+    console.error("daily: sample reminders failed:", failed.creator_sample_reminders);
   }
 
   try {
