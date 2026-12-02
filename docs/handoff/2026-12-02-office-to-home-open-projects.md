@@ -81,11 +81,17 @@ sources, and replace any that fail the rule.**
   - the board;
   - the project pages;
   - claiming, with the 14-day clock and first names shown by choice;
-  - the writer's tracker;
-  - Saathi's checks of recorded takes and adapted or translated text.
+  - the writer's tracker (recordings, an adapted text or translation, direction notes);
+  - the admin page, /admin/creators/projects, where Jaydeep lists a project and pastes your `presets.json`.
+  Built and live on 3 Dec 2026. The 10 projects are in the database as drafts, so nothing shows until Jaydeep lists
+  one.
 - **Credits:** always the author first, then "Voiced / Adapted / Translated / Directed by …".
+- **Not built yet:** Saathi's automatic checks of recorded takes and of texts. For now the studio listens and reads.
 - **Not until Stage 2:** full production stays on the home PC. Until Stage 2 is built, a picked project's material
-  (takes, an adapted text, choices) reaches you by hand, as a zip from admin.
+  (takes, an adapted text, choices) reaches you by hand: download links on the admin page.
+- **What the website reads from `presets.json` today:**
+  `{ "segments": [{ "title": "…", "mood": "…" }], "characters": [{ "name": "…", "manner": "…" }],
+  "pronunciation": true, "pictures": "…", "source": "…" }`. More fields are welcome; tell us what they mean.
 
 ## Please reply with
 
