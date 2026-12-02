@@ -113,3 +113,96 @@ export async function goAheadNoAdvance(form: FormData) {
   revalidatePath("/creators/start");
 }
 
+
+// ---------------------------------------------------------------- "Something sounds wrong?" on the sample
+
+export type SampleNote = { id: number; at: number | null; kind: string; word: string | null; say_as: string | null; note: string | null; status: string; voice: boolean };
+const NOTE_KINDS = ["word", "pause", "feeling", "other"];
+const MAX_NOTES = 20;
+
+// The writer's request with a sample they can comment on (theirs, sample sent, not yet ordered).
+async function sampleForNotes(id: string) {
+  const user = await signedInUser();
+  if (!user) return null;
+  const { data: r } = await adminClient().from("creator_requests").select("id, user_id, state, sample_state, email, name").eq("id", id).maybeSingle();
+  if (!r || r.user_id !== user.id || r.sample_state !== "sent" || r.state !== "submitted") return null;
+  return { user, r };
+}
+
+export async function sampleNotes(id: string): Promise<SampleNote[]> {
+  const ok = await sampleForNotes(id);
+  if (!ok) return [];
+  const { data } = await adminClient().from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, status, voice_key").eq("request_id", id).order("created_at");
+  return (data ?? []).map((n) => ({ id: n.id, at: n.at_seconds === null ? null : Number(n.at_seconds), kind: n.kind, word: n.word, say_as: n.say_as, note: n.note, status: n.status, voice: !!n.voice_key }));
+}
+
+// A short-lived link to upload the writer saying the word (a few seconds from the phone's microphone).
+export async function noteVoiceLink(id: string): Promise<{ key?: string; url?: string; error?: string }> {
+  const ok = await sampleForNotes(id);
+  if (!ok) return { error: "Please sign in again." };
+  const { signedPrivatePutUrl } = await import("@/lib/r2");
+  const key = `creators/${id}/notes/${Date.now()}.webm`;
+  return { key, url: await signedPrivatePutUrl(key, 600) };
+}
+
+export async function addSampleNote(
+  id: string,
+  n: { kind: string; at: number | null; word?: string; say_as?: string; note?: string; voice_key?: string },
+): Promise<{ ok: boolean; error?: string; added?: boolean }> {
+  const ok = await sampleForNotes(id);
+  if (!ok) return { ok: false, error: "Please sign in again." };
+  if (!NOTE_KINDS.includes(n.kind)) return { ok: false, error: "Please choose what sounds wrong." };
+  const db = adminClient();
+  const { count } = await db.from("creator_sample_notes").select("id", { count: "exact", head: true }).eq("request_id", id);
+  if ((count ?? 0) >= MAX_NOTES) return { ok: false, error: `That’s ${MAX_NOTES} notes, our limit for one sample. Reply to our email with anything more.` };
+  const one = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max) || null;
+  const word = one(n.word, 80);
+  const sayAs = one(n.say_as, 120);
+  const note = one(n.note, 500);
+  if (n.kind === "word" && !word) return { ok: false, error: "Please type the word that sounds wrong." };
+  if (n.kind !== "word" && !note) return { ok: false, error: "Please say in a few words what to change." };
+  const voiceKey = typeof n.voice_key === "string" && n.voice_key.startsWith(`creators/${id}/notes/`) ? n.voice_key : null;
+  const at = typeof n.at === "number" && Number.isFinite(n.at) && n.at >= 0 ? Math.round(n.at * 100) / 100 : null;
+  // A word with how it should sound goes straight into the pronunciation list the voice follows.
+  const added = n.kind === "word" && !!word && !!sayAs;
+  if (added) {
+    const { readDraft, saveDraft } = await import("@/lib/creators/files");
+    const d = await readDraft(id);
+    d.pronunciation = [...(d.pronunciation ?? []).filter((p) => p.word !== word), { word: word!, say_as: sayAs! }];
+    await saveDraft(id, d);
+  }
+  const { error } = await db
+    .from("creator_sample_notes")
+    .insert({ request_id: id, user_id: ok.user.id, kind: n.kind, at_seconds: at, word, say_as: sayAs, note, voice_key: voiceKey, status: added ? "added" : "open" });
+  if (error) return { ok: false, error: "That didn’t save. Please try again." };
+  const { alertTo } = await import("@/lib/creators/team");
+  const { sendEmail } = await import("@/lib/email");
+  const studio = await alertTo("reviewer");
+  if (studio) {
+    const when = at === null ? "" : ` at ${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, "0")}`;
+    await sendEmail({
+      to: studio,
+      subject: `Sample note from ${ok.r.name || ok.r.email}`,
+      text: `${n.kind}${when}: ${word ? `«${word}» → «${sayAs ?? "?"}» ` : ""}${note ?? ""}${voiceKey ? " (with a voice note)" : ""}\nhttps://jambuch.in/admin/creators/${id}`,
+    });
+  }
+  revalidatePath("/creators/start");
+  return { ok: true, added };
+}
+
+export async function removeSampleNote(id: string, noteId: number): Promise<{ ok: boolean }> {
+  const ok = await sampleForNotes(id);
+  if (!ok) return { ok: false };
+  const db = adminClient();
+  const { data: n } = await db.from("creator_sample_notes").select("id, word, status").eq("id", noteId).eq("request_id", id).maybeSingle();
+  if (!n || n.status === "fixed") return { ok: false };
+  if (n.status === "added" && n.word) {
+    const { readDraft, saveDraft } = await import("@/lib/creators/files");
+    const d = await readDraft(id);
+    d.pronunciation = (d.pronunciation ?? []).filter((p) => p.word !== n.word);
+    await saveDraft(id, d);
+  }
+  await db.from("creator_sample_notes").delete().eq("id", noteId);
+  revalidatePath("/creators/start");
+  return { ok: true };
+}

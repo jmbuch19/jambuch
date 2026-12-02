@@ -27,7 +27,7 @@ const sd = (xs: number[]) => {
 };
 
 export function voiceReport(rows: TakeRow[]) {
-  const checked = rows.filter((t) => t.status === "good" || t.status === "retake").sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const checked = rows.filter((t) => t.status === "good" || t.status === "retake" || t.status === "kept").sort((a, b) => a.created_at.localeCompare(b.created_at));
   const scenes = [...new Set(checked.map((t) => t.scene))];
   const firstTime = scenes.filter((s) => checked.find((t) => t.scene === s && t.take === 1)?.status === "good").length;
   const minutes = Math.round(checked.reduce((a, t) => a + (t.result.seconds ?? 0), 0) / 6) / 10;

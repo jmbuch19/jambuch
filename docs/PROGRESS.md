@@ -1,5 +1,14 @@
 # Creator's Space — progress
 
+## 6 Dec 2026 — "Something sounds wrong?" and "Keep this take"
+
+The sample now follows the writer's pronunciation list (sayAs: whole words, Gujarati endings, one pass; it had
+never been applied to the sample before). Under the sample player the writer flags a moment: a word (and how it
+sounds, with an optional 5-second voice note), a pause, the feeling, or other. A word goes straight into the list;
+admin sees every note; the free remake (admin's click) follows the list, and its email lists what was taken care
+of; the notes are marked fixed. Open projects: "Keep this take: it was meant", with a note (status kept). Invoices:
+a single-picture order is described as such. Migration 20261206100000_sample_notes_and_kept_takes.sql.
+
 ## 6 Dec 2026 — Open projects, part 3: the credits pool and the income share
 
 Pool: each pick sets aside presets.credit_estimate (default 25,000) in the first month with room in 100,000 a

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode
 import { useRouter } from "next/navigation";
 import { PARTS, creditLine, type Part } from "@/lib/creators/open-parts";
 import Link from "next/link";
-import { recordingLinks, recordingsSent, releaseProject, sendDirection, sendEpisode, sendText, updateClaim, welcomed } from "../actions";
+import { keepTake, recordingLinks, recordingsSent, releaseProject, sendDirection, sendEpisode, sendText, updateClaim, welcomed } from "../actions";
 import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
 import type { Plan } from "@/lib/creators/open-plan";
 import p from "../projects.module.css";
@@ -245,6 +245,8 @@ function Recordings({ takes, scenes, openEp, onDone }: { takes: TakeView[]; scen
                   {x}
                 </span>
               ))}
+              {t.status === "retake" && <KeepIt id={t.id} onDone={onDone} />}
+              {t.status === "kept" && <span className={p.muted}>You kept it as it is: our studio hears it with your note.</span>}
             </li>
           ))}
         </ul>
@@ -258,6 +260,7 @@ function Verdict({ status }: { status: string }) {
     checking: { text: "Saathi is listening…", bg: "#f2ebf8", fg: "#6a4190" },
     good: { text: "Good take", bg: "#e6f3e8", fg: "#2f7a3e" },
     retake: { text: "One more take?", bg: "#fbf3dc", fg: "#7a5410" },
+    kept: { text: "Kept by you", bg: "#e3ecea", fg: "#1e5c57" },
     unreadable: { text: "Couldn’t open it", bg: "#f6e6e9", fg: "#7d2e3a" },
     not_checked: { text: "A person will listen", bg: "#edeae2", fg: "#55605d" },
   };
@@ -510,3 +513,27 @@ function Allowances() {
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const shortDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+
+// "Keep this take: it was meant": when the pause or the softness was on purpose.
+function KeepIt({ id, onDone }: { id: number; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [pending, start] = useTransition();
+  if (!open) {
+    return (
+      <span>
+        <button type="button" className={p.ghost} style={{ minHeight: 36, fontSize: 14 }} onClick={() => setOpen(true)}>
+          Keep this take: it was meant
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="What was meant? (for example: the long pause is Ali’s grief)" style={{ flex: "1 1 260px", minHeight: 36, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border-strong)", font: "inherit" }} />
+      <button type="button" className={p.button} style={{ minHeight: 36 }} disabled={pending} onClick={() => start(async () => { await keepTake(id, note); onDone(); })}>
+        Keep it
+      </button>
+    </span>
+  );
+}

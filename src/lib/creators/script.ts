@@ -167,3 +167,25 @@ export function buildScript(
   }
   return { segments, sentences, spoken: segments.map((x) => x.text).join(" ") };
 }
+
+// The writer's pronunciation list applied to what the voice reads (owner, 2 Dec 2026: "Something sounds wrong?" on
+// the sample): each listed word, as a whole word (never inside another), is replaced by how it should be said.
+// Longer words first, so "રામલાલ" is fixed before "રામ".
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Gujarati joins case endings to the word («મરિયમનો», «મરિયમને», «ઘરમાં»): a listed word is fixed before these too, but
+// never inside a longer word («રામ» stays in «રામાયણ»).
+const GU_ENDINGS = ["નો", "ની", "નું", "ના", "નાં", "ને", "થી", "માં", "માંથી", "એ", "ઓ", "નેય", "ય"];
+export function sayAs(text: string, list: { word: string; say_as: string }[]) {
+  const map = new Map<string, string>();
+  for (const p of list) {
+    const w = p.word.trim();
+    const say = p.say_as.trim();
+    if (w && say && w !== say) map.set(w, say);
+  }
+  if (!map.size) return text;
+  // One pass, longest words first, so a fixed word is never fixed again inside its replacement.
+  const words = [...map.keys()].sort((a, b) => b.length - a.length).map(esc);
+  const endings = [...GU_ENDINGS].sort((a, b) => b.length - a.length).join("|");
+  const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${words.join("|")})(?=(?:${endings})?(?![\\p{L}\\p{M}\\p{N}]))`, "gu");
+  return text.replace(re, (w) => map.get(w) ?? w);
+}

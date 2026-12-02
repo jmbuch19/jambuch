@@ -392,3 +392,19 @@ export async function savePayee(form: FormData): Promise<ActResult> {
   revalidatePath("/creators/projects/mine");
   return { ok: true };
 }
+
+// "Keep this take: it was meant": the director keeps a take Saathi suggested redoing; the studio hears it with their note.
+export async function keepTake(takeId: number, note: string): Promise<ActResult> {
+  const me = await writer();
+  if (!me) return { ok: false, error: "Please sign in first." };
+  const c = await liveClaim(me.id);
+  if (!c) return { ok: false, error: "You have no open project." };
+  const { data: t } = await adminClient().from("open_project_takes").select("id, status").eq("id", takeId).eq("claim_id", c.id).maybeSingle();
+  if (!t || t.status !== "retake") return { ok: false, error: "This take can’t be kept now." };
+  await adminClient()
+    .from("open_project_takes")
+    .update({ status: "kept", kept_note: note.replace(/\s+/g, " ").trim().slice(0, 300) || null })
+    .eq("id", takeId);
+  revalidatePath("/creators/projects", "layout");
+  return { ok: true };
+}

@@ -41,8 +41,8 @@ export default async function OpenProjectsAdmin({ searchParams }: { searchParams
   }
   // Saathi's verdict on each take, by file.
   const liveIds = cl.filter((x) => SHOWN.includes(x.state)).map((x) => x.id);
-  const { data: takeRows } = liveIds.length ? await db.from("open_project_takes").select("key, status, result").in("claim_id", liveIds) : { data: [] };
-  const verdicts = new Map((takeRows ?? []).map((t) => [t.key as string, { status: t.status as string, problems: ((t.result ?? {}) as { problems?: string[] }).problems ?? [] }]));
+  const { data: takeRows } = liveIds.length ? await db.from("open_project_takes").select("key, status, result, kept_note").in("claim_id", liveIds) : { data: [] };
+  const verdicts = new Map((takeRows ?? []).map((t) => [t.key as string, { status: t.status as string, problems: [...(((t.result ?? {}) as { problems?: string[] }).problems ?? []), ...(t.kept_note ? [`Kept by the director: “${t.kept_note}”`] : t.status === "kept" ? ["Kept by the director."] : [])] }]));
   // Which projects have their story text (for the words check).
   const { data: profiles } = await db.from("creator_profiles").select("user_id, handle, display_name, hidden").order("updated_at", { ascending: false }).limit(100);
   const hasText = new Set<string>();

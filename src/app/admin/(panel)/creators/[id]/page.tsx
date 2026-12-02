@@ -47,6 +47,11 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
   const narr = await narrationRules();
   const purged = !!r.files_purged_at;
+  // "Something sounds wrong?": what the writer flagged on their sample, with their voice saying a word.
+  const { data: noteRows } = await db.from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, voice_key, status, created_at").eq("request_id", id).order("created_at");
+  const notes = await Promise.all(
+    (noteRows ?? []).map(async (n) => ({ ...n, voice: n.voice_key ? await signedPrivateUrl({ url: "", bucket: "private", key: n.voice_key as string }, 3600).catch(() => null) : null })),
+  );
   const [story, brief, draft, plan, settings, voices, listen] = await Promise.all([
     r.story_key ? readStory(id).catch(() => null) : Promise.resolve(null),
     r.story_key ? readBrief(id) : Promise.resolve(null),
@@ -516,6 +521,27 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           <div className={a.actions}>
             {r.sample_state === "making" && <StopButton id={id} />}
             {r.sample_state !== "sent" && r.sample_state !== "making" && <MakeSampleButton id={id} again={!!r.sample_key} />}
+            {notes.length > 0 && (
+              <div style={{ margin: "8px 0", padding: "8px 12px", background: "#fbf3dc", borderRadius: 6 }}>
+                <b>The writer flagged {notes.length} thing{notes.length === 1 ? "" : "s"} in the sample</b>
+                <ul style={{ margin: "4px 0 0" }}>
+                  {notes.map((n) => (
+                    <li key={n.id}>
+                      {n.at_seconds !== null && <b>{Math.floor(Number(n.at_seconds) / 60)}:{String(Math.floor(Number(n.at_seconds) % 60)).padStart(2, "0")} </b>}
+                      {n.kind}: {n.kind === "word" ? `«${n.word}» → «${n.say_as ?? "?"}»` : n.note}
+                      {n.voice && (
+                        <>
+                          {" "}
+                          · <a href={n.voice}>their voice</a>
+                        </>
+                      )}{" "}
+                      · <i>{n.status === "added" ? "in the pronunciation list" : n.status}</i>
+                    </li>
+                  ))}
+                </ul>
+                <span className={a.mutedSmall}>Words with a spelling are already in the pronunciation list; the free remake below follows it. The rest are for you to judge.</span>
+              </div>
+            )}
             {r.sample_state === "sent" && <FreeRemakeButton id={id} used={(r.sample_remakes ?? 0) >= 1} />}
             {r.sample_state === "sent" && <MakeSampleButton id={id} again label="Make a new version (studio’s cost; the writer keeps the current one until you send)" />}
             {r.sample_state === "review" && (

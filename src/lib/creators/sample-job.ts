@@ -143,6 +143,9 @@ export async function sendSample(id: string) {
   const payOnline = (await flowSettings()).payments_enabled && !!process.env.RAZORPAY_KEY_ID;
   const advance = (row.quote as { advance?: number } | null)?.advance;
   const fee = (row.quote as { sample?: number } | null)?.sample ?? 499;
+  // A remake after the writer's notes ("Something sounds wrong?"): say what this version takes care of.
+  const { data: notes } = await db.from("creator_sample_notes").select("id, kind, word, say_as, note").eq("request_id", id).in("status", ["open", "added"]);
+  const fixedLines = (notes ?? []).map((n) => (n.kind === "word" ? `- «${n.word}» is now said «${n.say_as ?? n.word}»` : `- ${n.note}`));
   const sent = await sendEmail({
     to: row.email,
     subject: gu ? "તમારી વાર્તાનું સેમ્પલ તૈયાર છે · Your sample is ready" : "Your Creator's Space sample is ready",
@@ -150,7 +153,8 @@ export async function sendSample(id: string) {
       `Dear ${row.name},`,
       "",
       gu ? "તમારી વાર્તાનું 30–60 સેકન્ડનું સેમ્પલ તૈયાર છે." : "",
-      "Your 30–60 second sample is ready.",
+      fixedLines.length ? "Your new sample is ready. In this version we took care of what you told us:" : "Your 30–60 second sample is ready.",
+      ...fixedLines,
       "",
       "Listen here (sign in with the same email; we send a short code):",
       "https://jambuch.in/creators/start",
@@ -176,6 +180,7 @@ export async function sendSample(id: string) {
     .from("creator_requests")
     .update({ sample_state: "sent", sample_sent_at: now(), files_delete_at: deleteAt.toISOString(), needs_human_why: null, updated_at: now() })
     .eq("id", id);
+  if (notes?.length) await db.from("creator_sample_notes").update({ status: "fixed", fixed_at: now() }).in("id", notes.map((n) => n.id));
   return true;
 }
 

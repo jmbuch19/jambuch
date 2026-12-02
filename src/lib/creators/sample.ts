@@ -10,7 +10,7 @@ import { adminClient } from "@/lib/supabase-admin";
 import { deleteForever, readPrivate, uploadPrivate } from "@/lib/r2";
 import { logUsage, pickEffect, pickMusic } from "./library";
 import { narrationRules } from "./rules";
-import { buildScript, stripTitle } from "./script";
+import { buildScript, sayAs, stripTitle } from "./script";
 import { soundPlan, type SoundPlan } from "./claude";
 import { creditsKey, readDraft, readStory, sampleKey } from "./files";
 
@@ -644,7 +644,9 @@ export async function makeSample(
         await Promise.all(
           segs.slice(i, i + 3).map(async (seg, j) => {
             const k = i + j;
-            voiced[k] = await savedVoice(req.id, seg.text, s, force, { previous: segs[k - 1]?.text, next: segs[k + 1]?.text });
+            // The writer's pronunciation list, applied to what the voice reads (the words heard stay the story's own).
+            const say = (t?: string) => (t === undefined ? undefined : sayAs(t, draft.pronunciation ?? []));
+            voiced[k] = await savedVoice(req.id, say(seg.text)!, s, force, { previous: say(segs[k - 1]?.text), next: say(segs[k + 1]?.text) });
           }),
         );
         await checkStop(req.id);
