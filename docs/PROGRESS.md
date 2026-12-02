@@ -1,5 +1,15 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — Open projects (branch `open-projects`)
+
+Free public-domain stories a writer picks and makes with us (owner, 2 Dec 2026). Board /creators/projects, project
+pages with the four parts (voice, telling, language, direction) and the credit line, picking (one per project, one per
+writer, enforced by unique indexes), the writer's tracker (14-day clock, recordings straight to the private bucket,
+texts, direction notes, choices, give back), daily reminder (day 10), lapse (day 15) and file deletion, admin
+/admin/creators/projects. Migration 20261203000000_open_projects.sql seeds the 10 as unlisted (prep). Groundwork per
+project is the home PC's (docs/handoff/2026-12-02-office-to-home-open-projects.md). Not yet: Saathi's automatic checks
+of takes and texts; handing material to the home PC is by hand (admin links).
+
 ## 1 Dec 2026 (late night) — GST invoices for Studio Saathi (merged to main 2 Dec 2026)
 
 Registered for GST as Digital Director (GSTIN 24AFAPB4568B1Z3, from 1 Dec 2026). Owner's decisions: prices include

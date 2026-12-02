@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { sessionClient } from "@/lib/supabase-server";
+import LibraryHeader from "../../../library/header";
+import SignInForm from "../../start/sign-in-form";
+import { CLAIM_DAYS, claimOn, daysLeft, indiaDate, lapsesAt, myClaim, projectBySlug, shownName, type Claim, type Project } from "@/lib/creators/open-projects";
+import { LANG_NAME, cardStyle, genreOf } from "../genre";
+import PickArea from "./pick-area";
+import Tracker from "./tracker";
+import p from "../projects.module.css";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const pj = await projectBySlug((await params).slug);
+  return pj ? { title: `${pj.title} · Open projects · jambuch.in`, description: pj.pitch } : { title: "Open projects · jambuch.in" };
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const pj = await projectBySlug((await params).slug);
+  if (!pj || pj.status === "retired") notFound();
+  const {
+    data: { user },
+  } = await (await sessionClient()).auth.getUser();
+  const [live, mine] = await Promise.all([claimOn(pj.id), user ? myClaim(user.id) : null]);
+  const isMine = !!mine && mine.project_id === pj.id;
+  const g = genreOf(pj.genre);
+
+  const head = (
+    <section className={p.section}>
+      <div className={p.chips}>
+        <span className={p.genre}>{g.title.en}</span>
+        <span className={p.lang}>{LANG_NAME[pj.lang]}</span>
+        {pj.minutes && (
+          <span className={p.muted}>
+            ≈ {pj.minutes} min{pj.chars ? ` · about ${pj.chars.toLocaleString("en-IN")} characters` : ""}
+          </span>
+        )}
+      </div>
+      <h1 className={`${p.bigTitle} ${p[`script_${pj.lang}`]}`} lang={pj.lang}>
+        {pj.title}
+      </h1>
+      <p className={p.author} style={{ fontSize: 20 }} lang={pj.lang}>
+        {pj.author}{" "}
+        <span className={p.muted}>
+          {pj.author_years ? `(${pj.author_years}) · ` : ""}first published {pj.first_published}
+        </span>
+      </p>
+      <p className={p.lead}>{pj.about || pj.pitch}</p>
+    </section>
+  );
+
+  return (
+    <>
+      <LibraryHeader cta={{ href: "/creators/projects", label: "All open projects" }} />
+      <div className={p.band} style={cardStyle(pj.genre)} />
+      <main className={p.page} style={cardStyle(pj.genre)}>
+        {isMine ? (
+          <Tracker
+            project={{ slug: pj.slug, title: pj.title, lang: pj.lang }}
+            claim={{
+              parts: mine!.parts,
+              state: mine!.state,
+              started: !!mine!.started_at,
+              daysLeft: daysLeft(mine!),
+              until: indiaDate(lapsesAt(mine!)),
+              firstName: mine!.first_name,
+              showName: mine!.show_name,
+              creditName: mine!.credit_name ?? "",
+              directionNotes: mine!.direction_notes ?? "",
+              sent: (mine!.sent ?? []).map((s) => ({ name: s.name, part: s.part, at: indiaDate(s.at), chars: s.chars ?? null })),
+            }}
+            head={head}
+            prepared={<Prepared pj={pj} />}
+          />
+        ) : (
+          <PickArea
+            slug={pj.slug}
+            title={pj.title}
+            author={pj.author}
+            lang={pj.lang}
+            status={sideStatus(pj, live, !!user, mine)}
+            pickedBy={live ? shownName(live) : null}
+            pickedUntil={live && live.state === "active" && !live.started_at ? indiaDate(lapsesAt(live)) : null}
+            claimDays={CLAIM_DAYS}
+            rights={rightsLine(pj)}
+            head={head}
+            prepared={<Prepared pj={pj} />}
+            signIn={<SignInForm />}
+          />
+        )}
+      </main>
+    </>
+  );
+}
+
+// What the side box shows to this visitor.
+function sideStatus(pj: Project, live: Claim | null, signedIn: boolean, mine: Claim | null) {
+  if (pj.status === "published") return "published" as const;
+  if (pj.status === "making" || live?.state === "making") return "making" as const;
+  if (live) return "picked" as const;
+  if (pj.status !== "listed") return "closed" as const;
+  if (!signedIn) return "signin" as const;
+  if (mine) return "has_other" as const;
+  return "open" as const;
+}
+
+function rightsLine(pj: Project) {
+  const died = Number(pj.rights?.author_died) || null;
+  const year = Number(pj.rights?.first_published_year) || null;
+  return died && year
+    ? `Public domain: the author died in ${died} and it was first published in ${year}, so it is free to use in India and worldwide.`
+    : "Public domain in India and worldwide (checked by our studio before listing).";
+}
+
+// The studio's groundwork, from the home PC's presets; what hasn't arrived yet says so.
+function Prepared({ pj }: { pj: Project }) {
+  const s = pj.presets ?? {};
+  const pending = <span className={p.muted}>Being prepared by our studio</span>;
+  return (
+    <section className={p.section} aria-labelledby="ready">
+      <div>
+        <h2 id="ready" className={p.h2}>
+          Already prepared by our studio
+        </h2>
+        <p className={p.muted} style={{ margin: "4px 0 0" }}>
+          The same groundwork as every chapter we make. Change anything you like.
+        </p>
+      </div>
+      <dl className={p.prep}>
+        <div>
+          <dt>The text</dt>
+          <dd>{s.source || "Wikisource, checked line by line against the old printed scan. No modern notes."}</dd>
+        </div>
+        <div>
+          <dt>The mood map</dt>
+          <dd>
+            {s.segments?.length ? (
+              <span className={p.segments}>
+                {s.segments.map((x, i) => (
+                  <span key={i} className={p.segment} lang={pj.lang}>
+                    {i + 1} · {x.title}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              pending
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Characters and voices</dt>
+          <dd lang={pj.lang}>
+            {s.characters?.length
+              ? s.characters.map((c, i) => (
+                  <span key={i}>
+                    {i > 0 && " · "}
+                    {c.name}
+                    {c.manner && <span className={p.muted}> ({c.manner})</span>}
+                  </span>
+                ))
+              : pending}
+          </dd>
+        </div>
+        <div>
+          <dt>How words are said</dt>
+          <dd>{s.pronunciation ? "A pronunciation list for the names and old words, the same one our voices use." : pending}</dd>
+        </div>
+        <div>
+          <dt>The pictures</dt>
+          <dd>{s.pictures || pending}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+

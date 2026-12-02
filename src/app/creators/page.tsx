@@ -25,10 +25,12 @@ export const revalidate = 300;
 // The configurator, quotes and payments come later (docs/CREATORS_SPACE_BRIEF.md).
 export default async function CreatorsPage() {
   const db = adminClient();
-  const [show, text, pricing] = await Promise.all([
+  const [show, text, pricing, openProjects] = await Promise.all([
     loadShow(db).catch(() => null),
     db.from("site_text").select("key, en").like("key", "creators.%").then((r) => Object.fromEntries((r.data ?? []).map((x) => [x.key, x.en ?? ""]))),
     storedPricingSettings().catch(() => null),
+    // Open projects on the board (0 until the table exists and one is listed).
+    db.from("open_projects").select("id", { count: "exact", head: true }).eq("status", "listed").then((r) => r.count ?? 0, () => 0),
   ]);
   // The launch terms, from the same setting as the price (owner, 1 Dec 2026); off by itself after the date.
   const launch = pricing && launchOn(pricing) ? pricing.launch : null;
@@ -164,6 +166,13 @@ export default async function CreatorsPage() {
               </p>
             </article>
           </div>
+          {/* Open projects (owner, 2 Dec 2026): shown once at least one is on the board. */}
+          {openProjects > 0 && (
+            <p className={c.text}>
+              <b>No story of your own yet?</b> Pick one of our <Link href="/creators/projects">open projects</Link>: a classic story, free to make with
+              your voice, your telling or your language, published on our YouTube channel with your name in the credits.
+            </p>
+          )}
         </section>
 
         <section id="examples" className={c.block} aria-labelledby="work">

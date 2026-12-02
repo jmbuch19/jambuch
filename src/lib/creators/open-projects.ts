@@ -1,0 +1,118 @@
+// Open projects (owner, 2 Dec 2026): public-domain stories a writer picks and makes with Saathi, free, published on
+// our YouTube channel with the writer's credit beside the author's. One project per login, first come first served;
+// a claim lapses 14 days after it was picked if the writer has sent nothing (a reminder on day 10).
+// Tables: supabase/migrations/20261203000000_open_projects.sql. Design: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb
+
+import "server-only";
+import { adminClient } from "@/lib/supabase-admin";
+
+export const OPEN_TERMS_VERSION = "2026-12-03.1";
+export const CLAIM_DAYS = 14; // to make a start
+export const REMIND_DAY = 10;
+export const MAX_FILES = 40; // recordings per claim
+export const MAX_TEXT = 60_000; // characters of an adapted or translated text
+
+export { PARTS, creditLine, isPart, type Part } from "./open-parts";
+import type { Part } from "./open-parts";
+
+export type Project = {
+  id: string;
+  slug: string;
+  lang: "gu" | "hi" | "en";
+  title: string;
+  author: string;
+  author_years: string | null;
+  first_published: string;
+  genre: string;
+  minutes: number | null;
+  chars: number | null;
+  pitch: string;
+  about: string | null;
+  rights: Record<string, unknown>;
+  presets: Presets;
+  status: "prep" | "listed" | "making" | "published" | "retired";
+  youtube_url: string | null;
+  sort: number;
+};
+// What the home PC sends for a project (its presets.json); every part optional until it arrives.
+export type Presets = {
+  segments?: { title: string; mood?: string }[];
+  characters?: { name: string; manner?: string }[];
+  pronunciation?: boolean;
+  pictures?: string;
+  source?: string;
+};
+export type Claim = {
+  id: number;
+  project_id: string;
+  user_id: string;
+  email: string;
+  first_name: string;
+  show_name: boolean;
+  parts: Part[];
+  state: "active" | "released" | "expired" | "making" | "published";
+  claimed_at: string;
+  started_at: string | null;
+  last_activity_at: string;
+  reminded_at: string | null;
+  sent: Sent[];
+  direction_notes: string | null;
+  credit_name: string | null;
+};
+export type Sent = { kind: "audio" | "text"; key: string; name: string; part: Part; bytes?: number; chars?: number; at: string };
+
+const PROJECT_FIELDS = "id, slug, lang, title, author, author_years, first_published, genre, minutes, chars, pitch, about, rights, presets, status, youtube_url, sort";
+const CLAIM_FIELDS = "id, project_id, user_id, email, first_name, show_name, parts, state, claimed_at, started_at, last_activity_at, reminded_at, sent, direction_notes, credit_name";
+const LIVE = ["active", "making"];
+
+// The date the claim lapses if nothing has been sent (claimed + 14 days).
+export const lapsesAt = (c: Pick<Claim, "claimed_at">) => new Date(Date.parse(c.claimed_at) + CLAIM_DAYS * 86400_000);
+export const daysLeft = (c: Pick<Claim, "claimed_at">, now = Date.now()) => Math.max(0, Math.ceil((lapsesAt(c).getTime() - now) / 86400_000));
+export const indiaDate = (d: Date | string) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
+// What a visitor may see of a claim: the first name only if the writer allowed it.
+export const shownName = (c: Pick<Claim, "first_name" | "show_name">) => (c.show_name ? c.first_name : "a writer");
+
+export type BoardItem = Project & { board: "open" | "picked" | "making" | "published"; by: string | null; since: string | null; until: string | null };
+
+// The board: listed, in-the-studio and published projects, each with its live (or published) claim.
+export async function boardProjects(): Promise<BoardItem[]> {
+  const db = adminClient();
+  const { data: projects } = await db.from("open_projects").select(PROJECT_FIELDS).in("status", ["listed", "making", "published"]).order("sort");
+  const ids = (projects ?? []).map((p) => p.id);
+  const { data: claims } = ids.length
+    ? await db.from("open_project_claims").select(CLAIM_FIELDS).in("project_id", ids).in("state", [...LIVE, "published"])
+    : { data: [] };
+  return ((projects ?? []) as Project[]).map((p) => {
+    const c = ((claims ?? []) as Claim[]).find((x) => x.project_id === p.id && (p.status === "published" ? x.state === "published" : LIVE.includes(x.state)));
+    const board: BoardItem["board"] = p.status === "published" ? "published" : p.status === "making" || c?.state === "making" ? "making" : c ? "picked" : "open";
+    return {
+      ...p,
+      board,
+      by: c ? shownName(c) : null,
+      since: c ? indiaDate(c.claimed_at) : null,
+      until: c && c.state === "active" && !c.started_at ? indiaDate(lapsesAt(c)) : null,
+    };
+  });
+}
+
+export async function projectBySlug(slug: string): Promise<Project | null> {
+  const { data } = await adminClient().from("open_projects").select(PROJECT_FIELDS).eq("slug", slug).neq("status", "prep").maybeSingle();
+  return (data as Project | null) ?? null;
+}
+
+// The writer's live claim, if any.
+export async function myClaim(userId: string): Promise<Claim | null> {
+  const { data } = await adminClient().from("open_project_claims").select(CLAIM_FIELDS).eq("user_id", userId).in("state", LIVE).maybeSingle();
+  return (data as Claim | null) ?? null;
+}
+
+// The live claim on a project, if any.
+export async function claimOn(projectId: string): Promise<Claim | null> {
+  const { data } = await adminClient().from("open_project_claims").select(CLAIM_FIELDS).eq("project_id", projectId).in("state", LIVE).maybeSingle();
+  return (data as Claim | null) ?? null;
+}
+
+export const claimFields = CLAIM_FIELDS;
+export const projectFields = PROJECT_FIELDS;

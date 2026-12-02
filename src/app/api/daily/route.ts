@@ -11,6 +11,7 @@ import { isDirected } from "@/lib/creators/pricing";
 import type { Answers } from "@/lib/creators/questions";
 import { reconcilePayments, refundUndeliveredSamples } from "@/lib/creators/payment-checks";
 import { completeDocuments } from "@/lib/creators/invoices";
+import { openProjectsDaily } from "@/lib/creators/open-projects-daily";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "@/lib/creators/team";
 
 // Creator's Space: request files whose time is up (brief §6B): 7 days after the sample was
@@ -286,6 +287,16 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.creator_drafts = err instanceof Error ? err.message : String(err);
     console.error("daily: creator drafts failed:", failed.creator_drafts);
+  }
+
+  try {
+    const op = await openProjectsDaily();
+    purged.open_projects_reminded = op.reminded;
+    purged.open_projects_expired = op.expired;
+    purged.open_projects_files_deleted = op.purged;
+  } catch (err) {
+    failed.open_projects = err instanceof Error ? err.message : String(err);
+    console.error("daily: open projects failed:", failed.open_projects);
   }
 
   try {
