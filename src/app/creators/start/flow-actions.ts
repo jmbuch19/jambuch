@@ -75,6 +75,7 @@ import {
 import { CONSENT_LANGS, TERMS_VERSION, type ConsentLang } from "@/lib/creators/terms";
 import { PERMISSION_TICK, cannotMake, permissionDeclared, saathiEmail, waitingForPerson, type HumanWhy } from "@/lib/creators/saathi-says";
 import { LIMITS, OPEN_STATES } from "./limits";
+import { stripTitle } from "@/lib/creators/script";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo, directedStart } from "@/lib/creators/team";
 
 // The guided question flow's server side (docs/CREATORS_QUESTION_FLOW.md). Rules kept here:
@@ -314,7 +315,8 @@ export async function saveYou(id: string, name: string, whatsapp: string): Promi
 
 // ---------------------------------------------------------------- the story (1.1)
 
-export type StoryResult = { ok: boolean; chars?: number; lang?: string; error?: string };
+// titleRemoved: an uploaded file began with the title (or the byline), which was left out (owner, 2 Dec 2026).
+export type StoryResult = { ok: boolean; chars?: number; lang?: string; error?: string; titleRemoved?: boolean };
 
 const UPLOAD_ERRORS: Record<string, string> = {
   type: "Please upload a Word (.docx), text (.txt) or PDF file.",
@@ -336,11 +338,25 @@ export async function submitStory(id: string, form: FormData): Promise<StoryResu
     if ("error" in got) return { ok: false, error: UPLOAD_ERRORS[got.error] };
     raw = got.text;
   }
-  const { text, flagged } = cleanStory(raw);
+  const cleaned = cleanStory(raw);
+  const flagged = cleaned.flagged;
+  let text = cleaned.text;
   const title = cleanText(form.get("title"), 200);
   const author = cleanText(form.get("author"), 200);
   if (!title.text) return { ok: false, error: "Please give the story’s title." };
   if (!author.text) return { ok: false, error: "Please give the author’s name." };
+  // The title (or byline) repeated at the top of the text (owner, 2 Dec 2026): a pasted text is asked about on the
+  // page before it is sent; an uploaded file has it left out here, and the writer is told. "Keep it" (the writer's
+  // choice: it is part of the story) is remembered, so the sample reads it too.
+  const keepHeading = form.get("keep_heading") === "1";
+  let titleRemoved = false;
+  if (!keepHeading) {
+    const rest = stripTitle(text, title.text, author.text);
+    if (rest.length >= STORY_MIN && rest.length < text.replace(/^\s+/, "").length) {
+      text = rest;
+      titleRemoved = true;
+    }
+  }
   if (text.length < STORY_MIN) return { ok: false, error: "Please add at least a few paragraphs of the story." };
   if (text.length > STORY_MAX) {
     return { ok: false, error: `Stories up to ${STORY_MAX.toLocaleString("en-IN")} characters can be made here. For a longer work, choose Varta Vishva Directors and write to us.` };
@@ -359,6 +375,8 @@ export async function submitStory(id: string, form: FormData): Promise<StoryResu
     const d = await readDraft(id);
     d.text.title = title.text;
     d.text.author = author.text;
+    if (keepHeading) d.text.keep_heading = "1";
+    else delete d.text.keep_heading;
     d.flagged ||= flagged || title.flagged || author.flagged;
     await saveDraft(id, d);
   }
@@ -370,7 +388,7 @@ export async function submitStory(id: string, form: FormData): Promise<StoryResu
     length: text.length <= 3000 ? "short" : text.length <= 20000 ? "medium" : "long",
     current_step: "origin",
   });
-  return { ok: true, chars: text.length, lang };
+  return { ok: true, chars: text.length, lang, titleRemoved };
 }
 
 export async function setStoryLanguage(id: string, lang: string) {

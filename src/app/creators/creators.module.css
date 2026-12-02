@@ -798,3 +798,18 @@
   outline: 3px solid color-mix(in srgb, var(--gc) 45%, transparent);
   outline-offset: 2px;
 }
+
+/* Saathi asks about the title repeated at the top of the pasted story (2 Dec 2026). */
+.dupeAsk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent, #1f5e55);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.dupeAsk p {
+  margin: 0;
+}

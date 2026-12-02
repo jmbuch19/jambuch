@@ -23,26 +23,34 @@ export const normTitle = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{
 // The opening already says the title and the author, so neither is read again from the story (owner's test,
 // 1 Dec 2026: "The writer's name spoke two times"). At the top, up to two short lines go if they are only the title,
 // only a byline (the author's name, with or without "by", «લેખક», «लेखक», a dash), or "title – author" together.
-const BYLINE_WORDS = /^(by|written by|author|story by|લેખક|લેખિકા|लेखक|लेखिका|કથા|कथा|રચના|रचना|દ્વારા|द्वारा)$/u;
+// 2 Dec 2026 (owner: "the title is still being told twice"): also a labelled title line («શીર્ષક: …», «Title – …»,
+// «वार्ता: …»), a heading that is the title with a word more or less, and up to three lines at the top.
+const BYLINE_WORDS = /^(by|written|author|story|લેખક|લેખિકા|लेखक|लेखिका|કથા|कथा|રચના|रचना|દ્વારા|द्वारा)$/u;
+const LABEL_WORDS = /^(title|story|name|શીર્ષક|વાર્તા|વાર્તાનું|નામ|शीर्षक|कहानी|कहानी\s*का|वार्ता|नाम|का|નું)$/u;
+const WORD_SPLIT = /[\s,.:;|·–—\-()"“”'‘’«»!?।]+/u;
+const words = (s: string) => s.split(WORD_SPLIT).map(normTitle).filter(Boolean);
 export function stripTitle(story: string, title: string, author = "") {
   let text = story.replace(/\r\n?/g, "\n").replace(/^\s+/, "");
   const t = normTitle(title);
   const a = normTitle(author);
-  for (let i = 0; i < 2; i++) {
+  const titleWords = new Set(words(title));
+  const authorWords = new Set(words(author));
+  for (let i = 0; i < 3; i++) {
     const nl = text.indexOf("\n");
     const first = nl < 0 ? text : text.slice(0, nl);
     const f = normTitle(first);
     if (!f || first.trim().length > 120) break;
-    // what is left of the line once the title and the author's name are taken out: only byline words, or nothing
-    let rest = first.toLowerCase();
-    for (const part of [title, author]) if (part.trim()) rest = rest.split(part.trim().toLowerCase()).join(" ");
-    const leftover = rest
-      .split(/[\s,.:;|·–—\-()"“”'‘’«»]+/u)
-      .filter(Boolean)
-      .filter((w) => !BYLINE_WORDS.test(w));
-    const isTitle = !!t && f === t;
+    const lineWords = words(first);
+    // What is left of the line once the title's and the author's words and the label words are taken out.
+    const leftover = lineWords.filter((w) => !titleWords.has(w) && !authorWords.has(w) && !BYLINE_WORDS.test(w) && !LABEL_WORDS.test(w));
+    const hasTitle = !!t && f.includes(t);
     const hasAuthor = !!a && f.includes(a);
-    if (!(isTitle || (hasAuthor && leftover.length === 0))) break;
+    // A heading (short, no sentence end, a blank line after it) that shares most of the title's words: the same title
+    // written a little differently in the story («મા» / «મારી મા»).
+    const heading = nl >= 0 && /^\n\s*\n/.test(text.slice(nl)) && !/[.!?।]\s*$/.test(first) && first.trim().length <= 80;
+    const shared = lineWords.filter((w) => titleWords.has(w)).length;
+    const nearTitle = heading && titleWords.size > 0 && shared * 2 >= titleWords.size && leftover.length <= 1;
+    if (!(((hasTitle || hasAuthor) && leftover.length === 0) || nearTitle)) break;
     text = text.slice(nl < 0 ? text.length : nl + 1).replace(/^\s+/, "");
   }
   return text;

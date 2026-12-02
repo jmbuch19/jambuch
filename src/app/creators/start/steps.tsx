@@ -35,6 +35,7 @@ import h from "../../home.module.css";
 import c from "../creators.module.css";
 import Working from "./working";
 import { GENRE_CARDS, cardDescription } from "@/lib/creators/genre-cards";
+import { stripTitle } from "@/lib/creators/script";
 
 // Words on the special screens (Gujarati and Hindi: drafts for the admin to check). The team
 // voice: "we / our / us", never a person's name.
@@ -45,6 +46,19 @@ const W: Record<string, L> = {
     en: "The narration opens with the title and the author’s name. Don’t repeat the title at the top of the story; if you do, we leave it out.",
     gu: "નેરેશન શીર્ષક અને લેખકના નામથી શરૂ થાય છે. વાર્તાની ઉપર શીર્ષક ફરી ન લખો; લખશો તો અમે તેને છોડી દઈશું.",
     hi: "नैरेशन शीर्षक और लेखक के नाम से शुरू होता है। कहानी के ऊपर शीर्षक दोबारा न लिखें; लिखेंगे तो हम उसे छोड़ देंगे।",
+  },
+  // The title repeated at the top of the pasted text (owner, 2 Dec 2026): Saathi asks; nothing is decided for the writer.
+  dupeFound: {
+    en: "Your story text begins with its title: «{top}». Saathi already says the title and the author’s name at the start, so it would be heard twice.",
+    gu: "તમારી વાર્તાના ટેક્સ્ટની શરૂઆતમાં જ શીર્ષક છે: «{top}». સાથી શરૂઆતમાં શીર્ષક અને લેખકનું નામ બોલે જ છે, એટલે તે બે વાર સંભળાશે.",
+    hi: "आपकी कहानी के टेक्स्ट की शुरुआत में ही शीर्षक है: «{top}»। साथी शुरुआत में शीर्षक और लेखक का नाम बोलता ही है, इसलिए वह दो बार सुनाई देगा।",
+  },
+  dupeRemove: { en: "Remove it from my text and save", gu: "ટેક્સ્ટમાંથી કાઢીને સેવ કરો", hi: "टेक्स्ट से हटाकर सेव करें" },
+  dupeKeep: { en: "Keep it: it is part of my story", gu: "રહેવા દો: તે મારી વાર્તાનો ભાગ છે", hi: "रहने दें: यह मेरी कहानी का हिस्सा है" },
+  fileTitleRemoved: {
+    en: "Your file began with the title, so we left it out: the narration says it at the start.",
+    gu: "તમારી ફાઇલ શીર્ષકથી શરૂ થતી હતી, એટલે અમે તેને છોડી દીધું છે: નેરેશન શરૂઆતમાં જ તે બોલે છે.",
+    hi: "आपकी फ़ाइल शीर्षक से शुरू हो रही थी, इसलिए हमने उसे छोड़ दिया है: नैरेशन शुरुआत में ही उसे बोलता है।",
   },
   paste: { en: "Paste your story here", gu: "તમારી વાર્તા અહીં પેસ્ટ કરો", hi: "अपनी कहानी यहाँ पेस्ट करें" },
   orUpload: { en: "Or upload a Word (.docx), text (.txt) or PDF file", gu: "અથવા Word (.docx), ટેક્સ્ટ (.txt) કે PDF ફાઇલ અપલોડ કરો", hi: "या Word (.docx), टेक्स्ट (.txt) या PDF फ़ाइल अपलोड करें" },
@@ -267,6 +281,9 @@ export function StoryStep({
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(initial.chars ? initial : null);
   const [replacing, setReplacing] = useState(false);
+  // The title (or byline) found again at the top of the pasted text: what was found, and the text without it.
+  const [dupe, setDupe] = useState<{ top: string; rest: string } | null>(null);
+  const [titleRemoved, setTitleRemoved] = useState(false);
 
   if (screened) {
     return (
@@ -306,6 +323,7 @@ export function StoryStep({
           ))}
         </div>
         {saved.chars > 20000 && <p className={c.formNote}>{w("episodesNote", lang)}</p>}
+        {titleRemoved && <p className={c.formNote}>{w("fileTitleRemoved", lang)}</p>}
         <div className={c.nav}>
           <Next lang={lang} onClick={() => onDone()} />
           <button type="button" className={c.navBack} onClick={() => setReplacing(true)}>
@@ -316,19 +334,32 @@ export function StoryStep({
     );
   }
 
-  async function save(e: FormEvent) {
-    e.preventDefault();
+  async function save(e?: FormEvent, opts: { body?: string; keep?: boolean } = {}) {
+    e?.preventDefault();
     if (!id) return;
+    const body = opts.body ?? text;
+    // A pasted text that repeats the title at the top: ask first (an uploaded file is handled on the server).
+    if (!file && !opts.keep) {
+      const norm = body.replace(/\r\n?/g, "\n").replace(/^\s+/, "");
+      const rest = stripTitle(norm, title, author);
+      if (rest !== norm) {
+        const top = norm.slice(0, norm.length - rest.length).trim().replace(/\s*\n\s*/g, " · ");
+        return setDupe({ top: top.length > 120 ? `${top.slice(0, 117)}…` : top, rest });
+      }
+    }
+    setDupe(null);
     setBusy(true);
     setError("");
     const form = new FormData();
-    form.set("story", text);
+    form.set("story", body);
     form.set("title", title);
     form.set("author", author);
+    if (opts.keep) form.set("keep_heading", "1");
     if (file) form.set("file", file);
     const res = await submitStory(id, form);
     setBusy(false);
     if (!res.ok) return setError(res.error ?? "");
+    setTitleRemoved(!!res.titleRemoved);
     setSaved({ chars: res.chars ?? 0, lang: res.lang ?? null });
     onSaved(res.chars ?? 0, res.lang ?? null);
     setReplacing(false);
@@ -349,8 +380,37 @@ export function StoryStep({
       <p className={c.formNote}>{w("titleNote", lang)}</p>
       <label className={h.field}>
         {w("paste", lang)} ({w("chars", lang, { n: text.length.toLocaleString("en-IN") })})
-        <textarea rows={12} value={text} onChange={(e) => setText(e.target.value)} lang={lang} />
+        <textarea
+          rows={12}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setDupe(null);
+          }}
+          lang={lang}
+        />
       </label>
+      {dupe && (
+        <div className={c.dupeAsk} role="alert">
+          <p>{w("dupeFound", lang, { top: dupe.top })}</p>
+          <div className={c.nav}>
+            <button
+              type="button"
+              className={h.ideaSend}
+              disabled={busy}
+              onClick={() => {
+                setText(dupe.rest);
+                void save(undefined, { body: dupe.rest });
+              }}
+            >
+              {w("dupeRemove", lang)}
+            </button>
+            <button type="button" className={c.navBack} disabled={busy} onClick={() => void save(undefined, { keep: true })}>
+              {w("dupeKeep", lang)}
+            </button>
+          </div>
+        </div>
+      )}
       {text.length > 20000 && <p className={c.formNote}>{w("episodesNote", lang)}</p>}
       <label className={h.field}>
         {w("orUpload", lang)}

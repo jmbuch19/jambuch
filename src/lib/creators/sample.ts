@@ -548,7 +548,9 @@ export async function makeSample(
   // Title and author are separate fields; a first line that repeats the title or the byline is not read twice.
   const title = (draft.text.title ?? "").trim();
   const author = (draft.text.author ?? draft.text.credit_name ?? "").trim();
-  const script = buildScript(stripTitle(story, title, author), base.max_chars, { title, author, lang }, rules.pauses);
+  // Unless the writer said the top lines are part of the story ("keep it", 2 Dec 2026).
+  const body = draft.text.keep_heading === "1" ? story : stripTitle(story, title, author);
+  const script = buildScript(body, base.max_chars, { title, author, lang }, rules.pauses);
   const sentences = script.sentences;
   if (!sentences.length) throw new Error("The story has no text to read.");
   const passage = script.spoken;
