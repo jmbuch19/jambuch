@@ -9,6 +9,28 @@ and we make it **free** and publish it on our YouTube channel with their credit 
 
 The design is here: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb (board 4 is the pipeline).
 
+## Update 3 (4 Dec 2026): episodes, an episode a day, and what the director gets
+
+Jaydeep's decisions today:
+- **Made episode by episode:** the director records one episode a session (about 1–2 hours). When it's sent, the
+  next opens **24 hours later**, and the whole story has **3 months**.
+- **Pictures are option A:** each episode is made with **voice, music, sound and a cover painting**. The scene
+  paintings for the whole story are done **once, at the end**, from the approved character paintings. This keeps
+  the daily credits small: about 3,000 an episode instead of about 30,000.
+- **The director's work is kept.** Later versions (fully illustrated, AI clips, a film) may use it, always with
+  their credit.
+- **Income share:** 15% of the YouTube income of every version, for 3 years, quarterly from ₹500, after TDS and with
+  a PAN.
+
+**What we need in `presets.json`:**
+1. **`episodes`:** `[{ "title": "…", "scenes": [1, 2, 3], "minutes": 18 }, …]`, scene numbers being your
+   `segments`, 1-based, in order. Each episode is one director session, so about 20 minutes at most. Without
+   `episodes` the whole story is one episode.
+2. **`credit_estimate`:** the credits you expect for the whole project under option A: covers, music and sound per
+   episode, character voices if the director narrates only, and the end-of-story paintings. The website will set
+   it aside from a monthly Open-projects pool (coming next).
+3. **Actual credits used**, reported per project when it's made, so the pool stays true.
+
 ## Update 2 (3 Dec 2026): your whole reply received; the website's rows match it
 
 Thank you: the checks are thorough. On the website, from `supabase/migrations/20261203100000_open_projects_swaps.sql`:

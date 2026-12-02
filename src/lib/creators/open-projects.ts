@@ -6,7 +6,9 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase-admin";
 
-export const OPEN_TERMS_VERSION = "2026-12-03.1";
+// 2026-12-04.1: later versions (full pictures, AI clips, a film) may use the director's work; 15% of YouTube income
+// for 3 years, quarterly from ₹500, subject to TDS and a PAN; the work is kept; 3 months, an episode a day.
+export const OPEN_TERMS_VERSION = "2026-12-04.1";
 export const CLAIM_DAYS = 14; // to make a start
 export const REMIND_DAY = 10;
 export const MAX_FILES = 40; // recordings per claim
@@ -49,7 +51,10 @@ export type Presets = {
     translator?: string; // for a translation: the translator's name
     translator_died?: number;
   };
-  segments?: { title: string; mood?: string }[];
+  segments?: { title: string; mood?: string; music?: string; sounds?: string }[];
+  // Episodes as lists of segment numbers (1-based), each one director session; none given: one episode.
+  episodes?: { title?: string; scenes?: number[]; minutes?: number }[];
+  credit_estimate?: number;
   characters?: { name: string; manner?: string }[];
   pronunciation?: boolean;
   pictures?: string;
@@ -81,11 +86,13 @@ export type Claim = {
   sent: Sent[];
   direction_notes: string | null;
   credit_name: string | null;
+  episodes_sent: Record<string, string>;
+  welcomed_at: string | null;
 };
 export type Sent = { kind: "audio" | "text"; key: string; name: string; part: Part; bytes?: number; chars?: number; at: string };
 
 const PROJECT_FIELDS = "id, slug, lang, title, author, author_years, first_published, genre, minutes, chars, pitch, about, rights, presets, status, youtube_url, sort";
-const CLAIM_FIELDS = "id, project_id, user_id, email, first_name, show_name, parts, state, claimed_at, started_at, last_activity_at, reminded_at, sent, direction_notes, credit_name";
+const CLAIM_FIELDS = "id, project_id, user_id, email, first_name, show_name, parts, state, claimed_at, started_at, last_activity_at, reminded_at, sent, direction_notes, credit_name, episodes_sent, welcomed_at";
 const LIVE = ["active", "making"];
 
 // The date the claim lapses if nothing has been sent (claimed + 14 days).

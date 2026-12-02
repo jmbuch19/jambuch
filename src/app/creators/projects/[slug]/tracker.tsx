@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PARTS, creditLine, type Part } from "@/lib/creators/open-parts";
-import { recordingLinks, recordingsSent, releaseProject, sendDirection, sendText, updateClaim } from "../actions";
+import Link from "next/link";
+import { recordingLinks, recordingsSent, releaseProject, sendDirection, sendEpisode, sendText, updateClaim, welcomed } from "../actions";
+import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
+import type { Plan } from "@/lib/creators/open-plan";
 import p from "../projects.module.css";
 
 type ClaimView = {
@@ -23,7 +26,10 @@ type ClaimView = {
 // and giving the project back.
 export type TakeView = { id: number; scene: number; take: number; status: string; name: string; seconds: number | null; problems: string[]; notes: string[] };
 
-export default function Tracker({ project, claim, takes, scenes, head, prepared }: { project: { slug: string; title: string; lang: string }; claim: ClaimView; takes: TakeView[]; scenes: string[]; head: ReactNode; prepared: ReactNode }) {
+export default function Tracker({ project, claim, takes, scenes, plan, welcomed: seen, head, prepared }: { project: { slug: string; title: string; lang: string }; claim: ClaimView; takes: TakeView[]; scenes: string[]; plan: Plan; welcomed: boolean; head: ReactNode; prepared: ReactNode }) {
+  const [showWelcome, setShowWelcome] = useState(!seen);
+  // The scenes that can be recorded now: those of the open episode.
+  const openEp = plan.episodes.find((e) => e.state === "open") ?? null;
   const router = useRouter();
   const refresh = useCallback(() => router.refresh(), [router]);
   const making = claim.state === "making";
@@ -55,7 +61,10 @@ export default function Tracker({ project, claim, takes, scenes, head, prepared 
             </div>
           )}
         </div>
+        {showWelcome && <Welcome title={project.title} plan={plan} firstName={claim.firstName} onClose={() => setShowWelcome(false)} />}
         {head}
+
+        {!making && <PlanPanel plan={plan} onDone={refresh} />}
 
         <section className={p.section} aria-labelledby="steps">
           <h2 id="steps" className={p.h2}>
@@ -73,7 +82,7 @@ export default function Tracker({ project, claim, takes, scenes, head, prepared 
                     <span className={`${p.who} ${s.who === "you" ? p.whoYou : s.who === "saathi" ? p.whoSaathi : p.whoStudio}`}>{s.n === 2 && making ? "You · done" : s.whoText}</span>
                   </div>
                   <span className={p.muted}>{s.text}</span>
-                  {s.n === 2 && !making && <SendPart claim={claim} takes={takes} scenes={scenes} onDone={refresh} />}
+                  {s.n === 2 && !making && <SendPart claim={claim} takes={takes} scenes={scenes} openEp={openEp} onDone={refresh} />}
                 </div>
               </li>
             ))}
@@ -91,6 +100,7 @@ export default function Tracker({ project, claim, takes, scenes, head, prepared 
           </span>
           <span style={{ fontSize: 17 }}>{credit}</span>
         </div>
+        <Allowances />
         {!making && <Choices claim={claim} onDone={() => router.refresh()} />}
         {!making && <GiveBack onDone={() => router.push("/creators/projects")} />}
       </aside>
@@ -98,10 +108,10 @@ export default function Tracker({ project, claim, takes, scenes, head, prepared 
   );
 }
 
-function SendPart({ claim, takes, scenes, onDone }: { claim: ClaimView; takes: TakeView[]; scenes: string[]; onDone: () => void }) {
+function SendPart({ claim, takes, scenes, openEp, onDone }: { claim: ClaimView; takes: TakeView[]; scenes: string[]; openEp: Plan["episodes"][number] | null; onDone: () => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 8 }}>
-      {claim.parts.includes("voice") && <Recordings takes={takes} scenes={scenes} onDone={onDone} />}
+      {claim.parts.includes("voice") && <Recordings takes={takes} scenes={scenes} openEp={openEp} onDone={onDone} />}
       {claim.parts.includes("telling") && <TextPart part="telling" label="Your telling: the adapted text" sent={claim.sent.filter((s) => s.part === "telling")} onDone={onDone} />}
       {claim.parts.includes("language") && <TextPart part="language" label="Your translation" sent={claim.sent.filter((s) => s.part === "language")} onDone={onDone} />}
       {claim.parts.includes("direction") && <Direction notes={claim.directionNotes} onDone={onDone} />}
@@ -124,10 +134,11 @@ function Sent({ items }: { items: ClaimView["sent"] }) {
 }
 
 // The recordings, scene by scene: up to 3 takes each, and Saathi's verdict on every take with its reasons.
-function Recordings({ takes, scenes, onDone }: { takes: TakeView[]; scenes: string[]; onDone: () => void }) {
+function Recordings({ takes, scenes, openEp, onDone }: { takes: TakeView[]; scenes: string[]; openEp: Plan["episodes"][number] | null; onDone: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const count = Math.max(scenes.length, ...takes.map((t) => t.scene), 1);
-  const firstOpen = Array.from({ length: count }, (_, i) => i + 1).find((n) => !takes.some((t) => t.scene === n && t.status === "good")) ?? 1;
+  const allowed = openEp?.scenes ?? Array.from({ length: count + (scenes.length ? 0 : 1) }, (_, i) => i + 1);
+  const firstOpen = allowed.find((n) => !takes.some((t) => t.scene === n && t.status === "good")) ?? allowed[0] ?? 1;
   const [scene, setScene] = useState(firstOpen);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -186,7 +197,7 @@ function Recordings({ takes, scenes, onDone }: { takes: TakeView[]; scenes: stri
       <label className={p.field}>
         Which scene is this?
         <select value={scene} onChange={(e) => setScene(Number(e.target.value))} style={{ minHeight: 44, borderRadius: 10, border: "1px solid var(--border-strong)", padding: "0 10px", font: "inherit" }}>
-          {Array.from({ length: Math.max(count, scene) + (scenes.length ? 0 : 1) }, (_, i) => i + 1).map((n) => {
+          {allowed.map((n) => {
             const t = takes.filter((x) => x.scene === n);
             const good = t.some((x) => x.status === "good");
             return (
@@ -388,3 +399,108 @@ function GiveBack({ onDone }: { onDone: () => void }) {
     </div>
   );
 }
+
+// The first time the director opens their project: what they can do, in plain words (owner, 4 Dec 2026).
+function Welcome({ title, plan, firstName, onClose }: { title: string; plan: Plan; firstName: string; onClose: () => void }) {
+  const [pending, start] = useTransition();
+  const weeks = Math.max(1, Math.ceil(plan.days / 5));
+  return (
+    <section className={p.panel} aria-labelledby="welcome" style={{ borderColor: "var(--gc, var(--accent))", borderWidth: 2, gap: 10 }}>
+      <h2 id="welcome" className={p.h2} style={{ fontSize: 26 }}>
+        Thank you for choosing {title}, {firstName}. From today, you are its director.
+      </h2>
+      <p style={{ margin: 0 }}>
+        <b>What you can do:</b> lend it your voice, tell it your way, take it into another language, or choose its music and pictures. Saathi guides
+        you at every step, and tells you why.
+      </p>
+      <p style={{ margin: 0 }}>
+        <b>How long:</b> {plan.episodes.length === 1 ? "this story is one episode" : `this story is ${plan.episodes.length} episodes`}. At about{" "}
+        {plan.sessionHours} hours a day, you can finish it in about {plan.days === 1 ? "a day" : `${weeks} week${weeks > 1 ? "s" : ""}`}. There’s no
+        rush: you have until {longDate(plan.finishBy)}.
+      </p>
+      <p style={{ margin: 0 }}>
+        <b>What it costs you:</b> nothing. We make it at our cost.
+      </p>
+      <p style={{ margin: 0 }}>
+        <b>What you get:</b> your name in the credits beside the author’s, for good; your own copy to share with your family and friends; a director’s
+        certificate; Saathi’s report on your voice; a ₹{OPEN_REWARDS.voucherInr} voucher for a story of your own; and {INCOME_SHARE.percent}% of the
+        YouTube income for {INCOME_SHARE.years} years. <Link href="/creators/projects/terms">The terms, in plain words</Link>
+      </p>
+      <p style={{ margin: 0 }}>
+        <b>Your first step:</b> {plan.episodes[0]?.scenes?.length ? `record scene ${plan.episodes[0].scenes[0]} of ${plan.episodes[0].title.toLowerCase()}` : "send your first part"}, below. It takes
+        about 10 minutes.
+      </p>
+      <div>
+        <button type="button" className={p.button} disabled={pending} onClick={() => start(async () => { await welcomed(); onClose(); })}>
+          Let’s begin
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// Saathi's plan: each episode's state, and sending the open one to the studio.
+function PlanPanel({ plan, onDone }: { plan: Plan; onDone: () => void }) {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <section className={p.section} aria-labelledby="plan">
+      <div>
+        <h2 id="plan" className={p.h2}>
+          Saathi’s plan for you
+        </h2>
+        <p className={p.muted} style={{ margin: "4px 0 0" }}>
+          One episode at a time, about {plan.sessionHours} hours each. When you send one, the next opens {OPEN_RULES.episodeLockHours} hours later, so
+          Saathi can listen and our studio can make it properly. Finish by {longDate(plan.finishBy)}.
+        </p>
+      </div>
+      <ol className={p.prep} style={{ listStyle: "none", padding: 0 }}>
+        {plan.episodes.map((e) => (
+          <li key={e.n} style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
+            <span>
+              <b>{e.title}</b>
+              {e.scenes && <span className={p.muted}> · scenes {e.scenes[0]}–{e.scenes.at(-1)}</span>}
+              {e.minutes ? <span className={p.muted}> · ≈ {e.minutes} min</span> : null}
+            </span>
+            {e.state === "sent" && <span className={p.ok}>✓ Sent {shortDate(e.sentAt!)}: with our studio</span>}
+            {e.state === "locked" && <span className={p.muted}>Opens {shortDate(e.opensAt!)}</span>}
+            {e.state === "waiting" && <span className={p.muted}>After episode {e.n - 1}</span>}
+            {e.state === "open" && (
+              <button
+                type="button"
+                className={p.button}
+                disabled={pending}
+                onClick={() =>
+                  start(async () => {
+                    const r = await sendEpisode(e.n);
+                    setMsg(r.ok ? { ok: true, text: `${e.title} is with our studio. Thank you!` } : { ok: false, text: r.error ?? "" });
+                    if (r.ok) onDone();
+                  })
+                }
+              >
+                Send {e.title.toLowerCase()} to the studio
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      {msg && <p className={msg.ok ? p.ok : p.error}>{msg.text}</p>}
+    </section>
+  );
+}
+
+// The director's allowances, in plain words.
+function Allowances() {
+  return (
+    <div className={p.muted} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <b style={{ color: "var(--ink)" }}>Your allowances</b>
+      <span>{OPEN_RULES.takesPerScene} takes for each scene</span>
+      <span>{OPEN_RULES.changeRoundsPerEpisode} round of changes for each episode</span>
+      <span>Up to {OPEN_RULES.repaintsPerProject} pictures repainted at your request</span>
+      <span>Pictures for the whole story are painted at the end</span>
+    </div>
+  );
+}
+
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const shortDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });

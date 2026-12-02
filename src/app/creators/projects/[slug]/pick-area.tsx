@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PARTS, creditLine, type Part } from "@/lib/creators/open-parts";
 import { pickProject } from "../actions";
+import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
 import p from "../projects.module.css";
 
 type Status = "open" | "signin" | "has_other" | "picked" | "making" | "published" | "closed";
@@ -117,8 +118,15 @@ export default function PickArea(props: {
               <div style={{ fontFamily: "var(--font-heading)", fontSize: 30 }}>Free</div>
               <span className={p.muted}>We make it at our cost and publish it on our YouTube channel.</span>
             </div>
+            <div className={p.muted} style={{ background: "var(--accent-tint)", borderRadius: 10, padding: "10px 12px", color: "var(--ink-mid)" }}>
+              <b>What you get:</b> your name in the credits · your own copy and {OPEN_REWARDS.clips} clips to share · a director’s certificate · Saathi’s
+              voice report · a creator page · a ₹{OPEN_REWARDS.voucherInr} voucher · {INCOME_SHARE.percent}% of the YouTube income for {INCOME_SHARE.years} years.
+            </div>
             <ul className={p.muted} style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
               <li>One project at a time: picking this one is your one.</li>
+              <li>
+                Made episode by episode, about {OPEN_RULES.sessionHours} hours each; up to {OPEN_RULES.finishMonths} months for the whole story.
+              </li>
               <li>
                 {props.claimDays} days to make a start. We remind you a few days before; after that it goes back to the board.
               </li>
@@ -135,7 +143,9 @@ export default function PickArea(props: {
             <label className={p.check}>
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <span>
-                Studio Saathi may publish the finished piece on its YouTube channel. I can share the link anywhere, and my credit stays with it.
+                I am 18 or older and agree to the <Link href="/creators/projects/terms" target="_blank">Open projects terms</Link>: we publish it on our
+                YouTube channel, and later versions (full pictures, AI clips, a film) may use my work, always with my credit; I get {INCOME_SHARE.percent}% of
+                their YouTube income for {INCOME_SHARE.years} years.
               </span>
             </label>
             {error && (

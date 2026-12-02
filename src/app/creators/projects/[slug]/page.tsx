@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adminClient } from "@/lib/supabase-admin";
+import { episodeDefs, makePlan } from "@/lib/creators/open-plan";
 import { sessionClient } from "@/lib/supabase-server";
 import LibraryHeader from "../../../library/header";
 import SignInForm from "../../start/sign-in-form";
@@ -34,6 +35,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     return { id: t.id as number, scene: t.scene as number, take: t.take as number, status: t.status as string, name: t.name as string, seconds: r.seconds ?? null, problems: r.problems ?? [], notes: r.notes ?? [] };
   });
   const scenes = (pj.presets?.segments ?? []).map((s) => s.title);
+  // Saathi's plan: episode by episode, the 24-hour lock, the 3 months.
+  const plan = isMine ? makePlan(episodeDefs(pj.presets, pj.minutes), mine!.claimed_at, mine!.episodes_sent ?? {}) : null;
   const g = genreOf(pj.genre);
 
   const head = (
@@ -82,6 +85,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             }}
             takes={takes}
             scenes={scenes}
+            plan={plan!}
+            welcomed={!!mine!.welcomed_at}
             head={head}
             prepared={<Prepared pj={pj} />}
           />

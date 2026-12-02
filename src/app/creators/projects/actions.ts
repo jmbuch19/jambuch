@@ -7,6 +7,9 @@ import { sendEmail } from "@/lib/email";
 import { signedPrivatePutUrl, uploadPrivate } from "@/lib/r2";
 import { STUDIO_FROM, STUDIO_SIGNATURE, alertTo, studioReplyTo } from "@/lib/creators/team";
 import { triggerTakeChecks } from "@/lib/creators/take-job";
+import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
+import { episodeDefs, episodeOfScene, makePlan } from "@/lib/creators/open-plan";
+import type { Presets } from "@/lib/creators/open-projects";
 import {
   CLAIM_DAYS,
   MAX_FILES,
@@ -81,9 +84,15 @@ export async function pickProject(slug: string, form: FormData): Promise<ActResu
     text: [
       `Dear ${firstName},`,
       "",
-      `${p.title} is yours. It's free, and the finished piece goes on our YouTube channel with your credit: "${creditLine(parts, firstName)}".`,
+      `Thank you for choosing ${p.title}. From today, you are its director.`,
       "",
-      `Please send your first part by ${until}. If nothing arrives in ${CLAIM_DAYS} days, the project goes back to the board for someone else. We'll remind you a few days before.`,
+      "What you can do: lend it your voice, tell it your way, take it into another language, or choose its music and pictures. Saathi guides you at every step, and tells you why.",
+      "",
+      `How long: it is made episode by episode, about ${OPEN_RULES.sessionHours} hours each, and you have up to ${OPEN_RULES.finishMonths} months. Please send your first part by ${until}; if nothing arrives in ${CLAIM_DAYS} days, the project goes back to the board for someone else.`,
+      "",
+      `What it costs you: nothing. What you get: your credit ("${creditLine(parts, firstName)}"), your own copy to share, a director's certificate, Saathi's report on your voice, a ₹${OPEN_REWARDS.voucherInr} voucher for a story of your own, and ${INCOME_SHARE.percent}% of the YouTube income for ${INCOME_SHARE.years} years.`,
+      "",
+      "The terms, in plain words: https://jambuch.in/creators/projects/terms",
       "",
       `Your project: https://jambuch.in/creators/projects/${p.slug}`,
       "",
@@ -150,7 +159,63 @@ const safeName = (n: string) => n.normalize("NFKD").replace(/[^\w.\-]+/g, "_").s
 
 // Step 1 of a recording upload: one short-lived PUT link per file, straight to the private bucket.
 // A scene has at most this many takes (the home PC's rule): we pick the best.
-const TAKES_PER_SCENE = 3;
+const TAKES_PER_SCENE = OPEN_RULES.takesPerScene;
+
+// Saathi's plan for this claim (episodes from the home PC's presets; the 24-hour lock).
+async function planFor(c: Claim) {
+  const { data: pj } = await adminClient().from("open_projects").select("presets, minutes").eq("id", c.project_id).single();
+  return makePlan(episodeDefs((pj?.presets ?? {}) as Presets, pj?.minutes ?? null), c.claimed_at, c.episodes_sent ?? {});
+}
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+
+// Why a scene can't be recorded now, in plain words (null: it can).
+async function episodeClosed(c: Claim, scene: number): Promise<string | null> {
+  const plan = await planFor(c);
+  const e = episodeOfScene(plan, scene);
+  if (!e) return "That scene isn’t part of this story.";
+  if (e.state === "sent") return `${e.title} is with our studio now. Thank you!`;
+  if (e.state === "locked") return `${e.title} opens on ${when(e.opensAt!)}, 24 hours after you sent the one before. Rest your voice till then.`;
+  if (e.state === "waiting") return `Please finish and send episode ${e.n - 1} first.`;
+  return null;
+}
+
+// The director sends an episode to the studio: each of its scenes has a take, none still being checked. The next
+// episode opens 24 hours later (the owner's daily rhythm; the studio makes it meanwhile).
+export async function sendEpisode(n: number): Promise<ActResult> {
+  const me = await writer();
+  if (!me) return { ok: false, error: "Please sign in first." };
+  const c = await liveClaim(me.id);
+  if (!c) return { ok: false, error: "You have no open project." };
+  const plan = await planFor(c);
+  const e = plan.episodes.find((x) => x.n === n);
+  if (!e || e.state !== "open") return { ok: false, error: "This episode can’t be sent now." };
+  const { data: takes } = await adminClient().from("open_project_takes").select("scene, status").eq("claim_id", c.id);
+  const mine = (takes ?? []).filter((t) => (e.scenes ? e.scenes.includes(t.scene as number) : true));
+  if (c.parts.includes("voice")) {
+    if (mine.some((t) => t.status === "checking")) return { ok: false, error: "Saathi is still listening to a take. Please wait a minute." };
+    const missing = (e.scenes ?? []).filter((s) => !mine.some((t) => t.scene === s));
+    if (missing.length) return { ok: false, error: `Scene${missing.length > 1 ? "s" : ""} ${missing.join(", ")} still need${missing.length > 1 ? "" : "s"} a recording.` };
+    if (!mine.length) return { ok: false, error: "Please record this episode first." };
+  }
+  const now = new Date().toISOString();
+  await adminClient()
+    .from("open_project_claims")
+    .update({ episodes_sent: { ...(c.episodes_sent ?? {}), [String(n)]: now }, last_activity_at: now, started_at: c.started_at ?? now })
+    .eq("id", c.id);
+  const studio = await alertTo("reviewer");
+  if (studio) await sendEmail({ to: studio, subject: `Open project: ${c.first_name} sent ${e.title}`, text: `${c.first_name} sent ${e.title} (${plan.episodes.length} in all).\nhttps://jambuch.in/admin/creators/projects` });
+  revalidatePath("/creators/projects", "layout");
+  return { ok: true };
+}
+
+// The welcome screen has been read.
+export async function welcomed(): Promise<ActResult> {
+  const me = await writer();
+  if (!me) return { ok: false };
+  const c = await liveClaim(me.id);
+  if (c && !c.welcomed_at) await adminClient().from("open_project_claims").update({ welcomed_at: new Date().toISOString() }).eq("id", c.id);
+  return { ok: true };
+}
 
 async function takesOf(claimId: number, scene: number) {
   const { data } = await adminClient().from("open_project_takes").select("take").eq("claim_id", claimId).eq("scene", scene);
@@ -164,6 +229,8 @@ export async function recordingLinks(names: string[], scene: number): Promise<{ 
   const c = await liveClaim(me.id);
   if (!c || !c.parts.includes("voice")) return { ok: false, error: "Recordings are for a project you voice yourself." };
   if (!Number.isInteger(scene) || scene < 1 || scene > 60) return { ok: false, error: "Please choose the scene first." };
+  const closed = await episodeClosed(c, scene);
+  if (closed) return { ok: false, error: closed };
   const files = names.map(String).filter((n) => AUDIO.test(n));
   if (!files.length) return { ok: false, error: "Please choose audio files (mp3, m4a, wav, ogg…)." };
   const have = (await takesOf(c.id, scene)).length;
