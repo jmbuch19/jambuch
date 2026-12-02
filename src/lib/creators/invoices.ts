@@ -30,7 +30,9 @@ const pdfKey = (type: "invoice" | "credit_note", number: string) =>
   `invoices/${type === "invoice" ? "tax-invoices" : "credit-notes"}/${number.replace(/\//g, "_")}.pdf`;
 
 function description(make: unknown, kind: string, ref: string) {
-  const what = make === "audio" ? "audio narration" : "audio narration and illustrated video";
+  // What was ordered, as the writer chose it (owner's check of invoice SS/2026-27/0001: a "single image" order is
+  // not an illustrated video).
+  const what = make === "audio" ? "audio narration" : make === "single" ? "audio narration with one picture" : "audio narration and illustrated video";
   return `Studio Saathi - ${what}, order #${ref}: ${PAY_WORDS[kind] ?? kind}`;
 }
 
