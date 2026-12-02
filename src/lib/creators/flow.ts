@@ -8,6 +8,7 @@ import { inputFrom, isDirected, mergePricing, quote, secondLanguageOf, storedPri
 import { usdInr } from "@/lib/fx";
 import { onlyVocabulary } from "./vocabulary";
 import { TERMS_VERSION } from "./terms";
+import { CARD_BY_ID } from "./genre-cards";
 
 // Server side of the question flow (docs/CREATORS_QUESTION_FLOW.md): settings, the
 // per-draft Claude budget, the plain summaries Claude reads, the quote, the style tags
@@ -158,6 +159,7 @@ export function choicesText(a: Answers, ctx: Ctx) {
   const v = (k: string) => (a[k] ?? preset[k]) as string | string[] | undefined;
   const lines = [
     `Story language: ${ctx.storyLang ?? a.lang}; about ${Math.round(narrationMinutes(ctx.storyChars, ctx.storyLang))} minutes to narrate (${ctx.storyChars} characters)`,
+    a.genre ? `Genre card: ${CARD_BY_ID[String(a.genre)]?.title.en ?? a.genre}${CARD_BY_ID[String(a.genre)]?.engine ? ` (engine genre: ${CARD_BY_ID[String(a.genre)]?.engine})` : " (Saathi decides from the reading)"}` : "",
     `Wants: ${lab("make", v("make"))}`,
     `Origin: ${lab("origin", v("origin"))}`,
     `For: ${lab("purpose", v("purpose")) || "not said"}`,

@@ -34,6 +34,7 @@ import { CLEAR, PERMISSION_TICK, fixNext, permissionDeclared } from "@/lib/creat
 import h from "../../home.module.css";
 import c from "../creators.module.css";
 import Working from "./working";
+import { GENRE_CARDS, cardDescription } from "@/lib/creators/genre-cards";
 
 // Words on the special screens (Gujarati and Hindi: drafts for the admin to check). The team
 // voice: "we / our / us", never a person's name.
@@ -553,6 +554,45 @@ function FixStory({
     </div>
   );
 }
+
+// ---------------------------------------------------------------- 0.1 genre cards
+
+// The kind of story (owner, 1 Dec 2026): a card per genre, each with the engine's own description and what Saathi
+// starts with. "Begin your creation" saves the genre and pre-fills only the choices not yet made; every one stays
+// changeable later, and Saathi still reads the story and says so if it reads differently.
+export function GenreCards({ lang, answers, onDone }: StepProps) {
+  return (
+    <>
+      <div className={c.genreCards}>
+        {GENRE_CARDS.map((card) => {
+          const on = answers.genre === card.id;
+          const begin = () => {
+            const patch: Answers = { genre: card.id };
+            for (const [k, v] of Object.entries(card.preset)) if (answers[k] === undefined) patch[k] = v;
+            onDone(patch);
+          };
+          return (
+            <div key={card.id} className={`${c.genreCard} ${on ? c.genreOn : ""}`} style={{ "--gc": card.colour[0], "--gc-tint": card.colour[1] } as React.CSSProperties}>
+              <b>{card.title[lang]}</b>
+              <span className={c.optHint}>{cardDescription(card, lang)}</span>
+              {card.saathi && <span className={c.genreSaathi}>{card.saathi[lang]}</span>}
+              <button type="button" className={c.genreBegin} onClick={begin}>
+                {t(BEGIN, lang)}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <p className={c.formNote}>{t(CARD_NOTE, lang)}</p>
+    </>
+  );
+}
+const BEGIN: L = { en: "Begin your creation", gu: "તમારું સર્જન શરૂ કરો", hi: "अपना सृजन शुरू करें" };
+const CARD_NOTE: L = {
+  en: "The card only sets the starting choices; you can change each one later. Saathi still reads your story, and tells you if it reads differently.",
+  gu: "કાર્ડ ફક્ત શરૂઆતની પસંદગી નક્કી કરે છે; દરેક પછી બદલી શકો. સાથી તમારી વાર્તા વાંચે જ છે, અને જુદી લાગે તો તમને કહે છે.",
+  hi: "कार्ड सिर्फ़ शुरुआती चुनाव तय करता है; हर एक बाद में बदल सकते हैं। साथी आपकी कहानी पढ़ता ही है, और अलग लगे तो आपको बताता है।",
+};
 
 // ---------------------------------------------------------------- 3.1 finish level
 

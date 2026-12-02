@@ -1,6 +1,6 @@
 # Creator's Space — progress
 
-## 1 Dec 2026 (late night) — GST invoices for Studio Saathi (local branch `gst-invoices`, NOT committed)
+## 1 Dec 2026 (late night) — GST invoices for Studio Saathi (merged to main 2 Dec 2026)
 
 Registered for GST as Digital Director (GSTIN 24AFAPB4568B1Z3, from 1 Dec 2026). Owner's decisions: prices include
 GST and the formula adds it (so cost is still covered); a tax invoice per payment (CA to confirm); TEST series for
@@ -23,6 +23,24 @@ Razorpay test keys; invoice at the one confirmed-paid moment (checkout or webhoo
 - Tests: 36 logic checks and 19 database checks (migration in an in-memory Postgres), all passing.
 - **Not yet:** end-to-end in Razorpay test mode (needs the migration run and a preview); an invoice for a payment the
   admin marks "received" by hand (no Razorpay row).
+
+## 1 Dec 2026 (late night) — genre cards at the start (merged to main 2 Dec 2026)
+
+Owner's idea: preset cards when the writer starts with Saathi, each with a few lines about the genre and a "Begin
+your creation" button; then the usual questions.
+- **13 cards** (`src/lib/creators/genre-cards.ts`), shown right after the language choice: Fun and humour, Satire,
+  Life stories and memories, Religious and devotional, Folk tales and mythology, Children's stories, Suspense and
+  thriller, Crime stories, Education, Edutainment, Information, "My story will have all moods", "I'm not sure. Let my
+  Saathi decide" (the owner's "Random").
+- **Each card is one of the engine's genres:** the first line is the engine's own description (`labels.json`); the
+  choice goes to the engine's intake as `genres.primary`. Crime → mystery, Life → biographical; Information →
+  educational until the engine has its own (asked of the home PC). "All moods" → `mixed_ok`; "Not sure" → the reading
+  decides.
+- **Presets:** the card fills only choices not yet made (feel, delivery, sound; devotional music; children's
+  audience); every one stays changeable. Saathi still reads the story: if it reads differently, the engine's own
+  "primary-differs" question asks the writer which should lead (keep my card / tell it as the reading says).
+- The plan's summary shows the card. Typecheck and lint clean; all 13 cards give an intake valid against the
+  engine's schema; the "tell it as the reading says" answer switches the genre.
 
 ## 1 Dec 2026 (night) — short-story pricing, the double name, the sample's cost (branch `fix-byline`)
 
