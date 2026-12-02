@@ -149,7 +149,7 @@ export default async function CreatorsPage() {
               <h3>Studio-made</h3>
               <p>
                 Our automatic studio makes your story from your plan, and our team checks it. The fastest way, and the
-                sample is ₹499.
+                sample is ₹499, or half the price if that is less.
               </p>
             </article>
             <article className={c.card}>

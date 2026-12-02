@@ -318,7 +318,9 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
   const launch = launchPeriod && !missed;
   let price = launch ? toolCost + addons + overhead : regularBeforeFee;
   price = grossUp(price, s);
-  price = Math.max(price, shortMinimum ?? (launch ? s.launch.minimum_inr : s.minimum_inr));
+  // During the launch only the launch minimum applies (owner, 2 Dec 2026: "forget the profit or my time till March
+  // 2027"): the price is the cost, never a fixed minimum above it.
+  price = Math.max(price, launch ? s.launch.minimum_inr : (shortMinimum ?? s.minimum_inr));
   // "Rounded up to ₹99": up to the next price ending in 99 (₹999, ₹1,099, ₹2,799), so the
   // ₹999 minimum stays ₹999. round_to = 99 → steps of 100 ending in 99.
   const step = s.round_to + 1;

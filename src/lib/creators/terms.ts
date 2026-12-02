@@ -28,7 +28,10 @@
 // Such a story is checked by a person, never refused for that reason alone (owner, 1 Dec 2026).
 // 2026-12-01.2: short stories (owner, 1 Dec 2026): the minimum is ₹499 under 2 minutes of narration; a very short
 // story's sample costs less (never more than half the price) and covers the first half, so there is no advance.
-export const TERMS_VERSION = "2026-12-01.3"; // .3: GST (prices include 18%), billing details, invoices and credit notes
+// 2026-12-01.3: GST (prices include 18%), billing details, invoices and credit notes.
+// 2026-12-02.1: launch price (owner, 2 Dec 2026): until 31 March 2027 a studio-made story costs our cost only, with
+// no fixed minimum above it.
+export const TERMS_VERSION = "2026-12-02.1";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;

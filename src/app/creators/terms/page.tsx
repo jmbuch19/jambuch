@@ -92,8 +92,10 @@ export default async function TermsPage() {
               number of new stories each week, so the start date shown may be later than today.
             </li>
             <li>
-              Every order starts with a 30–60 second sample (₹499; ₹999 with Varta Vishva Directors), made after you
-              approve your creative plan: watermarked, in the story’s first language. The minimum order is ₹999, or ₹499 for a story under 2 minutes of narration.
+              Every order starts with a 30–60 second sample (₹499, or half the price if that is less; ₹999 with Varta Vishva
+              Directors), made after you approve your creative plan: watermarked, in the story’s first language. The
+              minimum order is ₹999, or ₹499 for a story under 2 minutes of narration. Until 31 March 2027 (the launch
+              price), a studio-made story costs only what it costs us to make, including GST, with no minimum above that.
             </li>
             <li>
               A directed work carries the credit “Directed by (the director’s name), Varta Vishva Directors ·
