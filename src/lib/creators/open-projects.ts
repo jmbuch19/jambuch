@@ -61,7 +61,7 @@ export function rightsOf(pj: Pick<Project, "rights" | "presets" | "first_publish
   const died = Number(r.author_died ?? pj.rights?.author_died) || null;
   const year = Number(r.first_published_year ?? pj.rights?.first_published_year) || null;
   const url = typeof r.wikisource_url === "string" && /^https:\/\/[a-z-]+\.wikisource\.org\//.test(r.wikisource_url) ? r.wikisource_url : null;
-  return { died, year, firstPublished: r.first_published || pj.first_published, url, edition: r.edition || null, translator: r.translator || null };
+  return { died, year, firstPublished: r.first_published || pj.first_published, url, edition: r.edition || null, translator: r.translator || (typeof pj.rights?.translator === "string" ? pj.rights.translator : null) };
 }
 // A project may go on the board once the home PC has approved its groundwork.
 export const groundworkApproved = (pj: Pick<Project, "presets">) => pj.presets?.status === "approved" || pj.presets?.status === "listed";

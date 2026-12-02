@@ -109,7 +109,9 @@ function sideStatus(pj: Project, live: Claim | null, signedIn: boolean, mine: Cl
 function rightsLine(pj: Project) {
   const r = rightsOf(pj);
   if (!r.died || !r.year) return "Public domain in India and worldwide (checked by our studio before listing).";
-  const translator = r.translator ? `, the translator ${r.translator} before 1966,` : "";
+  // A named translator died before 1966; an unnamed one ("translated by various writers") counts 60 years from
+  // publication (home PC, 2 Dec 2026).
+  const translator = r.translator ? (/various|unnamed/i.test(r.translator) ? `, its translation (${r.translator}) is over 60 years old,` : `, the translator ${r.translator} before 1966,`) : "";
   return `Public domain: the author died in ${r.died}${translator} and this text was first published in ${r.year}, so it is free to use in India and worldwide.`;
 }
 

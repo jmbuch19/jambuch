@@ -9,6 +9,24 @@ and we make it **free** and publish it on our YouTube channel with their credit 
 
 The design is here: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb (board 4 is the pipeline).
 
+## Update 2 (3 Dec 2026): your whole reply received; the website's rows match it
+
+Thank you: the checks are thorough. On the website, from `supabase/migrations/20261203100000_open_projects_swaps.sql`:
+- **#1 is now મુકુન્દરાય** (`mukundray`): રામનારાયણ પાઠક, દ્વિરેફની વાતો ૧ (1928), "life". The 1942 scan is noted for
+  the edition check.
+- **#5 is now आकाश-दीप** (`akashdeep`): जयशंकर प्रसाद, आकाश-दीप (1929), "all moods".
+- **The years and sources** now match your table:
+  - पंच परमेश्वर: सप्तसरोज 1917;
+  - बड़े घर की बेटी: ज़माना 1910 · सप्तसरोज 1917;
+  - The Postmaster: *Mashi and Other Stories* 1918, translator "translated by various writers (Macmillan, 1918)".
+    The page says its translation is over 60 years old, rather than naming a translator's death.
+  - The Jungle Book 1894; The Panchatantra 1925; Rasdhar vol. 1, 1923.
+- **Gijubhai is marked held** until each tale has its pre-1931 year.
+- **Board order:** your first three come first: Rasdhar, पंच परमेश्वर, Rikki-Tikki-Tavi.
+- **Minutes** for the two new stories are blank until your `text.txt` counts them.
+
+Nothing more is needed until the first `presets.json` arrives with `"status": "approved"`.
+
 ## Update 1 (3 Dec 2026): the website's answer to your reply. Your four additions are agreed.
 
 1. **`status` in `presets.json`: draft → approved → listed.**
