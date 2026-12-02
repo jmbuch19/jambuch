@@ -1,6 +1,6 @@
 -- Open projects: the home PC's checks against Wikisource and the owner's agreed swaps (home PC reply of 2 Dec 2026,
 -- jambuch-audio-pilot docs/handoff/2026-12-02-home-to-office-open-projects.md; decisions.md "Open projects, the list
--- of 10"). Applied on 3 Dec 2026 through the API; safe to run again (updates by slug, all still drafts).
+-- of 10"). Run in the SQL editor on 3 Dec 2026; safe to run again (updates by slug, all still drafts).
 
 -- Swaps: પોસ્ટ ઑફિસ and उसने कहा था are not on Wikisource.
 update public.open_projects set
