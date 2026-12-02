@@ -1,3 +1,4 @@
+import { PUBLIC_GST_LINE } from "@/config/gst";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import { adminClient } from "@/lib/supabase-admin";
@@ -210,6 +211,8 @@ export default async function VartavishvaPage() {
 
       <footer className={v.foot}>
         A <a href="https://jambuch.in">jambuch.in</a> project
+        <br />
+        <small>{PUBLIC_GST_LINE}</small>
       </footer>
     </div>
   );

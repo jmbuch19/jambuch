@@ -54,6 +54,18 @@ export default async function StartPage() {
         .limit(10)
     : { data: null };
 
+  // The writer's GST invoices and credit notes (their own rows only, by the database's policy).
+  const [{ data: invoices }, { data: creditNotes }] = user
+    ? await Promise.all([
+        db.from("creator_invoices").select("id, number, invoice_date, total_paise, order_ref").order("issued_at", { ascending: false }).limit(30),
+        db.from("creator_credit_notes").select("id, number, note_date, total_paise").order("issued_at", { ascending: false }).limit(30),
+      ])
+    : [{ data: null }, { data: null }];
+  const docs = [
+    ...(invoices ?? []).map((x) => ({ key: `i${x.id}`, href: `/api/creators/invoice/invoice/${x.id}`, label: `Tax invoice ${x.number}`, date: x.invoice_date as string, paise: x.total_paise as number })),
+    ...(creditNotes ?? []).map((x) => ({ key: `c${x.id}`, href: `/api/creators/invoice/credit_note/${x.id}`, label: `Credit note ${x.number}`, date: x.note_date as string, paise: x.total_paise as number })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
   // The writer's open draft, if any, is continued where they left off: the one touched last, so a
   // request the reviewer has just let continue opens even if the writer started a newer one while
   // waiting (owner's live test, 1 Dec 2026).
@@ -169,6 +181,20 @@ export default async function StartPage() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {docs.length > 0 && (
+            <details className={c.small}>
+              <summary>Your invoices ({docs.length})</summary>
+              <ul>
+                {docs.map((d) => (
+                  <li key={d.key}>
+                    <a href={d.href}>{d.label}</a> · {new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · ₹
+                    {(d.paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
 
           <Flow key={initial?.id ?? (user ? "signed-in" : "new")} signedIn={!!user} initial={initial} voiceNotes={settings.voice_notes} addonPrices={pricing.addons_inr} />

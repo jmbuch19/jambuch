@@ -10,7 +10,10 @@
 //               + effects + other) × retry buffer
 //   overhead  = fixed monthly costs (Vercel, the Claude plan's share…) ÷ expected orders a month
 //   price     = 2 × tool_cost + review (or director) hours × ₹/hour + add-ons + overhead
-//             ÷ (1 − gateway fee), at least the minimum, rounded UP to ₹99
+//             ÷ (1 ÷ 1.18 − gateway fee), at least the minimum, rounded UP to ₹99
+//   The shown price INCLUDES 18% GST (src/config/gst.ts; registered 1 Dec 2026): what is left after the GST inside
+//   the price and the gateway fee on the whole price still covers the cost. The minimums (₹999, ₹499) are shown
+//   prices, so they include GST too.
 //   sample    = ₹499 (setting), paid after the plan is approved, counted toward the advance:
 //   advance   = 50% − sample fee, final = the rest; sample + advance + final = price
 //   (owner's decision, 25 Nov 2026: paid sample, deducted from the full price).
@@ -18,6 +21,7 @@
 //   audio, 4 h video, 5 h Premium video, scaled by length), the director's extra retakes
 //   (voice 1.5×, paintings 1.3× per still), and a ₹999 sample.
 
+import { GST_RATE, PRICES_INCLUDE_GST } from "@/config/gst";
 import type { Answers } from "./questions";
 import { LEVEL_PRESETS } from "./questions";
 
@@ -193,7 +197,7 @@ export type Breakdown = {
   minutes: number;
   stills: number;
   credits: { narration: number; paintings: number; motion: number; music: number; effects: number; shorts: number };
-  inr: { narration: number; images: number; claude: number; render: number; music_effects: number; other: number; buffered: number; tool_cost: number; review: number; addons: number; overhead: number; gateway_fee: number; left_for_you: number };
+  inr: { narration: number; images: number; claude: number; render: number; music_effects: number; other: number; buffered: number; tool_cost: number; review: number; addons: number; overhead: number; gst: number; gateway_fee: number; left_for_you: number };
   claude_usd: number;
   review_hours: number;
   fx: FxUsed;
@@ -211,6 +215,10 @@ export type Price = {
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // Fixed running costs per month, in rupees at the day's rate (dollar costs include the card markup).
+// The price that, after the GST inside it and the gateway fee on all of it, leaves `net` (owner, 1 Dec 2026).
+const GST_FACTOR = PRICES_INCLUDE_GST ? 1 + GST_RATE / 100 : 1;
+const grossUp = (net: number, s: Pick<PricingSettings, "gateway_fee_rate">) => net / (1 / GST_FACTOR - s.gateway_fee_rate);
+
 export function fixedPerMonth(s: PricingSettings) {
   return (s.fixed_costs ?? []).reduce((sum, c) => {
     const amount = Number(c.amount) || 0;
@@ -309,7 +317,7 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
       : (i.launchBlocked ?? null);
   const launch = launchPeriod && !missed;
   let price = launch ? toolCost + addons + overhead : regularBeforeFee;
-  price = price / (1 - s.gateway_fee_rate);
+  price = grossUp(price, s);
   price = Math.max(price, shortMinimum ?? (launch ? s.launch.minimum_inr : s.minimum_inr));
   // "Rounded up to ₹99": up to the next price ending in 99 (₹999, ₹1,099, ₹2,799), so the
   // ₹999 minimum stays ₹999. round_to = 99 → steps of 100 ending in 99.
@@ -317,7 +325,7 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
   const roundUp = (p: number) => Math.ceil((p + 1) / step) * step - 1;
   price = roundUp(price);
   // What this order will cost after the launch, shown honestly beside the launch price.
-  const regular = launch ? roundUp(Math.max(regularBeforeFee / (1 - s.gateway_fee_rate), shortMinimum ?? s.minimum_inr)) : null;
+  const regular = launch ? roundUp(Math.max(grossUp(regularBeforeFee, s), shortMinimum ?? s.minimum_inr)) : null;
   const advance = Math.round(price / 2);
 
   return {
@@ -342,10 +350,11 @@ export function priceOne(i: PriceInput, s: PricingSettings, cp: ClaudePrices | n
         review: r2(launch ? 0 : hours * s.hourly_inr), // not charged during the launch
         addons,
         overhead: r2(overhead),
+        gst: r2(price - price / GST_FACTOR),
         gateway_fee: r2(price * s.gateway_fee_rate),
         // What remains after tools, the gateway fee and the fixed-cost share: the reviewer's or
-        // director's time plus margin, before GST and income tax.
-        left_for_you: r2(price * (1 - s.gateway_fee_rate) - toolCost - overhead),
+        // director's time plus margin, after GST, before income tax.
+        left_for_you: r2(price / GST_FACTOR - price * s.gateway_fee_rate - toolCost - overhead),
       },
       claude_usd: r2(claudeUsd),
       review_hours: r2(hours),

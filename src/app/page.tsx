@@ -1,3 +1,4 @@
+import { PUBLIC_GST_LINE } from "@/config/gst";
 import type { ReactNode } from "react";
 import { loadHome, type HomeContent, type Project } from "@/lib/content";
 import { loadGuestDesk } from "@/lib/guest-desk";
@@ -550,6 +551,9 @@ function Footer({ t, g }: { t: (key: string) => string; g: (key: string) => stri
       <div className={s.footerInner}>
         <span>
           <span className={s.footerName}>jambuch.in</span> · Ahmedabad
+          {/* The GST registration (src/config/gst.ts); the full address is on invoices only. */}
+          <br />
+          <small>{PUBLIC_GST_LINE}</small>
         </span>
         <div className={s.footerLinks}>
           {youtube && (

@@ -1,5 +1,29 @@
 # Creator's Space — progress
 
+## 1 Dec 2026 (late night) — GST invoices for Studio Saathi (local branch `gst-invoices`, NOT committed)
+
+Registered for GST as Digital Director (GSTIN 24AFAPB4568B1Z3, from 1 Dec 2026). Owner's decisions: prices include
+GST and the formula adds it (so cost is still covered); a tax invoice per payment (CA to confirm); TEST series for
+Razorpay test keys; invoice at the one confirmed-paid moment (checkout or webhook, whichever first).
+- **One config:** `src/config/gst.ts` (supplier, 18%, prices include GST, SAC = TODO for the CA, LUT = none, SS/SSCN).
+- **Prices:** shown price = net ÷ (1 ÷ 1.18 − gateway fee); minimums (₹999, ₹499) are shown prices. Above the
+  minimum, prices rise about 18.5%. "Price includes 18% GST" next to prices; FAQ corrected (was "added on top").
+- **Billing** before the first payment (name, state, GSTIN with checksum and state match, address with GSTIN or
+  above ₹50,000; English letters). Checked again on the server before Razorpay.
+- **Invoices / credit notes:** migration `20261202000000_creator_gst_invoices.sql` (run in the SQL editor before
+  deploying). Numbered in one locked transaction (no gaps), one per payment / refund, frozen once issued, kept when a
+  request or account is deleted. `SS/2026-27/0001`; credit notes `SSCN/26-27/0001` (16-character limit). PDF
+  (pdf-lib, Helvetica) in the private bucket under `invoices/`, emailed, downloadable on the writer's page and admin.
+  Daily job completes anything missed. Each payment records live/test keys (`creator_payments.live`).
+- **Admin:** /admin/creators/invoices (month filter, test toggle, Nil return, LUT and SAC banners, GST returns CSV:
+  B2B, B2CL, B2CS, exports, CDNR/CDNUR, SAC summary, documents issued, 3B 3.1/3.2). Finance profit now leaves out GST.
+- **Public:** footer of jambuch.in and vartavishva.in: "Digital Director · GSTIN … · Ahmedabad, Gujarat". Terms:
+  GST, billing, invoices, credit notes (TERMS_VERSION 2026-12-01.3). Terms/privacy name Studio Saathi, a service of
+  Digital Director (from the config; the admin legal setting keeps only the contact email).
+- Tests: 36 logic checks and 19 database checks (migration in an in-memory Postgres), all passing.
+- **Not yet:** end-to-end in Razorpay test mode (needs the migration run and a preview); an invoice for a payment the
+  admin marks "received" by hand (no Razorpay row).
+
 ## 1 Dec 2026 (night) — short-story pricing, the double name, the sample's cost (branch `fix-byline`)
 
 Owner's live test: a 761-character (1-minute) piece quoted ₹1,799 ("too steep"); the sample read the writer's name

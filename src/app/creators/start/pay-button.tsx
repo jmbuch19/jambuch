@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { confirmPayment, startPayment, type PayKind } from "./pay-actions";
+import { confirmPayment, getBilling, startPayment, type PayKind } from "./pay-actions";
+import BillingForm from "./billing-form";
+import type { Billing } from "@/lib/creators/billing";
+import { stateName } from "@/lib/gst";
+import { GST_RATE } from "@/config/gst";
 import h from "../../home.module.css";
 import c from "../creators.module.css";
 
@@ -33,6 +37,15 @@ export default function PayButton({ id, kind, amount, label }: { id: string; kin
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [paid, setPaid] = useState(false);
+  // The billing details for the GST invoice: asked before the first payment, shown (and changeable) before the next.
+  const [billing, setBilling] = useState<{ billing: Billing; total: number } | null>(null);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    getBilling(id).then((b) => {
+      setBilling(b);
+      if (b && !b.billing.state) setEditing(true);
+    });
+  }, [id]);
 
   async function pay() {
     setBusy(true);
@@ -40,6 +53,7 @@ export default function PayButton({ id, kind, amount, label }: { id: string; kin
     const co = await startPayment(id, kind);
     if ("error" in co) {
       setBusy(false);
+      if (co.needBilling) setEditing(true);
       return setMessage(co.error);
     }
     if (!(await loadCheckout()) || !window.Razorpay) {
@@ -71,14 +85,38 @@ export default function PayButton({ id, kind, amount, label }: { id: string; kin
 
   if (paid)
     return <b>{kind === "sample" ? "Paid. Thank you: your sample is being made, and we’ll email you when it is ready." : "Advance paid. Thank you: work on your story begins."}</b>;
+  if (editing && billing)
+    return (
+      <BillingForm
+        id={id}
+        initial={billing.billing}
+        total={billing.total}
+        onCancel={billing.billing.state ? () => setEditing(false) : undefined}
+        onSaved={(b) => {
+          setBilling({ ...billing, billing: b });
+          setEditing(false);
+          setMessage("");
+        }}
+      />
+    );
   return (
     <span className={c.inlineForm}>
+      {billing?.billing.state && (
+        <span className={c.formNote}>
+          Invoice to {billing.billing.name}, {stateName(billing.billing.state)}
+          {billing.billing.gstin ? ` (GSTIN ${billing.billing.gstin})` : ""} ·{" "}
+          <button type="button" className={c.linkButton} onClick={() => setEditing(true)}>
+            change
+          </button>
+        </span>
+      )}
       <button type="button" className={h.ideaSend} onClick={pay} disabled={busy}>
         {busy
           ? "Opening payment…"
           : (label ??
             (kind === "sample" ? `Pay ₹${amount.toLocaleString("en-IN")} for my sample` : `Approve the sample and pay the advance (₹${amount.toLocaleString("en-IN")})`))}
       </button>
+      <span className={c.formNote}>Price includes {GST_RATE}% GST. A tax invoice is emailed after payment.</span>
       {message && (
         <span className={h.ideaError} role="alert">
           {message}

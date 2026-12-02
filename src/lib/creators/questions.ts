@@ -16,6 +16,7 @@
 // Gujarati and Hindi are first drafts: the admin checks every line before launch.
 
 import { VOCABULARY } from "./vocabulary";
+import { GST_RATE } from "@/config/gst";
 
 export type Lang = "en" | "gu" | "hi";
 export type L = Record<Lang, string>;
@@ -805,6 +806,12 @@ export const UI: Record<string, L> = {
   working: { en: "Reading your story…", gu: "તમારી વાર્તા વાંચીએ છીએ…", hi: "आपकी कहानी पढ़ रहे हैं…" },
   startOver: { en: "Start again", gu: "ફરી શરૂ કરો", hi: "फिर से शुरू करें" },
   typicalPrice: { en: "Typical price", gu: "સામાન્ય કિંમત", hi: "सामान्य कीमत" },
+  // Next to every price (GST registered 1 Dec 2026; the rate is in src/config/gst.ts).
+  gstNote: {
+    en: `Price includes ${GST_RATE}% GST.`,
+    gu: `કિંમતમાં ${GST_RATE}% GST સામેલ છે.`,
+    hi: `कीमत में ${GST_RATE}% GST शामिल है।`,
+  },
   rangeNote: {
     en: "A range only, not a quote. Your fixed price comes with your plan, before anything is made. The 30–60 second sample of your story costs ₹499 (₹999 with Varta Vishva Directors), taken off the full price if you go ahead.",
     gu: "ફક્ત અંદાજ, ભાવપત્રક નહીં. તમારી નક્કી કિંમત પ્લાન સાથે આવશે, કંઈ પણ બને તે પહેલાં. તમારી વાર્તાના 30–60 સેકન્ડના સેમ્પલના ₹499 (વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999); આગળ વધો તો પૂરી કિંમતમાંથી બાદ થાય છે.",

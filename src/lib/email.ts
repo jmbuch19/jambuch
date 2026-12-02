@@ -49,6 +49,8 @@ export async function sendEmail(msg: {
   text: string;
   from?: string;
   replyTo?: string;
+  // Files sent with the email (an invoice PDF): bytes, sent base64 as Resend expects.
+  attachments?: { filename: string; content: Uint8Array }[];
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
@@ -65,8 +67,9 @@ export async function sendEmail(msg: {
         subject: msg.subject.replace(/[\r\n]+/g, " ").slice(0, 150),
         text: msg.text,
         ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+        ...(msg.attachments?.length ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64") })) } : {}),
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(msg.attachments?.length ? 20_000 : 10_000),
     });
     if (!res.ok) {
       console.error("email failed:", res.status, await res.text());

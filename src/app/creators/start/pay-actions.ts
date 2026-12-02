@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { sessionClient } from "@/lib/supabase-server";
 import { adminClient } from "@/lib/supabase-admin";
 import { flowSettings } from "@/lib/creators/flow";
-import { createOrder, paymentSignatureValid, razorpayKeyId, razorpayReady } from "@/lib/creators/razorpay";
+import { createOrder, isLiveKey, paymentSignatureValid, razorpayKeyId, razorpayReady } from "@/lib/creators/razorpay";
 import { paymentPaid } from "@/lib/creators/orders";
 import type { Quote } from "@/lib/creators/pricing";
+import { checkBilling, type Billing } from "@/lib/creators/billing";
 
 // Payments a writer makes (brief §1, §4; owner's decision, 25 Nov 2026):
 //   sample   ₹499 after the plan is approved → the sample is made automatically
@@ -21,7 +22,7 @@ async function signedInUser() {
 }
 
 export type PayKind = "sample" | "advance";
-export type Checkout = { key: string; orderId: string; amount: number; name: string; email: string; contact: string; description: string } | { error: string };
+export type Checkout = { key: string; orderId: string; amount: number; name: string; email: string; contact: string; description: string } | { error: string; needBilling?: boolean };
 
 const NEEDS: Record<PayKind, { state: string; sample?: string; error: string }> = {
   sample: { state: "sample_due", error: "The sample is paid for after you approve your plan." },
@@ -38,13 +39,15 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
   const db = adminClient();
   const { data: r } = await db
     .from("creator_requests")
-    .select("id, user_id, state, sample_state, quote, name, email, whatsapp")
+    .select("id, user_id, state, sample_state, quote, name, email, whatsapp, billing")
     .eq("id", requestId)
     .maybeSingle();
   if (!r || r.user_id !== user.id) return { error: "This request isn’t yours." };
   const need = NEEDS[kind];
   if (r.state !== need.state || (need.sample && r.sample_state !== need.sample)) return { error: need.error };
   const quote = r.quote as Quote | null;
+  // The GST invoice needs the billing details first (owner, 1 Dec 2026); checked again here, never trusted from the form.
+  if (!checkBilling((r.billing ?? {}) as Partial<Billing>, quote?.total ?? 0).ok) return { error: "Please give the billing details for your invoice first.", needBilling: true };
   const rupees = kind === "sample" ? quote?.sample : quote?.advance;
   if (!rupees) return { error: "Your quote is missing. Please reply to the studio’s email." };
   const amountPaise = Math.round(rupees * 100);
@@ -75,7 +78,7 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
     }
     const { error } = await db
       .from("creator_payments")
-      .insert({ request_id: requestId, user_id: user.id, kind, amount_paise: amountPaise, razorpay_order_id: orderId });
+      .insert({ request_id: requestId, user_id: user.id, kind, amount_paise: amountPaise, razorpay_order_id: orderId, live: isLiveKey() });
     if (error) return { error: "Something went wrong on our side. Please try again." };
   }
 
@@ -106,4 +109,29 @@ export async function confirmPayment(orderId: string, paymentId: string, signatu
     console.error("creators: payment confirm failed", orderId, e instanceof Error ? e.message : e);
     return { ok: false, error: "We couldn’t confirm the payment just now. If money was taken, Razorpay confirms it to us within minutes and we’ll email you." };
   }
+}
+
+// The billing details for the GST invoice: shown before each payment, saved on the request. Each invoice keeps the
+// details as they were when it was issued.
+async function ownRequest(requestId: string) {
+  const user = await signedInUser();
+  if (!user) return null;
+  const { data: r } = await adminClient().from("creator_requests").select("id, user_id, name, billing, quote").eq("id", requestId).maybeSingle();
+  return r && r.user_id === user.id ? r : null;
+}
+
+export async function getBilling(requestId: string): Promise<{ billing: Billing; total: number } | null> {
+  const r = await ownRequest(requestId);
+  if (!r) return null;
+  const b = (r.billing ?? {}) as Partial<Billing>;
+  return { billing: { name: b.name ?? r.name ?? "", state: b.state ?? "", address: b.address ?? "", gstin: b.gstin ?? "" }, total: (r.quote as Quote | null)?.total ?? 0 };
+}
+
+export async function saveBilling(requestId: string, form: Partial<Billing>): Promise<{ ok: true } | { ok: false; errors: Partial<Record<keyof Billing, string>> }> {
+  const r = await ownRequest(requestId);
+  if (!r) return { ok: false, errors: { name: "Please sign in again." } };
+  const c = checkBilling(form, (r.quote as Quote | null)?.total ?? 0);
+  if (!c.ok) return c;
+  const { error } = await adminClient().from("creator_requests").update({ billing: c.billing, updated_at: new Date().toISOString() }).eq("id", requestId);
+  return error ? { ok: false, errors: { name: "Couldn’t save just now. Please try again." } } : { ok: true };
 }

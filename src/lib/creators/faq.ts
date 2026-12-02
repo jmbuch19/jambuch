@@ -1,3 +1,5 @@
+import { PRICES_INCLUDE_GST } from "@/config/gst";
+
 // The writers' FAQ (/creators/faq), from docs/CREATORS_FAQ.md with the owner's corrections of
 // 26 Nov 2026. Rules:
 //  - The FAQ only promises what is live: every answer about a feature (voice notes, level
@@ -415,7 +417,8 @@ export function faqSections(c: FaqCtx): FaqSection[] {
             },
           ],
         },
-        ...(f.gst
+        // GST registered 1 Dec 2026: always shown now (prices include it).
+        ...(f.gst || PRICES_INCLUDE_GST
           ? [
               {
                 id: "gst",
@@ -423,9 +426,9 @@ export function faqSections(c: FaqCtx): FaqSection[] {
                 a: [
                   {
                     p: t(
-                      "GST at 18% is added to the price as shown in your quote, and you receive a proper GST invoice.",
-                      "તમારા ભાવમાં બતાવ્યા પ્રમાણે કિંમત પર 18% GST ઉમેરાય છે, અને તમને યોગ્ય GST ઇન્વૉઇસ મળે છે.",
-                      "आपकी कीमत में दिखाए अनुसार 18% GST जोड़ा जाता है, और आपको सही GST इनवॉइस मिलता है।",
+                      "Yes. Every price you see includes 18% GST; nothing is added at payment. For each payment you get a GST tax invoice by email, and you can download it from your page. A registered business can give its GSTIN before paying.",
+                      "હા. તમે જુઓ છો તે દરેક કિંમતમાં 18% GST સામેલ છે; પેમેન્ટ વખતે કંઈ ઉમેરાતું નથી. દરેક પેમેન્ટ માટે તમને ઇમેઇલથી GST ટૅક્સ ઇન્વૉઇસ મળે છે, અને તમારા પેજ પરથી ડાઉનલોડ પણ કરી શકો. રજિસ્ટર્ડ બિઝનેસ પેમેન્ટ પહેલાં પોતાનો GSTIN આપી શકે.",
+                      "हाँ। आपको दिखने वाली हर कीमत में 18% GST शामिल है; पेमेंट के समय कुछ नहीं जुड़ता। हर पेमेंट के लिए आपको ईमेल से GST टैक्स इनवॉइस मिलता है, और आप अपने पेज से डाउनलोड भी कर सकते हैं। रजिस्टर्ड बिज़नेस पेमेंट से पहले अपना GSTIN दे सकता है।",
                     ),
                   },
                 ],
@@ -1066,3 +1069,4 @@ export function faqSections(c: FaqCtx): FaqSection[] {
   ];
   return sections;
 }
+

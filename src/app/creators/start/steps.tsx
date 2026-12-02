@@ -238,7 +238,7 @@ export function PriceRange({ lang, answers, onDone }: StepProps) {
             </b>
           </p>
         )}
-        <p className={c.small}>{t(UI.rangeNote, lang)}</p>
+        <p className={c.small}>{t(UI.gstNote, lang)} {t(UI.rangeNote, lang)}</p>
       </div>
       <div className={c.nav}>
         <Next lang={lang} onClick={() => onDone()} />
@@ -586,7 +586,7 @@ export function LevelStep({ id, lang, answers, onDone }: StepProps) {
         ))}
       </div>
       {full && <p className={c.formNote}>{w("directedFrom", lang, { d: new Date(full).toLocaleDateString("en-IN", { day: "numeric", month: "long" }) })}</p>}
-      <p className={c.formNote}>{t(UI.rangeNote, lang)}</p>
+      <p className={c.formNote}>{t(UI.gstNote, lang)} {t(UI.rangeNote, lang)}</p>
     </>
   );
 }
@@ -1124,6 +1124,7 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
       <div className={c.priceBox}>
         <p>{w("price", lang)}</p>
         <p className={c.bigPrice}>{money(q.total)}</p>
+        <p className={c.small}>{t(UI.gstNote, lang)}</p>
         {/* An honest launch price: the real end date and the real price after it (owner, 1 Dec 2026). */}
         {q.launch && q.launch.regular > q.total && (
           <p className={c.small}>

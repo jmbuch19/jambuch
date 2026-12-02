@@ -50,6 +50,7 @@ export default async function CreatorRequestsPage() {
       <h1 className={a.title}>Creator’s Space requests</h1>
       <p className={a.mutedSmall}>
         <Link href="/admin/creators/finance">Finance and usage →</Link> ·{" "}
+        <Link href="/admin/creators/invoices">GST invoices and returns →</Link> ·{" "}
         <Link href="/admin/creators/agent">Production agent and engine test →</Link> ·{" "}
         <Link href="/admin/creators/team">Team, roles and legal entity →</Link>
       </p>

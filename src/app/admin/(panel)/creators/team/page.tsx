@@ -104,12 +104,13 @@ export default async function TeamPage() {
 
       <h2 className={a.gapTop}>Legal entity</h2>
       <p className={a.mutedSmall}>
-        Named on the terms, the privacy page and invoices; “we” in those texts means it. Add the GSTIN when it arrives;
-        later the One Person Company replaces the entity.
+        Named on the terms, the privacy page and invoices; “we” in those texts means it: <b>{legal.entity}</b>, GSTIN{" "}
+        {legal.gstin}. Since the GST registration (1 Dec 2026) the name and GSTIN come from <code>src/config/gst.ts</code>{" "}
+        (changed in code, with the invoice series); only the contact email below is kept here.
       </p>
       <form action={saveJsonSetting} className={a.form}>
         <input type="hidden" name="key" value="creators.legal" />
-        <textarea name="value" rows={7} defaultValue={JSON.stringify(legal, null, 2)} style={{ fontFamily: "monospace", fontSize: 13, width: "100%" }} />
+        <textarea name="value" rows={7} defaultValue={JSON.stringify({ contact_email: legal.contact_email }, null, 2)} style={{ fontFamily: "monospace", fontSize: 13, width: "100%" }} />
         <button type="submit" className={a.secondary}>
           Save legal entity
         </button>

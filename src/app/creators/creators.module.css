@@ -690,3 +690,23 @@
 .saathiSays p:last-of-type {
   margin-bottom: 0;
 }
+
+/* Billing details for the GST invoice, before a payment (1 Dec 2026). */
+.billing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.billing select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font: inherit;
+}

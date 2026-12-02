@@ -6,6 +6,7 @@ import { engineAnswers, engineIntake } from "./engine-bridge";
 import { flowSettings, orderPack } from "./flow";
 import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
+import { issueInvoice } from "./invoices";
 import { isDirected } from "./pricing";
 import type { Answers } from "./questions";
 import { STUDIO_CREDIT, STUDIO_FROM, STUDIO_SIGNATURE, alertTo, assignDirector, directedCredit, studioReplyTo, teamMembers } from "./team";
@@ -164,6 +165,8 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
 
   if (p.kind === "sample") await sampleFeeReceived(p.request_id);
   if (p.kind === "advance") await buildOrder(p.request_id);
+  // The GST invoice, now that the payment is confirmed (once per payment; the daily check completes a failure).
+  await issueInvoice(p.id).catch((e) => console.error("creators: invoice failed for payment", p.id, e instanceof Error ? e.message : e));
 
   const { data: r } = await db.from("creator_requests").select("id, name, email, language").eq("id", p.request_id).maybeSingle();
   if (r) {

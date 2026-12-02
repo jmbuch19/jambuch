@@ -70,6 +70,7 @@ export async function refund(o: {
       .from("creator_refunds")
       .update({ razorpay_refund_id: r.id, status: r.status === "processed" ? "processed" : "pending", processed_at: r.status === "processed" ? now() : null })
       .eq("id", row.id);
+    if (r.status === "processed") await creditNoteFor(row.id);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     await db.from("creator_refunds").update({ status: "failed", failure_reason: message.slice(0, 300) }).eq("id", row.id);
@@ -111,8 +112,16 @@ export async function refund(o: {
 
 // The webhook reports the outcome.
 export async function refundOutcome(razorpayRefundId: string, status: "processed" | "failed", reason?: string) {
-  await adminClient()
+  const { data } = await adminClient()
     .from("creator_refunds")
     .update({ status, processed_at: status === "processed" ? now() : null, failure_reason: reason?.slice(0, 300) ?? null })
-    .eq("razorpay_refund_id", razorpayRefundId);
+    .eq("razorpay_refund_id", razorpayRefundId)
+    .select("id");
+  // The GST credit note against the payment's invoice (once per refund).
+  if (status === "processed") for (const r of data ?? []) await creditNoteFor(r.id);
+}
+
+async function creditNoteFor(refundRowId: number) {
+  const { issueCreditNote } = await import("./invoices");
+  await issueCreditNote(refundRowId).catch((e) => console.error("creators: credit note failed for refund", refundRowId, e instanceof Error ? e.message : e));
 }

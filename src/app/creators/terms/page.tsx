@@ -110,6 +110,21 @@ export default async function TermsPage() {
               If you go ahead after the sample, the sample fee is deducted from the full price. Of the rest, about half is paid in
               advance and the remainder before the clean files are unlocked.
             </li>
+            <li>
+              <b>GST.</b> Every price shown includes GST at 18%. We are registered for GST in Gujarat (GSTIN{" "}
+              {legal.gstin}). Within Gujarat the tax is CGST 9% + SGST 9%; elsewhere in India it is IGST 18%. Until we file a
+              Letter of Undertaking, a customer outside India also pays IGST 18% inside the same price. The place of supply
+              is the billing state you give before paying.
+            </li>
+            <li>
+              Before your first payment you give your billing details: the name and state for the invoice, and your GSTIN if
+              you are a registered business (then also your address, as registered). An address is also needed for an order
+              above ₹50,000. You can change them before each payment.
+            </li>
+            <li>
+              For every payment you receive a GST tax invoice by email once the payment is confirmed. You can also download it
+              from your Creator’s Space page. An invoice, once issued, is never changed.
+            </li>
           </ul>
 
           <h2 id="refund">3. Refund policy</h2>
@@ -135,6 +150,11 @@ export default async function TermsPage() {
             <li>Nothing is charged for a story our checks or we refuse before the plan: payment starts only after you approve the plan.</li>
             <li>If a package is withdrawn because a provider changed or stopped, unused payments are refunded.</li>
             <li>Refunds go back through Razorpay to the original payment method.</li>
+            <li>
+              For every refund we issue a GST credit note against the original invoice, by email and on your page, once
+              Razorpay confirms the refund. A part refund gets a credit note for that part. A duplicate payment that is
+              refunded automatically gets no invoice and so needs no credit note.
+            </li>
           </ul>
 
           <h2>4. Your files and their deletion</h2>

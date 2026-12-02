@@ -10,6 +10,7 @@ import { triggerSampleJob } from "@/lib/creators/sample-job";
 import { isDirected } from "@/lib/creators/pricing";
 import type { Answers } from "@/lib/creators/questions";
 import { reconcilePayments, refundUndeliveredSamples } from "@/lib/creators/payment-checks";
+import { completeDocuments } from "@/lib/creators/invoices";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "@/lib/creators/team";
 
 // Creator's Space: request files whose time is up (brief §6B): 7 days after the sample was
@@ -179,6 +180,17 @@ export async function GET(request: Request) {
     purged.samples_refunded = await refundUndeliveredSamples();
   } catch (err) {
     failed.payments = err instanceof Error ? err.message : String(err);
+  }
+
+  // GST documents: an invoice or credit note missed, or a PDF or email that failed, is completed now.
+  try {
+    const docs = await completeDocuments();
+    purged.invoices_issued = docs.invoices;
+    purged.credit_notes_issued = docs.credit_notes;
+    purged.documents_redelivered = docs.redelivered;
+    purged.invoices_waiting_billing = docs.waiting_billing.length;
+  } catch (err) {
+    failed.invoices = err instanceof Error ? err.message : String(err);
   }
 
   // Paid samples not made yet (the daily cap was reached, or a start was missed): try again.

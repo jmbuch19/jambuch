@@ -4,6 +4,7 @@ import { claudePrices, pricingSettings, type CostLog } from "@/lib/creators/flow
 import type { Quote } from "@/lib/creators/pricing";
 import type { ProviderRate, RateChange } from "../rates-actions";
 import RatesForm from "./rates-form";
+import { GST_RATE, PRICES_INCLUDE_GST } from "@/config/gst";
 import a from "../../../admin.module.css";
 
 // Finance and usage, one row per creation (owner, 1 Dec 2026): who, what was used per provider (credits and tokens),
@@ -26,6 +27,7 @@ type Row = {
   sample_cost: Record<string, unknown> | null;
 };
 
+const gstIn = (inclusive: number) => (PRICES_INCLUDE_GST ? inclusive - inclusive / (1 + GST_RATE / 100) : 0);
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
 const num = (n: number) => Math.round(n).toLocaleString("en-IN");
@@ -85,8 +87,9 @@ export default async function FinancePage() {
     const paid = paidBy.get(r.id) ?? 0;
     const refunded = refundedBy.get(r.id) ?? 0;
     const received = paid - refunded;
-    const profitSoFar = received - actualUsd * rate - (received > 0 ? received * s.gateway_fee_rate : 0);
-    const expectedProfit = price ? price - estToolInr - overheadInr - feeInr : 0;
+    // The GST inside every price goes to the government (registered 1 Dec 2026), so it is never profit.
+    const profitSoFar = received - gstIn(received) - actualUsd * rate - (received > 0 ? received * s.gateway_fee_rate : 0);
+    const expectedProfit = price ? price - gstIn(price) - estToolInr - overheadInr - feeInr : 0;
     const a_ = (r.answers ?? {}) as Record<string, unknown>;
     const minutes = sum((e) => e.breakdown.minutes);
     return {
