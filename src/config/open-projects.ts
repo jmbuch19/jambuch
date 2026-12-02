@@ -33,3 +33,21 @@ export const INCOME_SHARE = {
   tdsPercentWithPan: null as number | null,
   tdsPercentWithoutPan: 20, // Income-tax Act s.206AA: 20% (or the section's rate, if higher) when no PAN is given
 };
+
+// The credits Open projects may use each month, out of the ElevenLabs plan (owner, 4 Dec 2026: guard the daily and
+// monthly limits). Each project sets aside its estimate (the home PC's presets.credit_estimate) when it is picked;
+// when a month is full, the project is made the next month, and the director is told which month.
+export const OPEN_POOL = {
+  monthlyCredits: 100_000, // about 4 projects a month under option A
+  defaultEstimate: 25_000, // when the home PC hasn't sent an estimate
+  overrunPercent: 15, // a project may use this much over its estimate before the owner is asked
+};
+
+// Fair shares between people (suggested 4 Dec 2026; change here).
+export const OPEN_PERSON = {
+  newProjectsPerMonth: 1, // free projects a person may pick in a calendar month (India time)
+  lapsesBeforePause: 2, // claims picked and never started, within lapseWindowDays…
+  lapseWindowDays: 90,
+  pauseDays: 60, // …mean a pause before picking again
+  checksPerDay: 20, // recordings Saathi checks for one person in a day
+};

@@ -1,5 +1,15 @@
 # Creator's Space — progress
 
+## 6 Dec 2026 — Open projects, part 3: the credits pool and the income share
+
+Pool: each pick sets aside presets.credit_estimate (default 25,000) in the first month with room in 100,000 a
+month; the director is told the studio month; admin enters actual use (overrun over 15% flagged). Per person: one
+new free project a month, a 60-day pause after 2 lapses in 90 days, 20 Saathi checks a day. Income: open_videos
+(every version, 3-year window), open_income (monthly, from YouTube Studio), open_payouts (quarterly statements,
+under ₹500 carried, TDS from config: held until the CA sets the rate; 20% without PAN), creator_payees (PAN and bank
+AES-256-GCM sealed with PAYEE_KEY; last digits only shown). Admin /admin/creators/income with the CA's TDS CSV;
+My projects shows statements and the PAN/bank form. Migration 20261206000000_open_income_and_pool.sql.
+
 ## 5 Dec 2026 — Open projects, part 2: what a director gets
 
 Published projects: the claim is published, a ₹500 voucher issued (creator_vouchers; redeeming at checkout not yet),

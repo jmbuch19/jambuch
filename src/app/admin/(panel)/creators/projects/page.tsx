@@ -56,7 +56,7 @@ export default async function OpenProjectsAdmin({ searchParams }: { searchParams
       <h1 className={a.title}>Open projects</h1>
       <p className={a.intro}>
         Free public-domain stories a writer picks and makes with us. Put a project on the board (“listed”) only when the home PC’s groundwork is
-        in: the text, the approved mood map, characters, pronunciation and picture style. <Link href="/creators/projects">See the board →</Link>
+        in: the text, the approved mood map, characters, pronunciation and picture style. <Link href="/creators/projects">See the board →</Link> · <Link href="/admin/creators/income">Credits and income →</Link>
       </p>
 
       {all.map((pj) => {

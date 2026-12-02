@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adminClient } from "@/lib/supabase-admin";
 import { episodeDefs, makePlan } from "@/lib/creators/open-plan";
+import { indiaMonth, monthName } from "@/lib/creators/open-pool";
 import { sessionClient } from "@/lib/supabase-server";
 import LibraryHeader from "../../../library/header";
 import SignInForm from "../../start/sign-in-form";
@@ -81,6 +82,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               showName: mine!.show_name,
               creditName: mine!.credit_name ?? "",
               directionNotes: mine!.direction_notes ?? "",
+              studioMonth: mine!.pool_month && mine!.pool_month > indiaMonth() ? monthName(mine!.pool_month) : null,
               sent: (mine!.sent ?? []).map((s) => ({ name: s.name, part: s.part, at: indiaDate(s.at), chars: s.chars ?? null })),
             }}
             takes={takes}

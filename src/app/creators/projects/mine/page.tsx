@@ -8,6 +8,10 @@ import { INCOME_SHARE, OPEN_REWARDS } from "@/config/open-projects";
 import { creditLine } from "@/lib/creators/open-parts";
 import { indiaDate, type Deliverable } from "@/lib/creators/open-projects";
 import ProfileForm from "./profile-form";
+import PayeeForm from "./payee-form";
+import { quarterName } from "@/lib/creators/income-share";
+
+const rs = (n: number | string) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 import p from "../projects.module.css";
 
 export const metadata: Metadata = { title: "My projects · Open projects · jambuch.in", robots: { index: false } };
@@ -46,7 +50,7 @@ export default async function MyProjects() {
     );
   }
   const db = adminClient();
-  const [{ data: claims }, { data: vouchers }, { data: profile }] = await Promise.all([
+  const [{ data: claims }, { data: vouchers }, { data: profile }, { data: payouts }, { data: payee }] = await Promise.all([
     db
       .from("open_project_claims")
       .select("id, state, parts, first_name, credit_name, claimed_at, published_at, deliverables, open_projects(slug, title, lang, youtube_url)")
@@ -54,6 +58,8 @@ export default async function MyProjects() {
       .order("claimed_at", { ascending: false }),
     db.from("creator_vouchers").select("code, amount_inr, reason, used_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     db.from("creator_profiles").select("handle, display_name, bio, link, photo_url").eq("user_id", user.id).maybeSingle(),
+    db.from("open_payouts").select("quarter, earned_inr, carried_in, gross_inr, tds_percent, tds_inr, net_inr, status, held_why, paid_at, reference").eq("user_id", user.id).order("quarter", { ascending: false }),
+    db.from("creator_payees").select("legal_name, pan_last4, bank_last4, ifsc").eq("user_id", user.id).maybeSingle(),
   ]);
   const list = (claims ?? []) as unknown as Row[];
   const published = list.filter((c) => c.state === "published");
@@ -159,7 +165,25 @@ export default async function MyProjects() {
                 it reaches ₹{INCOME_SHARE.minPayoutInr}. We’ll ask for your PAN and bank account when there is something to pay.{" "}
                 <Link href="/creators/projects/terms">The terms</Link>
               </span>
+              {(payouts ?? []).length > 0 && (
+                <ul className={p.sentList}>
+                  {(payouts ?? []).map((x) => (
+                    <li key={x.quarter}>
+                      <b>{quarterName(x.quarter)}</b>: {rs(x.gross_inr)}
+                      {Number(x.carried_in) ? ` (with ${rs(x.carried_in)} carried in)` : ""} ·{" "}
+                      {x.status === "paid"
+                        ? `paid ${rs(x.net_inr)} after TDS of ${rs(x.tds_inr)} on ${String(x.paid_at).slice(0, 10)}`
+                        : x.status === "due"
+                          ? `${rs(x.net_inr)} to be paid after TDS of ${rs(x.tds_inr)}`
+                          : x.status === "held"
+                            ? `waiting: ${x.held_why}`
+                            : `carried to next quarter (under ₹${INCOME_SHARE.minPayoutInr})`}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
+            <PayeeForm saved={payee ? { legal_name: payee.legal_name, pan_last4: payee.pan_last4, bank_last4: payee.bank_last4, ifsc: payee.ifsc } : null} />
             <ProfileForm
               profile={profile ? { handle: profile.handle, display_name: profile.display_name, bio: profile.bio ?? "", link: profile.link ?? "", photo_url: profile.photo_url } : null}
               suggested={suggested}

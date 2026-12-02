@@ -7,7 +7,10 @@ import { sendEmail } from "@/lib/email";
 import { signedPrivatePutUrl, uploadPrivate, uploadPublic } from "@/lib/r2";
 import { STUDIO_FROM, STUDIO_SIGNATURE, alertTo, studioReplyTo } from "@/lib/creators/team";
 import { triggerTakeChecks } from "@/lib/creators/take-job";
-import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
+import { seal, secretBoxReady } from "@/lib/secret-box";
+import { ACCOUNT, IFSC, PAN } from "@/lib/creators/income-share";
+import { INCOME_SHARE, OPEN_PERSON, OPEN_POOL, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
+import { checksToday, indiaMonth, monthName, personBlock, slotFor } from "@/lib/creators/open-pool";
 import { earlyUntil, isFinisher } from "@/lib/creators/open-rewards";
 import { episodeDefs, episodeOfScene, makePlan } from "@/lib/creators/open-plan";
 import type { Presets } from "@/lib/creators/open-projects";
@@ -55,23 +58,29 @@ export async function pickProject(slug: string, form: FormData): Promise<ActResu
   const me = await writer();
   if (!me) return { ok: false, error: "Please sign in first." };
   const db = adminClient();
-  const { data: p } = await db.from("open_projects").select("id, slug, title, status, listed_at").eq("slug", slug).maybeSingle();
+  const { data: p } = await db.from("open_projects").select("id, slug, title, status, listed_at, presets").eq("slug", slug).maybeSingle();
   if (!p || p.status !== "listed") return { ok: false, error: "This project isn’t open for picking." };
   // First pick: in its first 24 hours, only for directors who have finished a project.
   const early = earlyUntil(p.listed_at as string | null);
   if (early && !(await isFinisher(me.id))) {
     return { ok: false, error: `For its first day, this project is open to directors who have finished one. It opens to everyone on ${when(early)}.` };
   }
+  // Fair shares: one new free project a month; a pause after repeated lapses (src/config/open-projects.ts).
+  const blocked = await personBlock(me.id);
+  if (blocked) return { ok: false, error: blocked };
   const firstName = clean(form.get("first_name"), 40);
   if (!firstName) return { ok: false, error: "Please give your first name, for the credits." };
   const parts = form.getAll("parts").map(String).filter(isPart);
   if (!parts.length) return { ok: false, error: "Please choose at least one way to make it yours." };
   if (form.get("agree") !== "1") return { ok: false, error: "Please tick the publishing agreement." };
   const showName = form.get("show_name") === "1";
+  // The credits pool: the project sets aside its estimate in the first month with room.
+  const estimate = Number((p.presets as Presets | null)?.credit_estimate) || OPEN_POOL.defaultEstimate;
+  const poolMonth = await slotFor(estimate);
 
   const { data: claim, error } = await db
     .from("open_project_claims")
-    .insert({ project_id: p.id, user_id: me.id, email: me.email, first_name: firstName, show_name: showName, parts, terms_version: OPEN_TERMS_VERSION })
+    .insert({ project_id: p.id, user_id: me.id, email: me.email, first_name: firstName, show_name: showName, parts, terms_version: OPEN_TERMS_VERSION, pool_month: poolMonth, reserved_credits: estimate })
     .select(claimFields)
     .single();
   if (error) {
@@ -97,6 +106,8 @@ export async function pickProject(slug: string, form: FormData): Promise<ActResu
       `How long: it is made episode by episode, about ${OPEN_RULES.sessionHours} hours each, and you have up to ${OPEN_RULES.finishMonths} months. Please send your first part by ${until}; if nothing arrives in ${CLAIM_DAYS} days, the project goes back to the board for someone else.`,
       "",
       `What it costs you: nothing. What you get: your credit ("${creditLine(parts, firstName)}"), your own copy to share, a director's certificate, Saathi's report on your voice, a ₹${OPEN_REWARDS.voucherInr} voucher for a story of your own, and ${INCOME_SHARE.percent}% of the YouTube income for ${INCOME_SHARE.years} years.`,
+      "",
+      poolMonth !== indiaMonth() ? `When: you can record right away. Our studio makes the episodes from ${monthName(poolMonth)}: we share our studio time fairly between all our directors.` : "",
       "",
       "The terms, in plain words: https://jambuch.in/creators/projects/terms",
       "",
@@ -235,6 +246,7 @@ export async function recordingLinks(names: string[], scene: number): Promise<{ 
   const c = await liveClaim(me.id);
   if (!c || !c.parts.includes("voice")) return { ok: false, error: "Recordings are for a project you voice yourself." };
   if (!Number.isInteger(scene) || scene < 1 || scene > 60) return { ok: false, error: "Please choose the scene first." };
+  if ((await checksToday(me.id)) >= OPEN_PERSON.checksPerDay) return { ok: false, error: `That’s ${OPEN_PERSON.checksPerDay} takes today, our daily limit. Rest your voice: you can send more tomorrow.` };
   const closed = await episodeClosed(c, scene);
   if (closed) return { ok: false, error: closed };
   const files = names.map(String).filter((n) => AUDIO.test(n));
@@ -348,6 +360,35 @@ export async function saveProfile(form: FormData): Promise<ActResult> {
     .from("creator_profiles")
     .upsert({ user_id: me.id, handle, display_name: name, bio, link, ...(photo_url ? { photo_url } : {}), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { ok: false, error: error.code === "23505" ? "That page address is taken. Please try another." : "That didn’t save. Please try again." };
+  revalidatePath("/creators/projects/mine");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- PAN and bank, for the income share
+
+// Saved encrypted (src/lib/secret-box.ts); only the last digits stay readable, for display.
+export async function savePayee(form: FormData): Promise<ActResult> {
+  const me = await writer();
+  if (!me) return { ok: false, error: "Please sign in first." };
+  if (!secretBoxReady()) return { ok: false, error: "We can’t save these details just yet. Please try again in a day or two." };
+  const db = adminClient();
+  const { count } = await db.from("open_project_claims").select("id", { count: "exact", head: true }).eq("user_id", me.id).eq("state", "published");
+  if (!count) return { ok: false, error: "These are needed only once a project of yours is published." };
+  const name = clean(form.get("legal_name"), 120);
+  if (name.length < 2) return { ok: false, error: "Please give your name as it is on your PAN card and bank account." };
+  const pan = String(form.get("pan") ?? "").trim().toUpperCase().replace(/\s+/g, "");
+  const account = String(form.get("account") ?? "").replace(/\s+/g, "");
+  const ifsc = String(form.get("ifsc") ?? "").trim().toUpperCase();
+  if (pan && !PAN.test(pan)) return { ok: false, error: "A PAN has 10 characters: 5 letters, 4 digits, 1 letter (for example ABCDE1234F)." };
+  if (account && !ACCOUNT.test(account)) return { ok: false, error: "The account number should be 9 to 18 digits." };
+  if (account && !IFSC.test(ifsc)) return { ok: false, error: "The IFSC code has 11 characters, for example SBIN0001234." };
+  const { data: had } = await db.from("creator_payees").select("user_id").eq("user_id", me.id).maybeSingle();
+  if (!had && !pan && !account) return { ok: false, error: "Please give your PAN and your bank account." };
+  const row: Record<string, unknown> = { user_id: me.id, legal_name: name, updated_at: new Date().toISOString() };
+  if (pan) Object.assign(row, { pan_enc: seal(pan), pan_last4: pan.slice(-4) });
+  if (account) Object.assign(row, { bank_enc: seal(JSON.stringify({ account, ifsc })), bank_last4: account.slice(-4), ifsc });
+  const { error } = await db.from("creator_payees").upsert(row, { onConflict: "user_id" });
+  if (error) return { ok: false, error: "That didn’t save. Please try again." };
   revalidatePath("/creators/projects/mine");
   return { ok: true };
 }

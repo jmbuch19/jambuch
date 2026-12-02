@@ -19,6 +19,7 @@ type ClaimView = {
   showName: boolean;
   creditName: string;
   directionNotes: string;
+  studioMonth: string | null; // when our studio makes it, if not this month (the credits pool)
   sent: { name: string; part: Part; at: string; chars: number | null }[];
 };
 
@@ -64,6 +65,11 @@ export default function Tracker({ project, claim, takes, scenes, plan, welcomed:
         {showWelcome && <Welcome title={project.title} plan={plan} firstName={claim.firstName} onClose={() => setShowWelcome(false)} />}
         {head}
 
+        {claim.studioMonth && (
+          <p className={p.muted} style={{ margin: 0 }}>
+            You can record right away. Our studio makes the episodes from <b>{claim.studioMonth}</b>: we share our studio time fairly between all our directors.
+          </p>
+        )}
         {!making && <PlanPanel plan={plan} onDone={refresh} />}
 
         <section className={p.section} aria-labelledby="steps">
