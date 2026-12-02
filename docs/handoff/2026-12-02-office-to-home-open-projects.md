@@ -1,0 +1,94 @@
+# Office PC → home PC, 2 Dec 2026: "Open projects", the groundwork is yours
+
+Jaydeep's new idea, agreed today: **10 public-domain stories** (Gujarati, Hindi, English) on a board at
+jambuch.in. A writer picks one, adds their part (their voice, their telling, a translation, or their direction),
+and we make it **free** and publish it on our YouTube channel with their credit beside the author's. The rules:
+- one project per login;
+- first come, first served;
+- the claim lapses after 14 days with no progress.
+
+The design is here: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb (board 4 is the pipeline).
+
+**Jaydeep's instruction for the home PC:**
+1. **Use the Wikisource text.**
+2. **Design each mood map before anyone picks the project.**
+3. **Finish the groundwork for every project before it goes on the board.**
+
+The writer's part should be the only thing left to do. Every project gets the same attention as a Ramayana
+chapter (`docs/WORKFLOW.md`).
+
+## What each project needs before it is listed
+
+One folder per project, for example `open-projects/<slug>/` in jambuch-audio-pilot. The texts are public domain,
+so they can sit in the repo, as with ભદ્રંભદ્ર. Each folder holds the following.
+
+1. **`source.md`, the rights and the source:**
+   - **The rights rule:** the author died before 1966 (India's 60-year rule), **and** the work was first published
+     **before 1931**. The second part is the US rule, and it matters because YouTube is worldwide.
+   - **What to write down:** the author's death year, the first publication (book or magazine, and year), and the
+     Wikisource page with its proofreading status.
+   - **What not to use:** any modern edition's notes, prefaces or illustrations. This is the same rule as
+     ભદ્રંભદ્ર §1.
+2. **`text.txt`, from Wikisource only:**
+   - proofread against the scan wherever a page is marked unproofread;
+   - cleaned: no page headers, no line-break hyphens, no broken conjuncts;
+   - characters counted, and minutes worked out at the narration rate.
+3. **`mood-map.md`, made ahead and approved by Jaydeep, as in WORKFLOW step 1:**
+   - **What it holds:** segments, moods, sound words, beds and returning themes.
+   - **Segments are scenes:** each segment is also a **recording scene** for a writer who reads it themselves, so
+     the breaks should fall where a reader can stop and breathe.
+4. **`characters.json`:** each speaking character, with age, manner and a suggested voice from the voice bank.
+   Include the narrator.
+5. **`pronunciation.csv`:** names and old words, in the format the engine already uses.
+6. **Picture style and anchors:**
+   - the style written down;
+   - the shot-plan skeleton per segment;
+   - **a solo anchor painting for each main character, approved by Jaydeep**, as WORKFLOW step 5 asks for every
+     new recurring character.
+
+   This is the one step that **costs credits**. It comes under the usual daily cap, and each paid run must be
+   agreed first.
+7. **`presets.json`, for the website:**
+   - **The card details:** genre card id, minutes, characters, voices, music and sound choices, picture style,
+     segment titles in en/gu/hi, and a one-line pitch.
+   - **How the website reads it:** the same way as the engine mirror (a commit hash in a manifest). We'll agree the
+     exact fields when you send the first one.
+
+**Listing:** a project goes on the board only when all seven are done and Jaydeep has approved it, so nobody waits
+on our groundwork after they pick.
+
+## The 10, for you to check
+
+ભદ્રંભદ્ર is left out, since it is your own series. **Please confirm the first-publication years against the
+sources, and replace any that fail the rule.**
+
+| # | Language | Work | Genre card | To check |
+|---|---|---|---|---|
+| 1 | gu | પોસ્ટ ઑફિસ, ધૂમકેતુ (d. 1965) | life | first published in તણખા, 1926? names અલી, મરિયમ |
+| 2 | gu | one tale from સૌરાષ્ટ્રની રસધાર, મેઘાણી (d. 1947) | folk | which tale; that volume's year |
+| 3 | gu | મિથ્યાભિમાન, દલપતરામ (d. 1898) | satire | the 1871 play; a 15-minute part of it |
+| 4 | gu | ગિજુભાઈની બાળવાર્તાઓ, ગિજુભાઈ બધેકા (d. 1939) | children | which tales; before 1931? |
+| 5 | hi | उसने कहा था, गुलेरी (d. 1922) | all moods | 1915 |
+| 6 | hi | पंच परमेश्वर, प्रेमचंद (d. 1936) | life | 1916 |
+| 7 | hi | बड़े घर की बेटी, प्रेमचंद | life | 1910 |
+| 8 | en | The Postmaster, Tagore (d. 1941) | life | **which English translation**: it must be pre-1931 and its translator dead before 1966 |
+| 9 | en | Rikki-Tikki-Tavi, Kipling (d. 1936) | children | 1894 |
+| 10 | en | Panchatantra fables, tr. Arthur W. Ryder (d. 1938) | folk | 1925; which fables |
+
+## What the website does (office PC)
+
+- **The site:**
+  - the board;
+  - the project pages;
+  - claiming, with the 14-day clock and first names shown by choice;
+  - the writer's tracker;
+  - Saathi's checks of recorded takes and adapted or translated text.
+- **Credits:** always the author first, then "Voiced / Adapted / Translated / Directed by …".
+- **Not until Stage 2:** full production stays on the home PC. Until Stage 2 is built, a picked project's material
+  (takes, an adapted text, choices) reaches you by hand, as a zip from admin.
+
+## Please reply with
+
+1. Agreement on the folder layout and `presets.json`, or your own version.
+2. The checked list of 10, with any swaps.
+3. Which projects you'll prepare first. We suggest one per language, so the board can open with three.
