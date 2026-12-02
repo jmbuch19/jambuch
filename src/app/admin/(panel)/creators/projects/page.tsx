@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { adminClient } from "@/lib/supabase-admin";
-import { signedPrivateUrl } from "@/lib/r2";
+import { listPrivate, signedPrivateUrl } from "@/lib/r2";
+import { storyTextKey } from "@/lib/creators/take-job";
 import { claimFields, creditLine, daysLeft, groundworkApproved, indiaDate, projectFields, rightsOf, type Claim, type Project } from "@/lib/creators/open-projects";
 import { releaseClaim, saveProject } from "./actions";
 import a from "../../../admin.module.css";
@@ -35,6 +36,13 @@ export default async function OpenProjectsAdmin({ searchParams }: { searchParams
       if (url) links.set(s.key, url);
     }
   }
+  // Saathi's verdict on each take, by file.
+  const liveIds = cl.filter((x) => ["active", "making"].includes(x.state)).map((x) => x.id);
+  const { data: takeRows } = liveIds.length ? await db.from("open_project_takes").select("key, status, result").in("claim_id", liveIds) : { data: [] };
+  const verdicts = new Map((takeRows ?? []).map((t) => [t.key as string, { status: t.status as string, problems: ((t.result ?? {}) as { problems?: string[] }).problems ?? [] }]));
+  // Which projects have their story text (for the words check).
+  const hasText = new Set<string>();
+  for (const pj of all) if ((await listPrivate(storyTextKey(pj.id)).catch(() => [])).length) hasText.add(pj.id);
 
   return (
     <>
@@ -98,6 +106,13 @@ export default async function OpenProjectsAdmin({ searchParams }: { searchParams
                 <summary>Presets from the home PC (JSON: segments, characters, pronunciation, pictures, source)</summary>
                 <textarea name="presets" rows={8} defaultValue={JSON.stringify(pj.presets ?? {}, null, 2)} style={{ width: "100%", fontFamily: "monospace" }} />
               </details>
+              <details>
+                <summary>
+                  The story’s text, from the home PC’s text.txt{" "}
+                  <span className={a.mutedSmall}>({hasText.has(pj.id) ? "given: Saathi checks recordings against it" : "not given yet: the words check is skipped"}; paste to replace)</span>
+                </summary>
+                <textarea name="story_text" rows={6} lang={pj.lang} style={{ width: "100%" }} placeholder="Paste the whole text here" />
+              </details>
               <div>
                 <button type="submit">Save</button>
               </div>
@@ -118,6 +133,13 @@ export default async function OpenProjectsAdmin({ searchParams }: { searchParams
                         {links.get(s.key) ? <a href={links.get(s.key)}>{s.name}</a> : s.name} · {s.part} · {indiaDate(s.at)}
                         {s.bytes ? ` · ${(s.bytes / 1e6).toFixed(1)} MB` : ""}
                         {s.chars ? ` · ${s.chars.toLocaleString("en-IN")} characters` : ""}
+                        {verdicts.get(s.key) && (
+                          <>
+                            {" "}
+                            · Saathi: <b>{verdicts.get(s.key)!.status}</b>
+                            {verdicts.get(s.key)!.problems.length ? ` (${verdicts.get(s.key)!.problems.join(" ")})` : ""}
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>

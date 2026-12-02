@@ -135,7 +135,11 @@ sources, and replace any that fail the rule.**
   Built and live on 3 Dec 2026. The 10 projects are in the database as drafts, so nothing shows until Jaydeep lists
   one.
 - **Credits:** always the author first, then "Voiced / Adapted / Translated / Directed by …".
-- **Not built yet:** Saathi's automatic checks of recorded takes and of texts. For now the studio listens and reads.
+- **Saathi checks every recorded take (built 4 Dec 2026):** length, loudness, distortion, background noise, long
+  silences (FFmpeg); the language, the pace and whether the words are the story's (speech-to-text, against the text
+  Jaydeep pastes from your `text.txt`). Each take is "good" or "one more take?" with the reason. At most 3 takes a
+  scene; scenes are your `segments`, so their order matters. Texts (an adapted telling, a translation) are still
+  read by the studio.
 - **Not until Stage 2:** full production stays on the home PC. Until Stage 2 is built, a picked project's material
   (takes, an adapted text, choices) reaches you by hand: download links on the admin page.
 - **What the website reads from `presets.json` today:**

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { adminClient } from "@/lib/supabase-admin";
 import { sessionClient } from "@/lib/supabase-server";
 import LibraryHeader from "../../../library/header";
 import SignInForm from "../../start/sign-in-form";
@@ -24,6 +25,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   } = await (await sessionClient()).auth.getUser();
   const [live, mine] = await Promise.all([claimOn(pj.id), user ? myClaim(user.id) : null]);
   const isMine = !!mine && mine.project_id === pj.id;
+  // The writer's takes and Saathi's verdict on each (scenes are the home PC's mood-map segments).
+  const { data: takeRows } = isMine
+    ? await adminClient().from("open_project_takes").select("id, scene, take, status, result, name").eq("claim_id", mine!.id).order("scene").order("take")
+    : { data: [] };
+  const takes = (takeRows ?? []).map((t) => {
+    const r = (t.result ?? {}) as { problems?: string[]; notes?: string[]; seconds?: number };
+    return { id: t.id as number, scene: t.scene as number, take: t.take as number, status: t.status as string, name: t.name as string, seconds: r.seconds ?? null, problems: r.problems ?? [], notes: r.notes ?? [] };
+  });
+  const scenes = (pj.presets?.segments ?? []).map((s) => s.title);
   const g = genreOf(pj.genre);
 
   const head = (
@@ -70,6 +80,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               directionNotes: mine!.direction_notes ?? "",
               sent: (mine!.sent ?? []).map((s) => ({ name: s.name, part: s.part, at: indiaDate(s.at), chars: s.chars ?? null })),
             }}
+            takes={takes}
+            scenes={scenes}
             head={head}
             prepared={<Prepared pj={pj} />}
           />

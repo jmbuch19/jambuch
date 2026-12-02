@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { deleteForever, listPrivate } from "@/lib/r2";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/team";
 import { CLAIM_DAYS, REMIND_DAY, indiaDate, lapsesAt, type Claim } from "@/lib/creators/open-projects";
+import { triggerTakeChecks } from "@/lib/creators/take-job";
 
 // Open projects, once a day (owner, 2 Dec 2026): a reminder on day 10 to a writer who hasn't sent anything, the claim
 // lapsing on day 15 (the project goes back to the board), and the files of a project given back or lapsed deleted.
@@ -72,7 +73,12 @@ export async function openProjectsDaily(now = new Date()) {
     const keys = await listPrivate(`open-projects/${c.id}/`).catch(() => [] as string[]);
     for (const key of keys) await deleteForever({ bucket: "private", key, url: "" });
     await db.from("open_project_claims").update({ sent: [], direction_notes: null }).eq("id", c.id);
+    await db.from("open_project_takes").delete().eq("claim_id", c.id);
     out.purged++;
   }
+
+  // A take still "checking" after 30 minutes (the background check died): start it again.
+  const { data: stuck } = await db.from("open_project_takes").select("claim_id").eq("status", "checking").lt("created_at", new Date(t - 30 * 60_000).toISOString()).limit(50);
+  for (const id of new Set((stuck ?? []).map((x) => x.claim_id as number))) await triggerTakeChecks(id);
   return out;
 }

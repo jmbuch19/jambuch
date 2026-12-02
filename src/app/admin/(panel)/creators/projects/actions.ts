@@ -8,6 +8,8 @@ import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/tea
 import { redirect } from "next/navigation";
 import { creditLine } from "@/lib/creators/open-parts";
 import { groundworkApproved, type Presets } from "@/lib/creators/open-projects";
+import { uploadPrivate } from "@/lib/r2";
+import { storyTextKey } from "@/lib/creators/take-job";
 
 // Admin for Open projects: list a project once the home PC's groundwork is in, paste its presets, move a picked
 // project into the studio, publish it with its YouTube link, or release a claim.
@@ -42,8 +44,11 @@ export async function saveProject(form: FormData) {
       redirect(`/admin/creators/projects?not_ready=${encodeURIComponent(id)}#p-${id}`);
     }
   }
+  // The story's text (the home PC's text.txt), kept privately for Saathi's "right words" check of recordings.
+  const story = String(form.get("story_text") ?? "").replace(/\r\n?/g, "\n").trim();
+  if (story.length >= 200) await uploadPrivate(storyTextKey(id), new TextEncoder().encode(story).buffer as ArrayBuffer, "text/plain; charset=utf-8");
   const minutes = Number(form.get("minutes")) || null;
-  const chars = Number(form.get("chars")) || null;
+  const chars = Number(form.get("chars")) || (story.length >= 200 ? story.length : null);
   const about = String(form.get("about") ?? "").trim() || null;
   const db = adminClient();
   await db

@@ -6,6 +6,7 @@ import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { signedPrivatePutUrl, uploadPrivate } from "@/lib/r2";
 import { STUDIO_FROM, STUDIO_SIGNATURE, alertTo, studioReplyTo } from "@/lib/creators/team";
+import { triggerTakeChecks } from "@/lib/creators/take-job";
 import {
   CLAIM_DAYS,
   MAX_FILES,
@@ -148,35 +149,64 @@ const AUDIO = /\.(mp3|m4a|aac|wav|ogg|opus|webm|flac)$/i;
 const safeName = (n: string) => n.normalize("NFKD").replace(/[^\w.\-]+/g, "_").slice(-80) || "take";
 
 // Step 1 of a recording upload: one short-lived PUT link per file, straight to the private bucket.
-export async function recordingLinks(names: string[]): Promise<{ ok: boolean; error?: string; links?: { key: string; url: string; name: string }[] }> {
+// A scene has at most this many takes (the home PC's rule): we pick the best.
+const TAKES_PER_SCENE = 3;
+
+async function takesOf(claimId: number, scene: number) {
+  const { data } = await adminClient().from("open_project_takes").select("take").eq("claim_id", claimId).eq("scene", scene);
+  return (data ?? []).map((x) => x.take as number);
+}
+
+// Step 1 of a recording upload: one short-lived PUT link per take, straight to the private bucket.
+export async function recordingLinks(names: string[], scene: number): Promise<{ ok: boolean; error?: string; links?: { key: string; url: string; name: string }[] }> {
   const me = await writer();
   if (!me) return { ok: false, error: "Please sign in first." };
   const c = await liveClaim(me.id);
   if (!c || !c.parts.includes("voice")) return { ok: false, error: "Recordings are for a project you voice yourself." };
+  if (!Number.isInteger(scene) || scene < 1 || scene > 60) return { ok: false, error: "Please choose the scene first." };
   const files = names.map(String).filter((n) => AUDIO.test(n));
   if (!files.length) return { ok: false, error: "Please choose audio files (mp3, m4a, wav, ogg…)." };
+  const have = (await takesOf(c.id, scene)).length;
+  if (have + files.length > TAKES_PER_SCENE) {
+    return { ok: false, error: have >= TAKES_PER_SCENE ? `Scene ${scene} already has ${TAKES_PER_SCENE} takes, our limit: we’ll use the best one.` : `Scene ${scene} can take ${TAKES_PER_SCENE - have} more.` };
+  }
   if ((c.sent ?? []).filter((s) => s.kind === "audio").length + files.length > MAX_FILES) return { ok: false, error: `Up to ${MAX_FILES} recordings per project.` };
   const stamp = Date.now();
   const links = await Promise.all(
     files.map(async (name, i) => {
-      const key = `open-projects/${c.id}/voice/${stamp}-${i}-${safeName(name)}`;
+      const key = `open-projects/${c.id}/voice/s${scene}-${stamp}-${i}-${safeName(name)}`;
       return { key, name, url: await signedPrivatePutUrl(key) };
     }),
   );
   return { ok: true, links };
 }
 
-// Step 2: the browser has uploaded; record what arrived.
-export async function recordingsSent(files: { key: string; name: string; bytes: number }[]): Promise<ActResult> {
+// Step 2: the browser has uploaded; record what arrived as takes of the scene, and start Saathi's check.
+export async function recordingsSent(files: { key: string; name: string; bytes: number }[], scene: number): Promise<ActResult> {
   const me = await writer();
   if (!me) return { ok: false, error: "Please sign in first." };
   const c = await liveClaim(me.id);
   if (!c) return { ok: false, error: "You have no open project." };
-  const prefix = `open-projects/${c.id}/voice/`;
+  const prefix = `open-projects/${c.id}/voice/s${scene}-`;
   const ok = files.filter((f) => typeof f.key === "string" && f.key.startsWith(prefix) && !f.key.includes(".."));
   if (!ok.length) return { ok: false, error: "Nothing arrived. Please try again." };
   const at = new Date().toISOString();
-  await record(c, ok.map((f) => ({ kind: "audio" as const, part: "voice" as Part, key: f.key, name: clean(f.name, 120), bytes: Math.max(0, Number(f.bytes) || 0), at })));
+  const used = await takesOf(c.id, scene);
+  const rows: { claim_id: number; key: string; name: string; bytes: number; scene: number; take: number }[] = [];
+  for (const f of ok) {
+    const take = [1, 2, 3].find((n) => !used.includes(n));
+    if (!take) break;
+    used.push(take);
+    rows.push({ claim_id: c.id, key: f.key, name: clean(f.name, 120), bytes: Math.max(0, Number(f.bytes) || 0), scene, take });
+  }
+  if (!rows.length) return { ok: false, error: `Scene ${scene} already has ${TAKES_PER_SCENE} takes.` };
+  const { error } = await adminClient().from("open_project_takes").insert(rows);
+  if (error) {
+    console.error("open projects: takes not recorded", error.message);
+    return { ok: false, error: "That didn’t go through. Please try again." };
+  }
+  await record(c, rows.map((r) => ({ kind: "audio" as const, part: "voice" as Part, key: r.key, name: `Scene ${scene}, take ${r.take} (${r.name})`, bytes: r.bytes, at })));
+  await triggerTakeChecks(c.id);
   revalidatePath("/creators/projects", "layout");
   return { ok: true };
 }

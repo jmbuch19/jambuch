@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PARTS, creditLine, type Part } from "@/lib/creators/open-parts";
 import { recordingLinks, recordingsSent, releaseProject, sendDirection, sendText, updateClaim } from "../actions";
@@ -21,8 +21,11 @@ type ClaimView = {
 
 // The writer's own project page: the 14-day clock, the steps and who does each, sending their part, their choices,
 // and giving the project back.
-export default function Tracker({ project, claim, head, prepared }: { project: { slug: string; title: string; lang: string }; claim: ClaimView; head: ReactNode; prepared: ReactNode }) {
+export type TakeView = { id: number; scene: number; take: number; status: string; name: string; seconds: number | null; problems: string[]; notes: string[] };
+
+export default function Tracker({ project, claim, takes, scenes, head, prepared }: { project: { slug: string; title: string; lang: string }; claim: ClaimView; takes: TakeView[]; scenes: string[]; head: ReactNode; prepared: ReactNode }) {
   const router = useRouter();
+  const refresh = useCallback(() => router.refresh(), [router]);
   const making = claim.state === "making";
   const credit = creditLine(claim.parts, claim.creditName || claim.firstName);
   const step = making ? 3 : 2; // the step happening now
@@ -70,7 +73,7 @@ export default function Tracker({ project, claim, head, prepared }: { project: {
                     <span className={`${p.who} ${s.who === "you" ? p.whoYou : s.who === "saathi" ? p.whoSaathi : p.whoStudio}`}>{s.n === 2 && making ? "You · done" : s.whoText}</span>
                   </div>
                   <span className={p.muted}>{s.text}</span>
-                  {s.n === 2 && !making && <SendPart claim={claim} onDone={() => router.refresh()} />}
+                  {s.n === 2 && !making && <SendPart claim={claim} takes={takes} scenes={scenes} onDone={refresh} />}
                 </div>
               </li>
             ))}
@@ -95,10 +98,10 @@ export default function Tracker({ project, claim, head, prepared }: { project: {
   );
 }
 
-function SendPart({ claim, onDone }: { claim: ClaimView; onDone: () => void }) {
+function SendPart({ claim, takes, scenes, onDone }: { claim: ClaimView; takes: TakeView[]; scenes: string[]; onDone: () => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 8 }}>
-      {claim.parts.includes("voice") && <Recordings sent={claim.sent.filter((s) => s.part === "voice")} onDone={onDone} />}
+      {claim.parts.includes("voice") && <Recordings takes={takes} scenes={scenes} onDone={onDone} />}
       {claim.parts.includes("telling") && <TextPart part="telling" label="Your telling: the adapted text" sent={claim.sent.filter((s) => s.part === "telling")} onDone={onDone} />}
       {claim.parts.includes("language") && <TextPart part="language" label="Your translation" sent={claim.sent.filter((s) => s.part === "language")} onDone={onDone} />}
       {claim.parts.includes("direction") && <Direction notes={claim.directionNotes} onDone={onDone} />}
@@ -120,17 +123,37 @@ function Sent({ items }: { items: ClaimView["sent"] }) {
   );
 }
 
-function Recordings({ sent, onDone }: { sent: ClaimView["sent"]; onDone: () => void }) {
+// The recordings, scene by scene: up to 3 takes each, and Saathi's verdict on every take with its reasons.
+function Recordings({ takes, scenes, onDone }: { takes: TakeView[]; scenes: string[]; onDone: () => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const count = Math.max(scenes.length, ...takes.map((t) => t.scene), 1);
+  const firstOpen = Array.from({ length: count }, (_, i) => i + 1).find((n) => !takes.some((t) => t.scene === n && t.status === "good")) ?? 1;
+  const [scene, setScene] = useState(firstOpen);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const checking = takes.some((t) => t.status === "checking");
+
+  // While Saathi listens, look again every 10 seconds (for up to 6 minutes).
+  useEffect(() => {
+    if (!checking) return;
+    let n = 0;
+    const id = setInterval(() => {
+      n++;
+      if (n > 36) clearInterval(id);
+      onDone();
+    }, 10_000);
+    return () => clearInterval(id);
+  }, [checking, onDone]);
 
   async function upload() {
     const files = Array.from(input.current?.files ?? []);
-    if (!files.length) return setMsg({ ok: false, text: "Please choose your recordings first." });
+    if (!files.length) return setMsg({ ok: false, text: "Please choose your recording first." });
     setBusy(true);
     setMsg(null);
-    const res = await recordingLinks(files.map((f) => f.name));
+    const res = await recordingLinks(
+      files.map((f) => f.name),
+      scene,
+    );
     if (!res.ok || !res.links) {
       setBusy(false);
       return setMsg({ ok: false, text: res.error ?? "" });
@@ -142,31 +165,87 @@ function Recordings({ sent, onDone }: { sent: ClaimView["sent"]; onDone: () => v
       const put = await fetch(l.url, { method: "PUT", body: f }).catch(() => null);
       if (put?.ok) done.push({ key: l.key, name: f.name, bytes: f.size });
     }
-    const rec = done.length ? await recordingsSent(done) : { ok: false, error: "The upload didn’t go through. Please try again." };
+    const rec = done.length ? await recordingsSent(done, scene) : { ok: false, error: "The upload didn’t go through. Please try again." };
     setBusy(false);
     if (!rec.ok) return setMsg({ ok: false, text: rec.error ?? "" });
-    setMsg({ ok: true, text: `${done.length} recording${done.length === 1 ? "" : "s"} sent. Thank you.` });
+    setMsg({ ok: true, text: "Sent. Saathi is listening now: the verdict appears here in a minute or two, and by email." });
     if (input.current) input.current.value = "";
     onDone();
   }
+
+  const sceneName = (n: number) => (scenes[n - 1] ? `Scene ${n} · ${scenes[n - 1]}` : `Scene ${n}`);
+  const inScene = takes.filter((t) => t.scene === scene);
 
   return (
     <div className={p.panel}>
       <b>Your voice: the recordings</b>
       <span className={p.muted}>
-        One file per scene is easiest (mp3, m4a, wav or ogg). Record in a quiet room, with the phone about a hand’s width away. We listen to each one for pace,
-        clarity and noise.
+        One file per scene (mp3, m4a, wav or ogg), up to 3 takes each. Record in a quiet room, with the phone about a hand’s width away. Saathi listens to every
+        take for loudness, noise, pace, the language and the words, and says plainly what to change.
       </span>
-      <input ref={input} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm,.flac" multiple aria-label="Choose recordings" />
+      <label className={p.field}>
+        Which scene is this?
+        <select value={scene} onChange={(e) => setScene(Number(e.target.value))} style={{ minHeight: 44, borderRadius: 10, border: "1px solid var(--border-strong)", padding: "0 10px", font: "inherit" }}>
+          {Array.from({ length: Math.max(count, scene) + (scenes.length ? 0 : 1) }, (_, i) => i + 1).map((n) => {
+            const t = takes.filter((x) => x.scene === n);
+            const good = t.some((x) => x.status === "good");
+            return (
+              <option key={n} value={n}>
+                {sceneName(n)}
+                {t.length ? ` (${t.length} take${t.length === 1 ? "" : "s"}${good ? ", good" : ""})` : ""}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+      <input ref={input} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm,.flac" aria-label="Choose a recording" disabled={inScene.length >= 3} />
       <div>
-        <button type="button" className={p.button} onClick={upload} disabled={busy}>
-          {busy ? "Sending…" : "Send recordings"}
+        <button type="button" className={p.button} onClick={upload} disabled={busy || inScene.length >= 3}>
+          {busy ? "Sending…" : inScene.length ? `Send take ${inScene.length + 1}` : "Send this scene"}
         </button>
       </div>
+      {inScene.length >= 3 && <p className={p.muted} style={{ margin: 0 }}>This scene has 3 takes, our limit: we’ll use the best one.</p>}
       {msg && <p className={msg.ok ? p.ok : p.error}>{msg.text}</p>}
-      <Sent items={sent} />
+
+      {takes.length > 0 && (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+          {takes.map((t) => (
+            <li key={t.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 4 }}>
+              <span>
+                <b>
+                  {sceneName(t.scene)}, take {t.take}
+                </b>{" "}
+                <Verdict status={t.status} />
+                {t.seconds ? <span className={p.muted}> · {Math.floor(t.seconds / 60)}:{String(Math.round(t.seconds % 60)).padStart(2, "0")}</span> : null}
+              </span>
+              {t.problems.map((x, i) => (
+                <span key={`p${i}`} style={{ fontSize: 14, color: "var(--ink-mid)" }}>
+                  {x}
+                </span>
+              ))}
+              {t.notes.map((x, i) => (
+                <span key={`n${i}`} className={p.muted}>
+                  {x}
+                </span>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
+}
+
+function Verdict({ status }: { status: string }) {
+  const map: Record<string, { text: string; bg: string; fg: string }> = {
+    checking: { text: "Saathi is listening…", bg: "#f2ebf8", fg: "#6a4190" },
+    good: { text: "Good take", bg: "#e6f3e8", fg: "#2f7a3e" },
+    retake: { text: "One more take?", bg: "#fbf3dc", fg: "#7a5410" },
+    unreadable: { text: "Couldn’t open it", bg: "#f6e6e9", fg: "#7d2e3a" },
+    not_checked: { text: "A person will listen", bg: "#edeae2", fg: "#55605d" },
+  };
+  const v = map[status] ?? map.not_checked;
+  return <span style={{ fontSize: 13, fontWeight: 600, background: v.bg, color: v.fg, borderRadius: 999, padding: "2px 10px" }}>{v.text}</span>;
 }
 
 function TextPart({ part, label, sent, onDone }: { part: "telling" | "language"; label: string; sent: ClaimView["sent"]; onDone: () => void }) {

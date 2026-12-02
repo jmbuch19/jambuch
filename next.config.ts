@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/admin/creators/[id]": ["./node_modules/ffmpeg-static/ffmpeg"],
     "/api/creators/sample-job": ["./node_modules/ffmpeg-static/ffmpeg"],
+    // Open projects: Saathi's check of a writer's recordings (src/lib/creators/take-check.ts).
+    "/api/creators/take-check": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
   async redirects() {
     return [

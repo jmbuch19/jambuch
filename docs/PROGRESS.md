@@ -1,5 +1,14 @@
 # Creator's Space — progress
 
+## 4 Dec 2026 — Saathi checks writers' recordings (Open projects)
+
+Each take a writer sends (scene by scene, at most 3 takes) is checked in the background (/api/creators/take-check):
+FFmpeg for length, loudness, true peak, noise floor and 5-second silences; ElevenLabs speech-to-text for the language,
+the pace (against our narration rate) and the words (against the story text the admin pastes; skipped for an adapted
+telling or a translation). Verdict "good" or "retake" with plain reasons, on the tracker (refreshes while listening),
+by email and in admin. Migration 20261204000000_open_project_takes.sql. Tested on generated sounds (good, quiet, noisy,
+clipped, short, long gap) and on made-up speech-to-text results; the real speech-to-text call is untested here.
+
 ## 3 Dec 2026 — Open projects (branch `open-projects`)
 
 Free public-domain stories a writer picks and makes with us (owner, 2 Dec 2026). Board /creators/projects, project
