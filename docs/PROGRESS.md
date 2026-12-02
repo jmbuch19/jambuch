@@ -1,5 +1,14 @@
 # Creator's Space — progress
 
+## 5 Dec 2026 — Open projects, part 2: what a director gets
+
+Published projects: the claim is published, a ₹500 voucher issued (creator_vouchers; redeeming at checkout not yet),
+the director emailed. /creators/projects/mine (their projects, own copy downloads via /api/creators/projects/file,
+vouchers, income-share note, creator page form); certificate page (public, printable, VV-OP-YYYY-NNNN); Saathi's
+voice report (from the takes; reasons now stored as codes); vartavishva.in/creators/<handle> (shown with a published
+project, admin can hide); first pick (24 h after listing, finishers only); premiere date (board + email); invitation
+to paid narration (admin). Migration 20261205000000_open_project_rewards.sql.
+
 ## 4 Dec 2026 — Saathi checks writers' recordings (Open projects)
 
 Each take a writer sends (scene by scene, at most 3 takes) is checked in the background (/api/creators/take-check):

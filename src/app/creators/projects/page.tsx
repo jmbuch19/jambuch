@@ -5,6 +5,9 @@ import LibraryHeader from "../../library/header";
 import { boardProjects, myClaim, daysLeft, type BoardItem } from "@/lib/creators/open-projects";
 import { adminClient } from "@/lib/supabase-admin";
 import { LANG_NAME as LANG, cardStyle, genreOf } from "./genre";
+import { earlyUntil } from "@/lib/creators/open-rewards";
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 import p from "./projects.module.css";
 
 export const metadata: Metadata = {
@@ -82,15 +85,25 @@ export default async function ProjectsBoard({ searchParams }: { searchParams: Pr
           </li>
         </ol>
 
+        {user && !mine && (
+          <p className={p.muted} style={{ margin: 0 }}>
+            <Link href="/creators/projects/mine">My projects</Link>: what you have made with us, your certificate and your copy.
+          </p>
+        )}
         {mine && minePj && (
           <div className={p.mine}>
             <span>
               Your project: <b>{minePj.title}</b>
               {mine.state === "active" && !mine.started_at && <> · {daysLeft(mine)} days to make a start</>}
             </span>
-            <Link className={p.ghost} href={`/creators/projects/${minePj.slug}`}>
-              Open your project
-            </Link>
+            <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Link className={p.ghost} href={`/creators/projects/${minePj.slug}`}>
+                Open your project
+              </Link>
+              <Link className={p.ghost} href="/creators/projects/mine">
+                My projects
+              </Link>
+            </span>
           </div>
         )}
 
@@ -156,10 +169,11 @@ function Card({ x }: { x: BoardItem }) {
         {x.author} <span className={p.muted}>· {x.first_published}</span>
       </p>
       <p className={p.pitch}>{x.pitch}</p>
+      {x.premiere_at && Date.parse(x.premiere_at) > Date.now() && <span className={p.inStudio}>Premiere on YouTube: {when(x.premiere_at)}</span>}
       <div className={p.foot}>
         {x.board === "open" && (
           <>
-            <span className={p.open}>Open</span>
+            <span className={p.open}>{earlyUntil(x.listed_at) ? `Early pick for our directors until ${when(earlyUntil(x.listed_at)!)}` : "Open"}</span>
             <Link className={p.button} href={`/creators/projects/${x.slug}`}>
               Pick this project
             </Link>

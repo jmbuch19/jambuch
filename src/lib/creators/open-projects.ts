@@ -35,6 +35,8 @@ export type Project = {
   status: "prep" | "listed" | "making" | "published" | "retired";
   youtube_url: string | null;
   sort: number;
+  listed_at: string | null;
+  premiere_at: string | null;
 };
 // What the home PC sends for a project (its presets.json); every part optional until it arrives.
 // The home PC's reply of 2 Dec 2026 added: `status` (draft → approved → listed: the admin can list a project only once
@@ -88,11 +90,16 @@ export type Claim = {
   credit_name: string | null;
   episodes_sent: Record<string, string>;
   welcomed_at: string | null;
+  published_at: string | null;
+  deliverables: Deliverable[];
+  invited_at: string | null;
 };
+// The director's own copy (owner, 4 Dec 2026): the finished audio, video and clips, kept for them.
+export type Deliverable = { kind: "audio" | "video" | "clip"; key: string; name: string; bytes: number; at: string };
 export type Sent = { kind: "audio" | "text"; key: string; name: string; part: Part; bytes?: number; chars?: number; at: string };
 
-const PROJECT_FIELDS = "id, slug, lang, title, author, author_years, first_published, genre, minutes, chars, pitch, about, rights, presets, status, youtube_url, sort";
-const CLAIM_FIELDS = "id, project_id, user_id, email, first_name, show_name, parts, state, claimed_at, started_at, last_activity_at, reminded_at, sent, direction_notes, credit_name, episodes_sent, welcomed_at";
+const PROJECT_FIELDS = "id, slug, lang, title, author, author_years, first_published, genre, minutes, chars, pitch, about, rights, presets, status, youtube_url, sort, listed_at, premiere_at";
+const CLAIM_FIELDS = "id, project_id, user_id, email, first_name, show_name, parts, state, claimed_at, started_at, last_activity_at, reminded_at, sent, direction_notes, credit_name, episodes_sent, welcomed_at, published_at, deliverables, invited_at";
 const LIVE = ["active", "making"];
 
 // The date the claim lapses if nothing has been sent (claimed + 14 days).

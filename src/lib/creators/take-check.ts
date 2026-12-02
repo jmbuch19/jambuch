@@ -23,7 +23,7 @@ export type Measures = {
   pauses: { at: number; seconds: number }[]; // silences of 5 s or more
 };
 export type Heard = { text: string; language: string | null; probability: number | null } | null;
-export type Verdict = { status: "good" | "retake"; problems: string[]; notes: string[] };
+export type Verdict = { status: "good" | "retake"; problems: string[]; codes: string[]; notes: string[]; pace: number | null };
 
 // For a raw voice recording at home (we level and clean it in the mix).
 export const TAKE_LIMITS = {
@@ -102,15 +102,20 @@ const words = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
 export function verdict(m: Measures, heard: Heard, ctx: { lang: string; storyText: string | null; ownWords: boolean }): Verdict {
   const L = TAKE_LIMITS;
   const problems: string[] = [];
+  const codes: string[] = []; // the reasons, for Saathi's voice report
+  const add = (code: string, text: string) => {
+    codes.push(code);
+    problems.push(text);
+  };
   const notes: string[] = [];
-  if (m.seconds < L.minSeconds) problems.push(`It is only ${m.seconds} seconds long. Please record the whole scene in one file.`);
+  if (m.seconds < L.minSeconds) add("short", `It is only ${m.seconds} seconds long. Please record the whole scene in one file.`);
   if (m.seconds > L.maxSeconds) notes.push(`It is ${mmss(m.seconds)} long. That's fine, but one file per scene is easier for both of us.`);
-  if (m.lufs !== null && m.lufs < L.quietLufs) problems.push("Your voice is very quiet. Hold the phone about a hand’s width from your mouth, and speak as if to someone across a table.");
-  if (m.lufs !== null && m.lufs > L.loudLufs) problems.push("It is recorded too loud. Hold the phone a little further away, or speak a little softer.");
-  if (m.peak !== null && m.peak >= L.peakDbfs) problems.push("Some words hit the top and may crackle. Move the phone a little further away for the loud moments.");
+  if (m.lufs !== null && m.lufs < L.quietLufs) add("quiet", "Your voice is very quiet. Hold the phone about a hand’s width from your mouth, and speak as if to someone across a table.");
+  if (m.lufs !== null && m.lufs > L.loudLufs) add("loud", "It is recorded too loud. Hold the phone a little further away, or speak a little softer.");
+  if (m.peak !== null && m.peak >= L.peakDbfs) add("peaks", "Some words hit the top and may crackle. Move the phone a little further away for the loud moments.");
   const overNoise = m.rms !== null && m.noise !== null ? m.rms - m.noise : null;
   if (m.noise !== null && (m.noise > L.noiseFloor || (overNoise !== null && overNoise < L.minVoiceOverNoise))) {
-    problems.push("There is steady noise behind your voice: a fan, an AC, traffic or a TV. Please switch off what you can, or try a quieter room (a room with curtains and a bed is best).");
+    add("noise", "There is steady noise behind your voice: a fan, an AC, traffic or a TV. Please switch off what you can, or try a quieter room (a room with curtains and a bed is best).");
   }
   for (const p of m.pauses.slice(0, 3)) {
     const n = Math.round(p.seconds);
@@ -118,17 +123,18 @@ export function verdict(m: Measures, heard: Heard, ctx: { lang: string; storyTex
     notes.push(`${article} ${n}-second silence at ${mmss(p.at)}. If that wasn't meant, no need to record again: we trim it.`);
   }
 
+  let rate: number | null = null;
   if (heard) {
     const want = LANG_CODES[ctx.lang] ?? [ctx.lang];
     const wrongLanguage = !!heard.language && !want.includes(heard.language.toLowerCase());
     if (wrongLanguage) {
-      problems.push(`We heard this as ${HEARD_NAME[heard.language!.toLowerCase()] ?? heard.language!.toUpperCase()}, not ${LANG_NAME[ctx.lang] ?? ctx.lang}. The project is told in ${LANG_NAME[ctx.lang] ?? ctx.lang}: please record it in that language.`);
+      add("language", `We heard this as ${HEARD_NAME[heard.language!.toLowerCase()] ?? heard.language!.toUpperCase()}, not ${LANG_NAME[ctx.lang] ?? ctx.lang}. The project is told in ${LANG_NAME[ctx.lang] ?? ctx.lang}: please record it in that language.`);
     } else if (heard.probability !== null && heard.probability < 0.6) {
       notes.push("The words were hard to make out in places. Speak a little slower and clearer, especially at the ends of sentences.");
     }
     const chars = heard.text.replace(/\s+/g, " ").trim().length;
-    const rate = m.seconds > 20 && chars ? chars / (m.seconds / 60) / (CHARS_PER_MINUTE[ctx.lang] ?? 750) : null;
-    if (rate !== null && rate > L.fastPace) problems.push("It is quite fast. Slow down and let the sentences breathe: listeners need a moment to see each picture.");
+    rate = m.seconds > 20 && chars ? chars / (m.seconds / 60) / (CHARS_PER_MINUTE[ctx.lang] ?? 750) : null;
+    if (rate !== null && rate > L.fastPace) add("fast", "It is quite fast. Slow down and let the sentences breathe: listeners need a moment to see each picture.");
     else if (rate !== null && rate < L.slowPace) notes.push("It is slow in places. That's fine for a dramatic moment; elsewhere a little quicker keeps listeners with you.");
     // (Not when the language is already wrong: one clear reason is enough.)
     if (ctx.storyText && !ctx.ownWords && !wrongLanguage) {
@@ -136,13 +142,13 @@ export function verdict(m: Measures, heard: Heard, ctx: { lang: string; storyTex
       const got = words(heard.text);
       if (got.length >= 20) {
         const inText = got.filter((w) => story.has(w)).length / got.length;
-        if (inText < L.minWordsInText) problems.push("Much of what we heard isn't in the story's text. Please check it is this project's story, and read it as written.");
+        if (inText < L.minWordsInText) add("words", "Much of what we heard isn't in the story's text. Please check it is this project's story, and read it as written.");
       }
     }
   } else {
     notes.push("We couldn't listen for the words this time; a person from our team will.");
   }
-  return { status: problems.length ? "retake" : "good", problems, notes };
+  return { status: problems.length ? "retake" : "good", problems, codes, notes, pace: rate === null ? null : Math.round(rate * 100) / 100 };
 }
 
 // Downloads one take from the private bucket, measures and listens, and gives the verdict.
@@ -165,7 +171,7 @@ export async function checkTake(key: string, ctx: { lang: string; storyText: str
       listenError = e instanceof Error ? e.message : String(e);
     }
     const v = verdict(m, heard, ctx);
-    return { status: v.status, result: { ...m, heard_language: heard?.language ?? null, language_probability: heard?.probability ?? null, heard_chars: heard?.text.length ?? null, listen_error: listenError, problems: v.problems, notes: v.notes } };
+    return { status: v.status, result: { ...m, heard_language: heard?.language ?? null, language_probability: heard?.probability ?? null, heard_chars: heard?.text.length ?? null, listen_error: listenError, problems: v.problems, codes: v.codes, pace: v.pace, notes: v.notes } };
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {});
   }

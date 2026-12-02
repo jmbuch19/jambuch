@@ -34,11 +34,19 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: VARTAVISHVA_HOSTS.map((host) => ({
-        source: "/",
-        has: [{ type: "host" as const, value: host }],
-        destination: "/vartavishva",
-      })),
+      beforeFiles: [
+        ...VARTAVISHVA_HOSTS.map((host) => ({
+          source: "/",
+          has: [{ type: "host" as const, value: host }],
+          destination: "/vartavishva",
+        })),
+        // A director's creator page (Open projects): vartavishva.in/creators/<handle>.
+        ...VARTAVISHVA_HOSTS.map((host) => ({
+          source: "/creators/:handle",
+          has: [{ type: "host" as const, value: host }],
+          destination: "/vartavishva/creators/:handle",
+        })),
+      ],
       afterFiles: [],
       fallback: [],
     };

@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { sessionClient } from "@/lib/supabase-server";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
-import { signedPrivatePutUrl, uploadPrivate } from "@/lib/r2";
+import { signedPrivatePutUrl, uploadPrivate, uploadPublic } from "@/lib/r2";
 import { STUDIO_FROM, STUDIO_SIGNATURE, alertTo, studioReplyTo } from "@/lib/creators/team";
 import { triggerTakeChecks } from "@/lib/creators/take-job";
 import { INCOME_SHARE, OPEN_REWARDS, OPEN_RULES } from "@/config/open-projects";
+import { earlyUntil, isFinisher } from "@/lib/creators/open-rewards";
 import { episodeDefs, episodeOfScene, makePlan } from "@/lib/creators/open-plan";
 import type { Presets } from "@/lib/creators/open-projects";
 import {
@@ -54,8 +55,13 @@ export async function pickProject(slug: string, form: FormData): Promise<ActResu
   const me = await writer();
   if (!me) return { ok: false, error: "Please sign in first." };
   const db = adminClient();
-  const { data: p } = await db.from("open_projects").select("id, slug, title, status").eq("slug", slug).maybeSingle();
+  const { data: p } = await db.from("open_projects").select("id, slug, title, status, listed_at").eq("slug", slug).maybeSingle();
   if (!p || p.status !== "listed") return { ok: false, error: "This project isn’t open for picking." };
+  // First pick: in its first 24 hours, only for directors who have finished a project.
+  const early = earlyUntil(p.listed_at as string | null);
+  if (early && !(await isFinisher(me.id))) {
+    return { ok: false, error: `For its first day, this project is open to directors who have finished one. It opens to everyone on ${when(early)}.` };
+  }
   const firstName = clean(form.get("first_name"), 40);
   if (!firstName) return { ok: false, error: "Please give your first name, for the credits." };
   const parts = form.getAll("parts").map(String).filter(isPart);
@@ -307,5 +313,41 @@ export async function sendDirection(form: FormData): Promise<ActResult> {
   if (notes.length < 20) return { ok: false, error: "Please say a little more: a sentence or two at least." };
   await record(c, [], { direction_notes: notes });
   revalidatePath("/creators/projects", "layout");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- the creator page on vartavishva.in
+
+const HANDLE = /^[a-z0-9][a-z0-9-]{2,30}$/;
+const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+// A director with a published project keeps a small public page: name, a few lines, a link and a photo.
+export async function saveProfile(form: FormData): Promise<ActResult> {
+  const me = await writer();
+  if (!me) return { ok: false, error: "Please sign in first." };
+  const db = adminClient();
+  const { count } = await db.from("open_project_claims").select("id", { count: "exact", head: true }).eq("user_id", me.id).eq("state", "published");
+  if (!count) return { ok: false, error: "Your creator page opens once your first project is published." };
+  const handle = String(form.get("handle") ?? "").trim().toLowerCase();
+  if (!HANDLE.test(handle)) return { ok: false, error: "The page address: 3 to 31 small letters, digits or dashes, for example asha-patel." };
+  const name = clean(form.get("display_name"), 60);
+  if (!name) return { ok: false, error: "Please give the name to show." };
+  const bio = String(form.get("bio") ?? "").replace(/\r\n?/g, "\n").trim().slice(0, 600) || null;
+  const linkRaw = clean(form.get("link"), 300);
+  const link = linkRaw ? (/^https:\/\/[^\s]+$/.test(linkRaw) ? linkRaw : null) : null;
+  if (linkRaw && !link) return { ok: false, error: "The link must start with https://" };
+  let photo_url: string | undefined;
+  const photo = form.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    const ext = PHOTO_TYPES[photo.type];
+    if (!ext) return { ok: false, error: "The photo must be a JPG, PNG or WebP." };
+    if (photo.size > 2 * 1024 * 1024) return { ok: false, error: "Please choose a photo under 2 MB." };
+    photo_url = await uploadPublic(`creators/profiles/${me.id}/${Date.now()}.${ext}`, await photo.arrayBuffer(), photo.type);
+  }
+  const { error } = await db
+    .from("creator_profiles")
+    .upsert({ user_id: me.id, handle, display_name: name, bio, link, ...(photo_url ? { photo_url } : {}), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) return { ok: false, error: error.code === "23505" ? "That page address is taken. Please try another." : "That didn’t save. Please try again." };
+  revalidatePath("/creators/projects/mine");
   return { ok: true };
 }

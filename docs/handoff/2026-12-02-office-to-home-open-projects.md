@@ -9,6 +9,17 @@ and we make it **free** and publish it on our YouTube channel with their credit 
 
 The design is here: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb (board 4 is the pipeline).
 
+## Update 4 (5 Dec 2026): what the director gets, and what you send at the end
+
+When a project is published, the director now gets: their own copy, a certificate, Saathi's voice report, a creator
+page on vartavishva.in, a ₹500 voucher, first pick of new projects, a premiere, and possibly an invitation to paid
+narration. **From you, once a project is made:**
+- the final **MP4** (the YouTube file) and **MP3** (the audio alone);
+- **3 clips of about 30 seconds**, each ending with a card: the title, "Voiced/Adapted/… by <name>", Varta Vishva.
+
+Jaydeep uploads them on the admin page, and the director downloads them from their page. Please also keep the
+director's takes with the project folder: later versions (full pictures, AI clips) may use them.
+
 ## Update 3 (4 Dec 2026): episodes, an episode a day, and what the director gets
 
 Jaydeep's decisions today:
