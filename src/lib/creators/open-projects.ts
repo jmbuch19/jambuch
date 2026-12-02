@@ -35,13 +35,36 @@ export type Project = {
   sort: number;
 };
 // What the home PC sends for a project (its presets.json); every part optional until it arrives.
+// The home PC's reply of 2 Dec 2026 added: `status` (draft → approved → listed: the admin can list a project only once
+// the home PC has approved it), and `rights`, copied from its source.md, so the page and the credits need no asking.
+// (Its direction.mjs, the engine direction for our default telling, stays on the home PC.)
 export type Presets = {
+  status?: "draft" | "approved" | "listed";
+  rights?: {
+    author_died?: number;
+    first_published?: string; // "તણખા, 1926"
+    first_published_year?: number;
+    wikisource_url?: string;
+    edition?: string; // which printed edition the Wikisource scan is
+    translator?: string; // for a translation: the translator's name
+    translator_died?: number;
+  };
   segments?: { title: string; mood?: string }[];
   characters?: { name: string; manner?: string }[];
   pronunciation?: boolean;
   pictures?: string;
   source?: string;
 };
+// The rights as the home PC recorded them, else as first entered.
+export function rightsOf(pj: Pick<Project, "rights" | "presets" | "first_published">) {
+  const r = pj.presets?.rights ?? {};
+  const died = Number(r.author_died ?? pj.rights?.author_died) || null;
+  const year = Number(r.first_published_year ?? pj.rights?.first_published_year) || null;
+  const url = typeof r.wikisource_url === "string" && /^https:\/\/[a-z-]+\.wikisource\.org\//.test(r.wikisource_url) ? r.wikisource_url : null;
+  return { died, year, firstPublished: r.first_published || pj.first_published, url, edition: r.edition || null, translator: r.translator || null };
+}
+// A project may go on the board once the home PC has approved its groundwork.
+export const groundworkApproved = (pj: Pick<Project, "presets">) => pj.presets?.status === "approved" || pj.presets?.status === "listed";
 export type Claim = {
   id: number;
   project_id: string;

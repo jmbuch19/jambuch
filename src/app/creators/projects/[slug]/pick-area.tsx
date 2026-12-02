@@ -15,6 +15,7 @@ export default function PickArea(props: {
   slug: string;
   title: string;
   author: string;
+  translator: string | null;
   lang: string;
   status: Status;
   pickedBy: string | null;
@@ -97,6 +98,7 @@ export default function PickArea(props: {
             </span>
             <span lang={props.lang} style={{ color: "#d8d4cb" }}>
               Story: {props.author}
+              {props.translator && ` · Translation: ${props.translator}`}
             </span>
             <span style={{ fontSize: 20 }}>{credit}</span>
             <small>Made with Studio Saathi · jambuch.in</small>

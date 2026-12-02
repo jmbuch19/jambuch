@@ -5,7 +5,9 @@ import { requireAdmin } from "@/lib/admin";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/team";
+import { redirect } from "next/navigation";
 import { creditLine } from "@/lib/creators/open-parts";
+import { groundworkApproved, type Presets } from "@/lib/creators/open-projects";
 
 // Admin for Open projects: list a project once the home PC's groundwork is in, paste its presets, move a picked
 // project into the studio, publish it with its YouTube link, or release a claim.
@@ -30,6 +32,14 @@ export async function saveProject(form: FormData) {
     } catch {
       console.error("admin: presets are not valid JSON for", id);
       return;
+    }
+  }
+  // On the board only once the home PC has approved the groundwork (its presets.json says "approved"; reply of 2 Dec).
+  if (status === "listed") {
+    const db0 = adminClient();
+    const current = presets !== undefined ? presets : (await db0.from("open_projects").select("presets").eq("id", id).single()).data?.presets;
+    if (!groundworkApproved({ presets: (current ?? {}) as Presets })) {
+      redirect(`/admin/creators/projects?not_ready=${encodeURIComponent(id)}#p-${id}`);
     }
   }
   const minutes = Number(form.get("minutes")) || null;

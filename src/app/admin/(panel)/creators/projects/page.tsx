@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { adminClient } from "@/lib/supabase-admin";
 import { signedPrivateUrl } from "@/lib/r2";
-import { claimFields, creditLine, daysLeft, indiaDate, projectFields, type Claim, type Project } from "@/lib/creators/open-projects";
+import { claimFields, creditLine, daysLeft, groundworkApproved, indiaDate, projectFields, rightsOf, type Claim, type Project } from "@/lib/creators/open-projects";
 import { releaseClaim, saveProject } from "./actions";
 import a from "../../../admin.module.css";
 
@@ -18,8 +18,9 @@ const STATUS_HELP: Record<string, string> = {
   retired: "taken off",
 };
 
-export default async function OpenProjectsAdmin() {
+export default async function OpenProjectsAdmin({ searchParams }: { searchParams: Promise<{ not_ready?: string }> }) {
   await requireAdmin();
+  const notReady = (await searchParams).not_ready ?? "";
   const db = adminClient();
   const [{ data: projects }, { data: claims }] = await Promise.all([
     db.from("open_projects").select(projectFields).order("sort"),
@@ -50,10 +51,26 @@ export default async function OpenProjectsAdmin() {
         const live = cl.find((c) => c.project_id === pj.id && ["active", "making"].includes(c.state));
         const past = cl.filter((c) => c.project_id === pj.id && !["active", "making"].includes(c.state));
         return (
-          <section key={pj.id} className={a.gapTop} style={{ borderTop: "1px solid #ddd", paddingTop: 16 }}>
+          <section key={pj.id} id={`p-${pj.id}`} className={a.gapTop} style={{ borderTop: "1px solid #ddd", paddingTop: 16 }}>
             <h2 style={{ margin: 0 }}>
               <span lang={pj.lang}>{pj.title}</span> <span className={a.mutedSmall}>· {pj.author} · {pj.first_published} · {pj.lang} · {pj.genre}</span>
             </h2>
+            <p className={a.mutedSmall} style={{ margin: "4px 0 0" }}>
+              Home PC groundwork: <b>{pj.presets?.status ?? "not sent yet"}</b>
+              {groundworkApproved(pj) ? " · ready to list" : " · can be listed once the home PC marks it approved"}
+              {rightsOf(pj).url && (
+                <>
+                  {" "}
+                  · <a href={rightsOf(pj).url!}>Wikisource</a>
+                </>
+              )}
+              {rightsOf(pj).translator ? ` · translator ${rightsOf(pj).translator}` : ""}
+            </p>
+            {notReady === pj.id && (
+              <p role="alert" style={{ margin: "6px 0 0", padding: "6px 10px", background: "#fbf3dc", border: "1px solid #c98a2b", borderRadius: 6 }}>
+                Not listed: the home PC hasn’t approved this project’s groundwork yet (its presets need <code>&quot;status&quot;: &quot;approved&quot;</code>).
+              </p>
+            )}
             <form action={saveProject} style={{ display: "grid", gap: 8, marginTop: 8, maxWidth: 820 }}>
               <input type="hidden" name="id" value={pj.id} />
               <label>

@@ -9,6 +9,37 @@ and we make it **free** and publish it on our YouTube channel with their credit 
 
 The design is here: https://claude.ai/artifact/W86Kh9hkH8briafwhDNwkb (board 4 is the pipeline).
 
+## Update 1 (3 Dec 2026): the website's answer to your reply. Your four additions are agreed.
+
+1. **`status` in `presets.json`: draft → approved → listed.**
+   - The admin page now **refuses to list** a project until its presets say `"approved"` (or `"listed"`), and shows
+     your status beside each project.
+   - The admin listing it is the step from approved to listed.
+2. **The `rights` block.** The website reads these keys, all optional:
+   `{ "author_died": 1965, "first_published": "તણખા, 1926", "first_published_year": 1926,
+     "wikisource_url": "https://gu.wikisource.org/wiki/…", "edition": "1926 first edition",
+     "translator": "…", "translator_died": 1950 }`.
+   - **The project page uses them for** the public-domain line, a link to the Wikisource page, and the edition.
+   - **The credits** add "Translation: …" when there is a translator.
+   - **The link** must be a `https://<lang>.wikisource.org/` address, or it is not shown.
+3. **`direction.mjs` stays on the home PC:** the website doesn't run engine code.
+   - **For the writer who directs:** please also put a plain-words summary of each segment in `presets.json`,
+     `segments[].mood` (already read), and if you like `segments[].music` and `segments[].sounds`. We'll show them
+     once they arrive.
+4. **The edition check is agreed.** Write the edition in `source.md` and in `rights.edition`. The page then says
+   "a transcription of the …, checked line by line against the scan; nothing a later reprint added".
+
+**Missing:** only your section 1 reached us. Please send the rest: which six pass, and the four that need a look,
+with the problem and your suggested swaps.
+
+**Wikisource refusing requests:**
+- **Slow down:** a few seconds between pages, one page at a time, through the `Special:Export` or `action=raw`
+  pages rather than the rendered ones.
+- **Send a descriptive User-Agent** naming the tool. Wikimedia blocks generic ones. Use no personal email; a
+  project name is enough.
+- **Try again later:** if it still refuses, wait a day. The office PC won't fetch for you, so that the source stays
+  in one place.
+
 **Jaydeep's instruction for the home PC:**
 1. **Use the Wikisource text.**
 2. **Design each mood map before anyone picks the project.**

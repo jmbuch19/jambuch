@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { sessionClient } from "@/lib/supabase-server";
 import LibraryHeader from "../../../library/header";
 import SignInForm from "../../start/sign-in-form";
-import { CLAIM_DAYS, claimOn, daysLeft, indiaDate, lapsesAt, myClaim, projectBySlug, shownName, type Claim, type Project } from "@/lib/creators/open-projects";
+import { CLAIM_DAYS, claimOn, daysLeft, rightsOf, indiaDate, lapsesAt, myClaim, projectBySlug, shownName, type Claim, type Project } from "@/lib/creators/open-projects";
 import { LANG_NAME, cardStyle, genreOf } from "../genre";
 import PickArea from "./pick-area";
 import Tracker from "./tracker";
@@ -78,6 +78,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             slug={pj.slug}
             title={pj.title}
             author={pj.author}
+            translator={rightsOf(pj).translator}
             lang={pj.lang}
             status={sideStatus(pj, live, !!user, mine)}
             pickedBy={live ? shownName(live) : null}
@@ -106,16 +107,16 @@ function sideStatus(pj: Project, live: Claim | null, signedIn: boolean, mine: Cl
 }
 
 function rightsLine(pj: Project) {
-  const died = Number(pj.rights?.author_died) || null;
-  const year = Number(pj.rights?.first_published_year) || null;
-  return died && year
-    ? `Public domain: the author died in ${died} and it was first published in ${year}, so it is free to use in India and worldwide.`
-    : "Public domain in India and worldwide (checked by our studio before listing).";
+  const r = rightsOf(pj);
+  if (!r.died || !r.year) return "Public domain in India and worldwide (checked by our studio before listing).";
+  const translator = r.translator ? `, the translator ${r.translator} before 1966,` : "";
+  return `Public domain: the author died in ${r.died}${translator} and this text was first published in ${r.year}, so it is free to use in India and worldwide.`;
 }
 
 // The studio's groundwork, from the home PC's presets; what hasn't arrived yet says so.
 function Prepared({ pj }: { pj: Project }) {
   const s = pj.presets ?? {};
+  const rights = rightsOf(pj);
   const pending = <span className={p.muted}>Being prepared by our studio</span>;
   return (
     <section className={p.section} aria-labelledby="ready">
@@ -130,7 +131,18 @@ function Prepared({ pj }: { pj: Project }) {
       <dl className={p.prep}>
         <div>
           <dt>The text</dt>
-          <dd>{s.source || "Wikisource, checked line by line against the old printed scan. No modern notes."}</dd>
+          <dd>
+            {s.source ||
+              (rights.url ? (
+                <>
+                  From <a href={rights.url} target="_blank" rel="noopener noreferrer">Wikisource</a>
+                  {rights.edition ? `, a transcription of the ${rights.edition}` : ""}, checked line by line against the scan. Nothing a later reprint
+                  added, and no modern notes.
+                </>
+              ) : (
+                "Wikisource, checked line by line against the old printed scan. No modern notes."
+              ))}
+          </dd>
         </div>
         <div>
           <dt>The mood map</dt>
