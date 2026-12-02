@@ -575,6 +575,16 @@ export function GenreCards({ lang, answers, onDone }: StepProps) {
             <div key={card.id} className={`${c.genreCard} ${on ? c.genreOn : ""}`} style={{ "--gc": card.colour[0], "--gc-tint": card.colour[1] } as React.CSSProperties}>
               <b>{card.title[lang]}</b>
               <span className={c.optHint}>{cardDescription(card, lang)}</span>
+              {card.like && (
+                <span className={c.genreLike}>
+                  <i>{t(LIKE, lang)}</i>
+                  {card.like.map((w, n) => (
+                    <span key={n} lang={["gu", "hi", "en"][n]}>
+                      {w}
+                    </span>
+                  ))}
+                </span>
+              )}
               {card.saathi && <span className={c.genreSaathi}>{card.saathi[lang]}</span>}
               <button type="button" className={c.genreBegin} onClick={begin}>
                 {t(BEGIN, lang)}
@@ -588,6 +598,7 @@ export function GenreCards({ lang, answers, onDone }: StepProps) {
   );
 }
 const BEGIN: L = { en: "Begin your creation", gu: "તમારું સર્જન શરૂ કરો", hi: "अपना सृजन शुरू करें" };
+const LIKE: L = { en: "Like:", gu: "જેમ કે:", hi: "जैसे:" };
 const CARD_NOTE: L = {
   en: "The card only sets the starting choices; you can change each one later. Saathi still reads your story, and tells you if it reads differently.",
   gu: "કાર્ડ ફક્ત શરૂઆતની પસંદગી નક્કી કરે છે; દરેક પછી બદલી શકો. સાથી તમારી વાર્તા વાંચે જ છે, અને જુદી લાગે તો તમને કહે છે.",
