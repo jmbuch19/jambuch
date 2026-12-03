@@ -9,6 +9,8 @@ import PayButton from "./pay-button";
 import { vouchersFor, type VoucherUse } from "@/lib/creators/vouchers";
 import { DeliveredPanel, PreviewPanel } from "./final-panel";
 import { CONSENT_TEXT } from "@/lib/creators/terms";
+import VoicePicker from "./voice-picker";
+import { choicesFor, type Choice } from "@/lib/creators/voices";
 import { goAheadNoAdvance, signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
 import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
@@ -60,6 +62,8 @@ type Row = {
   sample_credits: unknown;
   deliveries: unknown;
   language: string | null;
+  narrator_voice_id: string | null;
+  sample_remakes: number | null;
 };
 const sampleReady = (r: Row) => r.state === "submitted" && r.sample_state === "sent" && !!r.sample_key;
 const needsWriter = (r: Row) => ["plan", "sample_due", "preview", "delivered"].includes(r.state) || sampleReady(r);
@@ -75,7 +79,7 @@ export default async function StartPage() {
   const { data: requests } = user
     ? await db
         .from("creator_requests")
-        .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits, deliveries, language")
+        .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits, deliveries, language, narrator_voice_id, sample_remakes")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(30)
@@ -146,6 +150,11 @@ export default async function StartPage() {
       const v = await vouchersFor(user.id, due);
       if (v.amount) vouchers.set(r.id, v);
     }
+  // The narrators a writer can hear and choose, per story language (owner, 3 Dec 2026).
+  const voiceChoices = new Map<string, Choice[]>();
+  for (const l of new Set([open, ...others].filter((r): r is Row => !!r && (r.state === "sample_due" || sampleReady(r))).map((r) => r.language ?? "en")))
+    voiceChoices.set(l, await choicesFor(l));
+  const choicesOf = (r: Row) => voiceChoices.get(r.language ?? "en") ?? [];
   // The deletion box before the clean download, ticked once per order.
   const deliveredIds = [...others].filter((r) => r.state === "delivered").map((r) => r.id);
   const { data: acks } = deliveredIds.length
@@ -160,6 +169,15 @@ export default async function StartPage() {
       <span>{r.story_chars.toLocaleString("en-IN")} characters</span>
       <b>{rowLabel(r)}</b>
       {full && sampleReady(r) && <ListenButton id={r.id} />}
+      {full && sampleReady(r) && (
+        <span className={c.small}>
+          This is the voice of your whole story. Paying the advance means you are happy with it.
+          {(r.sample_remakes ?? 0) < 1 && choicesOf(r).length > 1 ? "" : " If something in the sample is wrong, flag it under the player."}
+        </span>
+      )}
+      {full && sampleReady(r) && (r.sample_remakes ?? 0) < 1 && choicesOf(r).length > 1 && (
+        <VoicePicker id={r.id} choices={choicesOf(r)} chosen={r.narrator_voice_id} mode="after" />
+      )}
       {full &&
         sampleReady(r) &&
         ((r.sample_credits ?? []) as { attribution?: string | null }[])
@@ -181,6 +199,9 @@ export default async function StartPage() {
           </button>
         </form>
       )}
+      {full &&
+        r.state === "sample_due" &&
+        choicesOf(r).length > 0 && <VoicePicker id={r.id} choices={choicesOf(r)} chosen={r.narrator_voice_id} mode="before" />}
       {full &&
         r.state === "sample_due" &&
         (payments && quoteOf(r).sample ? (

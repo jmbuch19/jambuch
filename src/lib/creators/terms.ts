@@ -31,7 +31,9 @@
 // 2026-12-01.3: GST (prices include 18%), billing details, invoices and credit notes.
 // 2026-12-02.1: launch price (owner, 2 Dec 2026): until 31 March 2027 a studio-made story costs our cost only, with
 // no fixed minimum above it.
-export const TERMS_VERSION = "2026-12-02.1";
+// 2026-12-03.1: the voice (owner, 3 Dec 2026): the writer hears the offered voices before the sample and chooses;
+// one free remake may be in another voice; paying the advance approves the voice heard in the sample.
+export const TERMS_VERSION = "2026-12-03.1";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;
@@ -43,21 +45,21 @@ export const SUMMARY: Record<ConsentLang, string[]> = {
     "After the sample you pay the rest in two parts: about half in advance (nothing more for a very short story: its sample covers that half), the remainder before the clean download. No refund after the download.",
     "All files are permanently deleted 7 days after delivery. Keep your own copies.",
     "The finished work is licensed for online and offline publishing (YouTube, Spotify, websites, social media, personal use). Not for film, TV broadcast, cinema or games unless the music replacement add-on is delivered before release.",
-    "Voices and pictures are made with AI tools. Only errors you flag are corrected; our mistakes are fixed free.",
+    "Voices and pictures are made with AI tools. You choose the voice before your sample; paying the advance approves it. Only errors you flag are corrected; our mistakes are fixed free.",
   ],
   gu: [
     "ક્રિએટર્સ સ્પેસ એક પેઇડ સ્ટુડિયો સેવા છે. 30–60 સેકન્ડના સેમ્પલના ₹499 (ખૂબ ટૂંકી વાર્તામાં ઓછા, કિંમતના અડધાથી વધુ ક્યારેય નહીં; વાર્તા વિશ્વ દિગ્દર્શકો સાથે ₹999), પ્લાન મંજૂર કર્યા પછી; આગળ વધો તો તે પૂરી કિંમતમાંથી બાદ થાય છે, સેમ્પલ પછી અટકો તો પાછા મળતા નથી.",
     "સેમ્પલ પછી બાકીની રકમ બે ભાગમાં: આશરે અડધી એડવાન્સ (ખૂબ ટૂંકી વાર્તામાં એ સેમ્પલમાં જ આવી જાય), બાકીની અંતિમ ફાઇલો ડાઉનલોડ કરતાં પહેલાં. ડાઉનલોડ પછી રિફંડ નથી.",
     "ડિલિવરીના 7 દિવસ પછી બધી ફાઇલો કાયમ માટે ડિલીટ થાય છે. તમારી નકલ સાચવી રાખજો.",
     "તૈયાર કામ ઑનલાઇન અને ઑફલાઇન પ્રકાશન માટે છે (YouTube, Spotify, વેબસાઇટ, સોશિયલ મીડિયા, અંગત ઉપયોગ). ફિલ્મ, ટીવી પ્રસારણ, સિનેમા કે ગેમ માટે નહીં, સિવાય કે રિલીઝ પહેલાં સંગીત બદલવાનું ઍડ-ઑન મળી ગયું હોય.",
-    "અવાજો અને ચિત્રો AI સાધનોથી બને છે. તમે જણાવેલી ભૂલો જ સુધારાય છે; અમારી ભૂલો મફતમાં સુધારાય છે.",
+    "અવાજો અને ચિત્રો AI સાધનોથી બને છે. સેમ્પલ પહેલાં અવાજ તમે પસંદ કરો છો; એડવાન્સ ચૂકવો એટલે એ અવાજ મંજૂર. તમે જણાવેલી ભૂલો જ સુધારાય છે; અમારી ભૂલો મફતમાં સુધારાય છે.",
   ],
   hi: [
     "क्रिएटर्स स्पेस एक सशुल्क स्टूडियो सेवा है। 30–60 सेकंड के सैंपल के ₹499 (बहुत छोटी कहानी में कम, कीमत के आधे से ज़्यादा कभी नहीं; वार्ता विश्व के निर्देशकों के साथ ₹999), योजना स्वीकार करने के बाद; आगे बढ़ें तो यह पूरी कीमत में से घटता है, सैंपल के बाद रुकें तो वापस नहीं मिलता।",
     "सैंपल के बाद बाकी रकम दो हिस्सों में: लगभग आधी अग्रिम (बहुत छोटी कहानी में यह सैंपल में ही आ जाती है), बाकी अंतिम फ़ाइलें डाउनलोड करने से पहले। डाउनलोड के बाद कोई रिफ़ंड नहीं।",
     "डिलीवरी के 7 दिन बाद सभी फ़ाइलें हमेशा के लिए मिटा दी जाती हैं। अपनी प्रति सँभालकर रखें।",
     "तैयार काम ऑनलाइन और ऑफ़लाइन प्रकाशन के लिए लाइसेंस है (YouTube, Spotify, वेबसाइट, सोशल मीडिया, निजी उपयोग)। फ़िल्म, टीवी प्रसारण, सिनेमा या गेम के लिए नहीं, जब तक रिलीज़ से पहले संगीत बदलने का ऐड-ऑन न मिल जाए।",
-    "आवाज़ें और चित्र AI टूल से बनते हैं। केवल आपकी बताई गलतियाँ सुधारी जाती हैं; हमारी गलतियाँ मुफ़्त में सुधारी जाती हैं।",
+    "आवाज़ें और चित्र AI टूल से बनते हैं। सैंपल से पहले आवाज़ आप चुनते हैं; अग्रिम देने का मतलब वह आवाज़ स्वीकार। केवल आपकी बताई गलतियाँ सुधारी जाती हैं; हमारी गलतियाँ मुफ़्त में सुधारी जाती हैं।",
   ],
 };
 

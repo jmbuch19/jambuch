@@ -145,6 +145,7 @@ export default function PayButton({
           Your Open-projects voucher{voucher.codes.length > 1 ? "s" : ""} {voucher.codes.join(", ")}: ₹{voucher.amount.toLocaleString("en-IN")} off this {kind === "final" ? "payment" : "advance"}.
         </span>
       )}
+      {kind === "advance" && <span className={c.formNote}>Paying the advance approves the voice you heard in your sample: it reads your whole story.</span>}
       <span className={c.formNote}>Price includes {GST_RATE}% GST. A tax invoice is emailed after payment.</span>
       {message && (
         <span className={h.ideaError} role="alert">

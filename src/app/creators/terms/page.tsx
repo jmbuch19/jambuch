@@ -142,6 +142,13 @@ export default async function TermsPage() {
               If your sample does not follow your approved plan, we make it again once, free. A new wish that is not in the
               plan is a change, not a mistake.
             </li>
+            <li>
+              <b>The voice.</b> Before you pay for the sample you can listen to the voices we offer for your story’s language and
+              choose your narrator; the sample is your own story in that voice. If you don’t like the voice, you can choose
+              another one we offer and we make the sample again in it, once, free (this is that same free remake). The voice
+              you heard in your sample reads your whole story: <b>paying the advance approves it</b>. Asking for a different
+              voice after that is a change to the approved work, charged as a content change.
+            </li>
             <li>If you are charged twice for the same thing, the extra payment is refunded automatically.</li>
             <li>
               Varta Vishva Directors, from the day it opens ({opens}): if your director has not started your order by the

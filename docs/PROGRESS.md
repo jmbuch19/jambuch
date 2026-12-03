@@ -1,5 +1,15 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — the writer hears and chooses the voice
+
+Sample voices: creator-n3 for gu/hi/en (owner; the Ramayana narrator had been set for Gujarati, client_use no).
+Voices writers can choose: settings "creators.voices" (admin /admin/creators/voices: add a cleared voice, make a
+preview per language from a fixed passage, listen, offer). Before the sample fee the writer hears the offered voices
+and picks (creator_requests.narrator_voice_id); the sample uses it. After the sample, while the free remake is unused,
+they may pick another (studio emailed; the remake follows it). "Paying the advance approves the voice" on the sample,
+the advance button, the terms (2026-12-03.1), the summary and a new FAQ. Handoff to the home PC:
+docs/handoff/2026-12-03-office-to-home-voices.md. Migration 20261209000000_narrator_choice.sql.
+
 ## 3 Dec 2026 — changing PAYEE_KEY safely
 
 Sealed PAN/bank values now carry the key's fingerprint ("v2:<id>:…"; old "v1" values try every key). PAYEE_KEY seals;

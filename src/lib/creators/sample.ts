@@ -554,7 +554,10 @@ export async function makeSample(
   const sentences = script.sentences;
   if (!sentences.length) throw new Error("The story has no text to read.");
   const passage = script.spoken;
-  const native = voiceFor(base, lang);
+  // The writer's chosen narrator (owner, 3 Dec 2026) when it is still offered in this language; else the default.
+  const { data: choice } = await adminClient().from("creator_requests").select("narrator_voice_id").eq("id", req.id).maybeSingle();
+  const { chosenVoice } = await import("./voices");
+  const native = (await chosenVoice(choice?.narrator_voice_id as string | null, lang)) ?? voiceFor(base, lang);
   if (!native) throw new Error(`No ${SAMPLE_LANGS[lang as SampleLang] ?? lang} narrator voice is chosen in the sample settings.`);
   const s: SampleSettings = { ...base, voice_id: native.voice_id, model_id: native.model_id };
 

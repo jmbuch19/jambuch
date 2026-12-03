@@ -580,6 +580,23 @@ export function faqSections(c: FaqCtx): FaqSection[] {
           ],
         },
         {
+          id: "choose-voice",
+          q: t(
+            "Can I hear the voice before I pay? What if I don't like it?",
+            "પૈસા ચૂકવતાં પહેલાં અવાજ સાંભળી શકું? ન ગમે તો?",
+            "पैसे देने से पहले आवाज़ सुन सकता/सकती हूँ? पसंद न आए तो?",
+          ),
+          a: [
+            {
+              p: t(
+                "Yes. Before you pay for the sample, you listen to every voice we offer for your story's language and choose your narrator. Your sample is then your own story in that voice. If you don't like it, choose another voice and we make the sample again in it, once, free. The voice in your sample reads your whole story, so paying the advance means you are happy with it. For a voice of your very own, there is the add-on \"A narrator voice made only for you\".",
+                "હા. સેમ્પલના પૈસા ચૂકવતાં પહેલાં, તમારી વાર્તાની ભાષામાં અમે આપીએ છીએ તે દરેક અવાજ તમે સાંભળો છો અને નેરેટર પસંદ કરો છો. પછી સેમ્પલ એ અવાજમાં તમારી પોતાની વાર્તા હોય છે. ન ગમે તો બીજો અવાજ પસંદ કરો, અને એક વાર મફતમાં સેમ્પલ ફરી બનાવી આપીએ છીએ. સેમ્પલનો અવાજ જ આખી વાર્તા વાંચે છે, એટલે એડવાન્સ ચૂકવો એટલે અવાજ તમને ગમ્યો. ફક્ત તમારો પોતાનો અવાજ જોઈએ તો \"ફક્ત તમારા માટે બનાવેલો વાચક-અવાજ\" ઍડ-ઑન છે.",
+                "हाँ। सैंपल के पैसे देने से पहले, आपकी कहानी की भाषा में हम जो भी आवाज़ें देते हैं, आप सब सुनते हैं और नैरेटर चुनते हैं। फिर सैंपल उस आवाज़ में आपकी अपनी कहानी होता है। पसंद न आए तो दूसरी आवाज़ चुनें, और हम एक बार मुफ़्त में सैंपल फिर बना देते हैं। सैंपल की आवाज़ ही पूरी कहानी पढ़ती है, इसलिए अग्रिम देने का मतलब है आवाज़ आपको पसंद है। केवल आपकी अपनी आवाज़ चाहिए तो \"केवल आपके लिए बनी वाचक-आवाज़\" ऐड-ऑन है।",
+              ),
+            },
+          ],
+        },
+        {
           id: "own-voice",
           q: t("Can my own voice narrate it?", "શું મારો પોતાનો અવાજ નેરેશન કરી શકે?", "क्या मेरी अपनी आवाज़ नैरेशन कर सकती है?"),
           a: [
