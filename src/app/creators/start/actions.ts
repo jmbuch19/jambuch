@@ -7,6 +7,8 @@ import { sessionClient } from "@/lib/supabase-server";
 import { adminClient } from "@/lib/supabase-admin";
 import { sampleLink } from "@/lib/creators/delivery";
 import { OPEN_STATES } from "./limits";
+import { sendEmail } from "@/lib/email";
+import { alertTo } from "@/lib/creators/team";
 
 // Creator's Space: sign-in by emailed code (no Claude call for anyone who isn't signed in),
 // the writer's link to their sample, and withdrawing a request. The question flow itself
@@ -86,17 +88,40 @@ export async function listenToSample(id: string): Promise<{ url?: string; error?
 }
 
 // Withdrawn requests keep nothing: their stored story is deleted by the daily job
-// within a day (brief §6B), and marked for deletion now.
-export async function withdrawRequest(form: FormData) {
+// within a day (brief §6B), and marked for deletion now. The writer confirms first and may
+// say why (withdraw-button.tsx); the reason goes to the studio by email, not into the database.
+export async function withdrawRequest(id: string, reason: string): Promise<{ ok: boolean }> {
   const user = await signedInUser();
-  if (!user) return;
-  await adminClient()
+  if (!user || typeof id !== "string" || !id) return { ok: false };
+  const now = new Date().toISOString();
+  const { data, error } = await adminClient()
     .from("creator_requests")
-    .update({ state: "withdrawn", files_delete_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq("id", String(form.get("id") ?? ""))
+    .update({ state: "withdrawn", files_delete_at: now, updated_at: now })
+    .eq("id", id)
     .eq("user_id", user.id)
-    .in("state", OPEN_STATES);
+    .in("state", OPEN_STATES)
+    .select("id, name, email, sample_state, sample_listened_at")
+    .maybeSingle();
+  if (error || !data) return { ok: false };
   revalidatePath("/creators/start");
+
+  const why = String(reason ?? "").trim().slice(0, 500);
+  const to = await alertTo("reviewer");
+  if (to)
+    await sendEmail({
+      to,
+      subject: `Withdrawn: ${data.name || data.email}`,
+      text: [
+        `${data.name || data.email} withdrew their request.`,
+        data.sample_state === "sent"
+          ? `Their sample was sent${data.sample_listened_at ? " and they listened to it" : " (not listened to yet)"}.`
+          : "No sample had been sent.",
+        why ? `\nWhy, in their words:\n${why}` : "\nThey didn't say why.",
+        "\nThe story and sample are deleted by the next daily job (08:30 IST). If it was a mistake, it can be restored before then.",
+        `https://jambuch.in/admin/creators/${data.id}`,
+      ].join("\n"),
+    }).catch(() => false);
+  return { ok: true };
 }
 
 // A short piece whose sample fee already covers the first half (advance ₹0, owner's pricing of 1 Dec 2026): after

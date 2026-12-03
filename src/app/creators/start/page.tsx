@@ -11,7 +11,8 @@ import { DeliveredPanel, PreviewPanel } from "./final-panel";
 import { CONSENT_TEXT } from "@/lib/creators/terms";
 import VoicePicker from "./voice-picker";
 import { choicesFor, type Choice } from "@/lib/creators/voices";
-import { goAheadNoAdvance, signOutWriter, withdrawRequest } from "./actions";
+import { goAheadNoAdvance, signOutWriter } from "./actions";
+import WithdrawButton from "./withdraw-button";
 import { clientDraft } from "./flow-actions";
 import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
 import { OPEN_STATES } from "./limits";
@@ -233,12 +234,7 @@ export default async function StartPage() {
         </span>
       )}
       {full && OPEN_STATES.includes(r.state) && (
-        <form action={withdrawRequest} className={c.inlineForm}>
-          <input type="hidden" name="id" value={r.id} />
-          <button type="submit" className={c.linkButton}>
-            withdraw
-          </button>
-        </form>
+        <WithdrawButton id={r.id} state={r.state} sampleSent={r.sample_state === "sent"} sampleFee={quoteOf(r).sample ?? null} />
       )}
     </li>
   );

@@ -1,5 +1,12 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — withdrawing asks first
+
+The first paid tester withdrew 3 minutes after hearing the sample, with one click. Now "withdraw" opens a confirmation:
+what is lost (story and sample deleted within a day; a heard sample's fee isn't refunded, terms §3), "can't be undone",
+a pointer to sample notes if they only want something changed, and an optional "why?" (max 500 characters) emailed to
+the reviewer with the admin link. The reason is not stored in the database. Files are still deleted by the next daily job.
+
 ## 3 Dec 2026 — samples may run up to 100 seconds
 
 Owner: the sample's automatic check now allows 20–100 s (was 90). The first paid sample (a 5,578-character
