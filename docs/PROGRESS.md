@@ -1,5 +1,10 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — samples may run up to 100 seconds
+
+Owner: the sample's automatic check now allows 20–100 s (was 90). The first paid sample (a 5,578-character
+Gujarati story) came out at 94 s and was held for review only for its length; everything else passed.
+
 ## 3 Dec 2026 — the preview waits 14 days
 
 Owner: a preview now waits 14 days (was 7) for approval or corrections, with reminders on day 7 and day 12
@@ -719,7 +724,7 @@ Jaydeep: a fixed rupee rate is wrong practice. Now:
 Jaydeep changed the sample to paid (₹499) and asked for step 1 of the hands-off pipeline.
 - Flow: plan approved → state `sample_due` → ₹499 (Razorpay, or admin "received outside
   Razorpay") → `submitted` → /api/creators/sample-job (FFmpeg shipped with it) makes the
-  sample → automatic check (20–90 s, −19…−13 LUFS, ≥60% of the passage's words heard back by
+  sample → automatic check (20–100 s (was 90; owner, 3 Dec 2026), −19…−13 LUFS, ≥60% of the passage's words heard back by
   ElevenLabs speech-to-text) → sent. A failed check is made once more; a second failure, no
   voice chosen or samples off waits for Jaydeep (the writer is told it takes a little
   longer). The daily cap defers to the daily job, which also restarts paid samples not made.

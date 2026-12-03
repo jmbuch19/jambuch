@@ -842,7 +842,7 @@ async function wordsMatched(voicePath: string, passage: string): Promise<Heard |
 const LANG_CODES: Record<string, string[]> = { gu: ["gu", "guj"], hi: ["hi", "hin"], en: ["en", "eng"] };
 
 // Limits for an automatic pass. Below them the sample is made again once, then a person looks.
-export const QC_LIMITS = { minSeconds: 20, maxSeconds: 90, minLufs: -19, maxLufs: -13, minWords: 0.6 };
+export const QC_LIMITS = { minSeconds: 20, maxSeconds: 100, minLufs: -19, maxLufs: -13, minWords: 0.6 };
 
 export async function qualityCheck(
   mixPath: string,
