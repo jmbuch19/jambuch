@@ -173,6 +173,11 @@ export default async function TermsPage() {
               permanently deleted 7 days after the most recent delivery to you. They cannot be recovered for any reason.
               Keeping copies is your responsibility.
             </li>
+            <li>
+              The preview of your full story waits <b>14 days</b> for you to approve it and pay the final, or to send us
+              corrections; we remind you on day 7 and day 12. If neither happens by then, the order closes, its files are
+              deleted, and the advance is not refunded. While we work on your corrections, the clock is stopped.
+            </li>
             <li>A cancelled or refused order is deleted at once.</li>
             <li>
               Until then your story is kept in private storage that only our team can open; it is read by an automatic

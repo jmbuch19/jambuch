@@ -30,7 +30,7 @@ export const keyPrefix = (id: string, stage: Stage) => `creators/${id}/${stage}/
 export const safeName = (n: string) => n.normalize("NFKD").replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
 
 const DAY = 86400_000;
-const deleteAt = (from: number) => new Date(from + LIMITS.deleteDaysAfterDelivery * DAY).toISOString();
+const deleteAt = (from: number, days: number = LIMITS.deleteDaysAfterDelivery) => new Date(from + days * DAY).toISOString();
 export const dayOf = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 type Lang = "gu" | "hi" | null;
@@ -46,8 +46,9 @@ async function tell(r: { email: string; name: string | null }, subject: string, 
   });
 }
 
-// The studio sends the preview (first time or after corrections). The 7-day clock starts (brief §6B: a preview not
-// paid for closes the order at day 7); the writer's open notes on the last preview are marked fixed.
+// The studio sends the preview (first time or after corrections). The 14-day clock starts (owner, 3 Dec 2026: a
+// preview not paid for closes the order at day 14, with reminders on days 7 and 12); the writer's open notes on the
+// last preview are marked fixed.
 export async function sendPreview(id: string): Promise<{ ok: boolean; error?: string }> {
   const db = adminClient();
   const { data: r } = await db.from("creator_requests").select("id, state, email, name, language, deliveries, preview_round, quote").eq("id", id).maybeSingle();
@@ -58,7 +59,7 @@ export async function sendPreview(id: string): Promise<{ ok: boolean; error?: st
   if (!files.some((f) => f.stage === "final" && (f.kind === "audio" || f.kind === "video")))
     return { ok: false, error: "Upload the clean files too: they unlock the moment the writer pays." };
   const now = Date.now();
-  const del = deleteAt(now);
+  const del = deleteAt(now, LIMITS.previewDays);
   const round = r.state === "preview" ? r.preview_round : r.preview_round + 1;
   await db
     .from("creator_requests")
@@ -141,8 +142,8 @@ export async function unlockFinal(id: string): Promise<boolean> {
   return true;
 }
 
-// The daily job: reminders at day 5 and day 6 (urgent) for clean files, and one for a preview; at day 6 the admin
-// hears of clean files not yet downloaded (the team may call).
+// The daily job: reminders at day 5 and day 6 (urgent) for clean files; for a preview on day 7 and day 12 (7 and 2
+// days left); at day 6 the admin hears of clean files not yet downloaded (the team may call).
 export async function deliveryReminders(now: string) {
   const db = adminClient();
   const t = Date.parse(now);
@@ -152,13 +153,15 @@ export async function deliveryReminders(now: string) {
     .in("state", ["preview", "delivered"])
     .is("files_purged_at", null)
     .gt("files_delete_at", now)
-    .lte("files_delete_at", new Date(t + 2 * DAY).toISOString())
+    .lte("files_delete_at", new Date(t + Math.max(2, ...LIMITS.previewReminderDaysLeft) * DAY).toISOString())
     .limit(200);
   let sent = 0;
   for (const r of rows ?? []) {
     const left = Date.parse(r.files_delete_at) - t;
-    const due = left <= DAY ? 2 : 1;
-    if (r.delivery_reminders >= due || (r.state === "preview" && r.delivery_reminders >= 1)) continue;
+    // How many reminders are due by now: clean files at 2 days and 1 day left; a preview at 7 and 2 days left.
+    const [first, second] = r.state === "delivered" ? [2, 1] : LIMITS.previewReminderDaysLeft;
+    const due = left <= second * DAY ? 2 : left <= first * DAY ? 1 : 0;
+    if (!due || r.delivery_reminders >= due) continue;
     const day = dayOf(r.files_delete_at);
     const urgent = due === 2;
     const ok =
@@ -169,7 +172,7 @@ export async function deliveryReminders(now: string) {
             "",
             `On ${day} everything is deleted for good and can't be recovered.`,
           ])
-        : await tell(r, `Your preview: the order closes on ${day}`, [
+        : await tell(r, `${urgent ? "Reminder: " : ""}Your preview: the order closes on ${day}`, [
             "Your preview is waiting. Approve it and pay the final to get your clean files, or flag what to correct:",
             "https://jambuch.in/creators/start",
             "",

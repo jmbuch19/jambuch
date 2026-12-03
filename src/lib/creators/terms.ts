@@ -33,7 +33,8 @@
 // no fixed minimum above it.
 // 2026-12-03.1: the voice (owner, 3 Dec 2026): the writer hears the offered voices before the sample and chooses;
 // one free remake may be in another voice; paying the advance approves the voice heard in the sample.
-export const TERMS_VERSION = "2026-12-03.1";
+// 2026-12-03.2: the preview waits 14 days (was 7), with reminders on days 7 and 12 (owner, 3 Dec 2026).
+export const TERMS_VERSION = "2026-12-03.2";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;

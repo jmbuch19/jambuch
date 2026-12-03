@@ -1,5 +1,11 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — the preview waits 14 days
+
+Owner: a preview now waits 14 days (was 7) for approval or corrections, with reminders on day 7 and day 12
+(LIMITS.previewDays, previewReminderDaysLeft); then the order closes and the advance isn't refunded. Clean files stay
+7 days with reminders at 2 and 1 days left. Terms 2026-12-03.2. No migration.
+
 ## 3 Dec 2026 — the writer hears and chooses the voice
 
 Sample voices: creator-n3 for gu/hi/en (owner; the Ramayana narrator had been set for Gujarati, client_use no).

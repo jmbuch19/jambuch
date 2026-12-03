@@ -452,7 +452,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <button type="submit" className={a.primary}>
                 {r.state === "preview" ? "Send the preview email again" : "Send the preview to the writer"}
               </button>
-              <span className={a.mutedSmall}>Needs a preview file and the clean audio or video. Starts the 7-day clock.</span>
+              <span className={a.mutedSmall}>Needs a preview file and the clean audio or video. Starts the 14-day clock (reminders on days 7 and 12).</span>
             </form>
           )}
           {["preview", "changes_requested"].includes(r.state) && (
