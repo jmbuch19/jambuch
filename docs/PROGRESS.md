@@ -30,7 +30,7 @@ Professional fees to a resident individual, FY 2026-27: no TDS while the year's 
 within ₹50,000; once over, 10% on the whole year's amount, with earlier quarters' TDS caught up in the quarter that
 crosses (never more than that quarter's amount; the rest the next quarter). Without a PAN, 20% on every payment.
 Settings in src/config/open-projects.ts; statements are no longer held for the rate. Emails, My projects and the
-terms explain it. No migration.
+terms explain it. No migration. **The CA confirmed this design (3 Dec 2026).**
 
 ## 6 Dec 2026 — "Something sounds wrong?" and "Keep this take"
 

@@ -32,6 +32,7 @@ export const INCOME_SHARE = {
   // TDS on professional fees to a resident individual, FY 2026-27 (owner, 3 Dec 2026): none while this financial
   // year's payments to the person stay at or under ₹50,000; once they exceed it, 10% on the entire year's amount
   // (earlier quarters' TDS is caught up in the quarter that crosses). Without a PAN: 20% on every payment.
+  // Confirmed by the CA, 3 Dec 2026 (rate, threshold, catch-up and the no-PAN rate).
   tdsPercentWithPan: 10 as number | null,
   tdsThresholdPerYearInr: 50_000,
   tdsPercentWithoutPan: 20,
