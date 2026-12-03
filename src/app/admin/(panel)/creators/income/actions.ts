@@ -145,3 +145,31 @@ export async function markPaid(form: FormData) {
   await adminClient().from("open_payouts").update({ status: "paid", paid_at: new Date().toISOString(), reference: ref }).eq("id", id).eq("status", "due");
   done();
 }
+
+// After a key change (src/lib/secret-box.ts): every PAN and bank detail sealed again with the current key.
+export async function resealPayees() {
+  await requireAdmin();
+  const { open, seal, onOldKey, secretBoxReady } = await import("@/lib/secret-box");
+  if (!secretBoxReady()) return;
+  const db = adminClient();
+  const { data: rows } = await db.from("creator_payees").select("user_id, pan_enc, bank_enc");
+  let moved = 0;
+  let failed = 0;
+  for (const r of rows ?? []) {
+    const patch: Record<string, string> = {};
+    try {
+      if (r.pan_enc && onOldKey(r.pan_enc)) patch.pan_enc = seal(open(r.pan_enc));
+      if (r.bank_enc && onOldKey(r.bank_enc)) patch.bank_enc = seal(open(r.bank_enc));
+    } catch (e) {
+      failed++;
+      console.error("payees: couldn't re-seal", r.user_id, e instanceof Error ? e.message : e);
+      continue;
+    }
+    if (!Object.keys(patch).length) continue;
+    const { error } = await db.from("creator_payees").update(patch).eq("user_id", r.user_id);
+    if (error) failed++;
+    else moved++;
+  }
+  console.log("payees: re-sealed", moved, "failed", failed);
+  done();
+}

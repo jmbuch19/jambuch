@@ -4,8 +4,8 @@ import { adminClient } from "@/lib/supabase-admin";
 import { INCOME_SHARE, OPEN_POOL } from "@/config/open-projects";
 import { indiaMonth, monthName, poolMonths } from "@/lib/creators/open-pool";
 import { quarterName, quarterOf } from "@/lib/creators/income-share";
-import { open as unseal, secretBoxReady } from "@/lib/secret-box";
-import { addVideo, markPaid, saveIncome, saveUsedCredits, workOutQuarter } from "./actions";
+import { keyStatus, onOldKey, open as unseal, secretBoxReady } from "@/lib/secret-box";
+import { addVideo, markPaid, resealPayees, saveIncome, saveUsedCredits, workOutQuarter } from "./actions";
 import a from "../../../admin.module.css";
 
 // Open projects, the money side (owner, 4 Dec 2026): the monthly credits pool, the YouTube videos carrying each
@@ -40,6 +40,11 @@ export default async function IncomeAdmin({ searchParams }: { searchParams: Prom
 
   // The CA's sheet for TDS (Form 26Q): who was paid, PAN, amounts, date and reference.
   const keyReady = secretBoxReady();
+  // PAN and bank details still sealed with another key (after a key change), counted over every payee.
+  const { data: sealedRows } = await db.from("creator_payees").select("pan_enc, bank_enc");
+  const sealedValues = (sealedRows ?? []).flatMap((x) => [x.pan_enc, x.bank_enc]).filter((v): v is string => !!v);
+  const onOld = keyReady ? sealedValues.filter((v) => onOldKey(v)).length : 0;
+  const keys = keyStatus();
   const csvRows = [["Quarter", "Legal name", "PAN", "Gross ₹", "TDS %", "TDS ₹", "Net ₹", "Status", "Paid on", "Reference"]];
   for (const x of pays.filter((p) => p.status === "due" || p.status === "paid")) {
     const pe = payee.get(x.user_id);
@@ -84,6 +89,29 @@ export default async function IncomeAdmin({ searchParams }: { searchParams: Prom
       {!keyReady && (
         <p className={a.mutedSmall} role="status" style={warn}>
           <b>PAYEE_KEY is not set.</b> Directors can’t save their PAN and bank details until it is (the server encrypts them with it).
+        </p>
+      )}
+      {keyReady && (
+        <p className={a.mutedSmall} style={keys.old || onOld ? warn : undefined}>
+          PAN and bank details are locked with key <code>{keys.current}</code>
+          {keys.old ? (
+            <>
+              {" "}
+              (old key <code>{keys.old}</code> also set, for opening only)
+            </>
+          ) : null}
+          . {sealedValues.length} detail{sealedValues.length === 1 ? "" : "s"} stored
+          {onOld ? `, ${onOld} still on an older key` : ""}.
+          {onOld > 0 && (
+            <form action={resealPayees} style={{ display: "inline" }}>
+              {" "}
+              <button type="submit">Re-seal everything with the current key</button>
+            </form>
+          )}
+          {keys.old && !onOld && " Nothing is left on the old key: you can delete PAYEE_KEY_OLD in Vercel and redeploy."}
+          <br />
+          To change the key: move the current value to PAYEE_KEY_OLD, put a new one in PAYEE_KEY, redeploy, re-seal here, then delete PAYEE_KEY_OLD.
+          Keep a backup of the current key outside Vercel.
         </p>
       )}
       {INCOME_SHARE.tdsPercentWithPan === null && (

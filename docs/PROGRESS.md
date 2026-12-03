@@ -1,5 +1,12 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — changing PAYEE_KEY safely
+
+Sealed PAN/bank values now carry the key's fingerprint ("v2:<id>:…"; old "v1" values try every key). PAYEE_KEY seals;
+PAYEE_KEY_OLD (optional) only opens. Admin → Open projects income shows the key, how many details are on an older
+key, and "Re-seal everything with the current key". Steps are in src/lib/secret-box.ts. Owner keeps a backup of the
+key outside Vercel (Sensitive variables can't be read back). No migration.
+
 ## 3 Dec 2026 — the end of an order: preview, final payment, download
 
 ordered → preview → (changes_requested → preview …) → delivered → closed. Admin (request page, "Delivery"): uploads the
