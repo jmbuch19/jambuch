@@ -22,12 +22,13 @@ async function signedInUser() {
   return user?.email ? { id: user.id, email: user.email.toLowerCase() } : null;
 }
 
-export type PayKind = "sample" | "advance";
+export type PayKind = "sample" | "advance" | "final";
 export type Checkout = { key: string; orderId: string; amount: number; name: string; email: string; contact: string; description: string } | { error: string; needBilling?: boolean };
 
 const NEEDS: Record<PayKind, { state: string; sample?: string; error: string }> = {
   sample: { state: "sample_due", error: "The sample is paid for after you approve your plan." },
   advance: { state: "submitted", sample: "sent", error: "The advance is paid after your sample is ready." },
+  final: { state: "preview", error: "The final payment is made once your preview is ready." },
 };
 
 export async function startPayment(requestId: string, kind: PayKind): Promise<Checkout> {
@@ -49,10 +50,11 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
   const quote = r.quote as Quote | null;
   // The GST invoice needs the billing details first (owner, 1 Dec 2026); checked again here, never trusted from the form.
   if (!checkBilling((r.billing ?? {}) as Partial<Billing>, quote?.total ?? 0).ok) return { error: "Please give the billing details for your invoice first.", needBilling: true };
-  const rupees = kind === "sample" ? quote?.sample : quote?.advance;
+  const rupees = kind === "sample" ? quote?.sample : kind === "advance" ? quote?.advance : quote?.final;
   if (!rupees) return { error: "Your quote is missing. Please reply to the studio’s email." };
-  // The writer's Open-projects vouchers come off the advance (owner, 3 Dec 2026), worked out here, never in the browser.
-  const v = kind === "advance" ? await vouchersFor(user.id, rupees) : { codes: [], amount: 0 };
+  // The writer's Open-projects vouchers come off the advance (owner, 3 Dec 2026), or off the final payment of a short
+  // story that had no advance; worked out here, never in the browser.
+  const v = kind === "advance" || (kind === "final" && quote?.advance === 0) ? await vouchersFor(user.id, rupees) : { codes: [], amount: 0 };
   const amountPaise = Math.round((rupees - v.amount) * 100);
 
   // An unpaid order for the same amount is reused (the writer closed the window and came back).
@@ -74,7 +76,7 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
     try {
       const order = await createOrder({
         amountPaise,
-        receipt: `${kind === "sample" ? "smp" : "adv"}-${requestId.slice(0, 8)}-${Date.now().toString(36)}`,
+        receipt: `${kind === "sample" ? "smp" : kind === "advance" ? "adv" : "fin"}-${requestId.slice(0, 8)}-${Date.now().toString(36)}`,
         notes: { request_id: requestId, kind, ...(v.amount ? { vouchers: v.codes.join(" "), voucher_inr: String(v.amount) } : {}) },
       });
       orderId = order.id;
@@ -104,7 +106,10 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
     name: r.name || "",
     email: r.email,
     contact: r.whatsapp || "",
-    description: kind === "sample" ? "Creator's Space · your 30–60 second sample" : `Creator's Space · advance${v.amount ? ` (after your ${voucherWords(v)})` : ""}`,
+    description:
+      kind === "sample"
+        ? "Creator's Space · your 30–60 second sample"
+        : `Creator's Space · ${kind === "advance" ? "advance" : "final payment"}${v.amount ? ` (after your ${voucherWords(v)})` : ""}`,
   };
 }
 

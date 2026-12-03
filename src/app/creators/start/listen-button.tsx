@@ -84,7 +84,7 @@ const KINDS = [
   { id: "other", label: "Something else" },
 ];
 
-function NoteForm({ id, at, onDone }: { id: string; at: number | null; onDone: (saved: boolean) => void }) {
+export function NoteForm({ id, at, onDone }: { id: string; at: number | null; onDone: (saved: boolean) => void }) {
   const [kind, setKind] = useState("word");
   const [word, setWord] = useState("");
   const [sayAs, setSayAs] = useState("");
@@ -181,7 +181,7 @@ function NoteForm({ id, at, onDone }: { id: string; at: number | null; onDone: (
   );
 }
 
-function NoteList({ id, notes, onChange }: { id: string; notes: SampleNote[]; onChange: () => void }) {
+export function NoteList({ id, notes, onChange }: { id: string; notes: SampleNote[]; onChange: () => void }) {
   const STATUS: Record<string, string> = {
     added: "Added to your pronunciation list: fixed in your remake",
     open: "With our team for your remake",

@@ -28,6 +28,9 @@ import { listPrivate } from "@/lib/r2";
 import { narrationRules } from "@/lib/creators/rules";
 import MakeSampleButton, { StopButton } from "./make-sample";
 import { FreeRemakeButton, RefundForm } from "./refund-form";
+import DeliveryUpload from "./delivery-upload";
+import { deliveryRemove, finalReceived, sendPreviewAction } from "./delivery-actions";
+import { deliveriesOf } from "@/lib/creators/final-delivery";
 import a from "../../../admin.module.css";
 
 // One Creator's Space request: the story and answers (from private storage), the
@@ -48,10 +51,13 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const narr = await narrationRules();
   const purged = !!r.files_purged_at;
   // "Something sounds wrong?": what the writer flagged on their sample, with their voice saying a word.
-  const { data: noteRows } = await db.from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, voice_key, status, created_at").eq("request_id", id).order("created_at");
-  const notes = await Promise.all(
+  const { data: noteRows } = await db.from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, voice_key, status, created_at, stage, round").eq("request_id", id).order("created_at");
+  const { data: downloads } = await db.from("creator_downloads").select("file_key, ip, at").eq("request_id", id).order("at");
+  const allNotes = await Promise.all(
     (noteRows ?? []).map(async (n) => ({ ...n, voice: n.voice_key ? await signedPrivateUrl({ url: "", bucket: "private", key: n.voice_key as string }, 3600).catch(() => null) : null })),
   );
+  const notes = allNotes.filter((n) => n.stage !== "preview");
+  const previewNotes = allNotes.filter((n) => n.stage === "preview");
   const [story, brief, draft, plan, settings, voices, listen] = await Promise.all([
     r.story_key ? readStory(id).catch(() => null) : Promise.resolve(null),
     r.story_key ? readBrief(id) : Promise.resolve(null),
@@ -390,6 +396,79 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         </form>
       )}
       {r.order_pack_key && <p className={a.mutedSmall}>Order pack: {r.order_pack_key}</p>}
+      {["ordered", "preview", "changes_requested", "delivered"].includes(r.state) && !purged && (
+        <>
+          <h2 className={a.gapTop}>Delivery{r.preview_round ? ` · preview round ${r.preview_round}` : ""}</h2>
+          <p className={a.mutedSmall}>
+            {r.state === "ordered" && "In production. Upload the watermarked preview and the clean files, then send the preview."}
+            {r.state === "preview" && `Preview with the writer since ${when(r.preview_sent_at)}. Closes on ${when(r.files_delete_at)} if not paid.`}
+            {r.state === "changes_requested" && "The writer sent corrections (below, under the notes). Fix only those, upload the new preview, and send it again."}
+            {r.state === "delivered" &&
+              `Clean files unlocked ${when(r.delivered_at)}; deleted ${when(r.files_delete_at)}. ${r.downloaded_at ? `First downloaded ${when(r.downloaded_at)}: no refund from then (terms).` : "Not downloaded yet."}`}
+          </p>
+          {deliveriesOf(r).length > 0 && (
+            <ul className={a.mutedSmall}>
+              {deliveriesOf(r).map((d) => (
+                <li key={d.key}>
+                  <b>{d.stage === "preview" ? "Preview" : "Clean"}</b> {d.kind}: {d.name} · {(d.bytes / 1e6).toFixed(1)} MB · {when(d.at)}
+                  {r.state !== "delivered" && (
+                    <form action={deliveryRemove} style={{ display: "inline" }}>
+                      <input type="hidden" name="id" value={id} />
+                      <input type="hidden" name="key" value={d.key} />{" "}
+                      <button type="submit" className={a.linkButton}>
+                        remove
+                      </button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {previewNotes.length > 0 && (
+            <div style={{ margin: "8px 0", padding: "8px 12px", background: "#fbf3dc", borderRadius: 6 }}>
+              <b>The writer flagged on the preview (only these are corrected)</b>
+              <ul style={{ margin: "4px 0 0" }}>
+                {previewNotes.map((n) => (
+                  <li key={n.id}>
+                    round {n.round} ·{" "}
+                    {n.at_seconds !== null && <b>{Math.floor(Number(n.at_seconds) / 60)}:{String(Math.floor(Number(n.at_seconds) % 60)).padStart(2, "0")} </b>}
+                    {n.kind}: {n.kind === "word" ? `«${n.word}» → «${n.say_as ?? "?"}»` : n.note}
+                    {n.voice && (
+                      <>
+                        {" "}
+                        · <a href={n.voice}>their voice</a>
+                      </>
+                    )}{" "}
+                    · <i>{n.status === "added" ? "in the pronunciation list" : n.status}</i>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {r.state !== "delivered" && <DeliveryUpload id={id} />}
+          {["ordered", "changes_requested", "preview"].includes(r.state) && (
+            <form action={sendPreviewAction} className={a.actions}>
+              <input type="hidden" name="id" value={id} />
+              <button type="submit" className={a.primary}>
+                {r.state === "preview" ? "Send the preview email again" : "Send the preview to the writer"}
+              </button>
+              <span className={a.mutedSmall}>Needs a preview file and the clean audio or video. Starts the 7-day clock.</span>
+            </form>
+          )}
+          {["preview", "changes_requested"].includes(r.state) && (
+            <form action={finalReceived} className={a.actions}>
+              <input type="hidden" name="id" value={id} />
+              <button type="submit">Final payment received by hand: unlock the clean files</button>
+              <span className={a.mutedSmall}>Only when paid outside Razorpay. Emails the writer.</span>
+            </form>
+          )}
+          {!!downloads?.length && (
+            <p className={a.mutedSmall}>
+              Downloads: {downloads.map((x) => `${x.file_key.split("/").pop()} ${when(x.at)}${x.ip ? ` (${x.ip})` : ""}`).join(" · ")}
+            </p>
+          )}
+        </>
+      )}
       {!!payments?.length && (
         <ul className={a.mutedSmall}>
           {payments.map((p) => (

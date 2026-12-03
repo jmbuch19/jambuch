@@ -8,6 +8,7 @@ import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
 import { issueInvoice } from "./invoices";
 import { markVouchersUsed, voucherWords } from "./vouchers";
+import { unlockFinal } from "./final-delivery";
 import { isDirected } from "./pricing";
 import type { Answers } from "./questions";
 import { STUDIO_CREDIT, STUDIO_FROM, STUDIO_SIGNATURE, alertTo, assignDirector, directedCredit, studioReplyTo, teamMembers } from "./team";
@@ -165,9 +166,24 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
   }
 
   if (p.kind === "sample") await sampleFeeReceived(p.request_id);
-  if (p.kind === "advance") {
-    await markVouchersUsed((p.voucher_codes ?? []) as string[], p.user_id as string, p.request_id);
-    await buildOrder(p.request_id);
+  if (p.kind === "advance" || p.kind === "final") await markVouchersUsed((p.voucher_codes ?? []) as string[], p.user_id as string, p.request_id);
+  if (p.kind === "advance") await buildOrder(p.request_id);
+  // The final payment: the clean files unlock, and their own email says so.
+  if (p.kind === "final") {
+    if (!(await unlockFinal(p.request_id))) {
+      // Paid, but the order was no longer at the preview (closed meanwhile?): a person must look at once.
+      console.error("creators: final paid but not unlocked", p.request_id);
+      const admin = await alertTo("admin");
+      if (admin)
+        await sendEmail({
+          to: admin,
+          subject: "Creator's Space: final paid but files not unlocked",
+          text: `A final payment of ₹${p.amount_paise / 100} came in, but the order wasn't at the preview. Check it now (refund, or unlock by hand).
+https://jambuch.in/admin/creators/${p.request_id}`,
+        });
+    }
+    await issueInvoice(p.id).catch((e) => console.error("creators: invoice failed for payment", p.id, e instanceof Error ? e.message : e));
+    return { ok: true };
   }
   // The GST invoice, now that the payment is confirmed (once per payment; the daily check completes a failure).
   await issueInvoice(p.id).catch((e) => console.error("creators: invoice failed for payment", p.id, e instanceof Error ? e.message : e));

@@ -1,5 +1,20 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — the end of an order: preview, final payment, download
+
+ordered → preview → (changes_requested → preview …) → delivered → closed. Admin (request page, "Delivery"): uploads the
+watermarked preview (creators/<id>/preview/) and the clean files (creators/<id>/final/, delivery.ts still refuses
+stems) straight to R2, then "Send the preview" (needs both; starts the 7-day clock, emails the writer); "Final received
+by hand" until Razorpay is on. Writer (/creators/start): plays the preview, "Flag an error here" (the sample's notes,
+now with stage/round; sent as one batch → changes_requested, clock stops, studio emailed; resending the preview marks
+them fixed), or "Approve the preview and pay the final" (Razorpay kind final; vouchers here only for a no-advance
+order). Paid → delivered, files unlock, new 7-day clock, email. Download: the deletion box (consent deletion_ack, once)
+then /api/creators/download (owner, delivered, final files only, logged in creator_downloads with IP; first download
+stamped: no refund after it). Daily: reminders at 2 days and 1 day (urgent; admin told if not downloaded), a preview
+reminder; day 7 closes preview/delivered orders and deletes everything (advance not refunded for an unpaid preview,
+brief §6B). Final paid but not unlockable → admin alert. Migration 20261208000000_final_delivery.sql.
+Not built: the publication choice (B) keeping published files past day 7; the deletion certificate.
+
 ## 3 Dec 2026 — the Open-projects voucher at checkout
 
 The owner's rules: the ₹500 voucher comes off the advance (never the sample); only the login that earned it; vouchers

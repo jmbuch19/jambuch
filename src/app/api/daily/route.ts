@@ -28,7 +28,7 @@ async function purgeCreatorFiles(db: ReturnType<typeof adminClient>, now: string
   if (error) throw new Error(error.message);
   let n = 0;
   for (const r of rows ?? []) {
-    if (r.state === "ordered") continue; // production needs the files
+    if (r.state === "ordered" || r.state === "changes_requested") continue; // production needs the files
     const due =
       (r.files_delete_at && r.files_delete_at <= now) ||
       (["withdrawn", "refused", "closed"].includes(r.state) && r.sample_state !== "sent");
@@ -38,11 +38,20 @@ async function purgeCreatorFiles(db: ReturnType<typeof adminClient>, now: string
     // A sample the writer didn't go ahead with in time: the request closes ("Sample expired"), so it can no longer be
     // paid for or shown as with the studio (owner, 2 Dec 2026). The payment checks accept only "submitted".
     const expiredSample = r.state === "submitted" && r.sample_state === "sent";
+    // Day 7 after a preview not paid for, or after the clean files (brief §6B): the order closes, files gone.
+    const endOfOrder = r.state === "preview" || r.state === "delivered";
     await db
       .from("creator_requests")
-      .update({ story_key: null, sample_key: null, files_purged_at: now, updated_at: now, ...(expiredSample ? { state: "closed" } : {}) })
+      .update({
+        story_key: null,
+        sample_key: null,
+        files_purged_at: now,
+        updated_at: now,
+        ...(expiredSample || endOfOrder ? { state: "closed" } : {}),
+        ...(endOfOrder ? { deliveries: [] } : {}),
+      })
       .eq("id", r.id);
-    console.log("daily: creator files deleted for", r.id, expiredSample ? "(sample expired)" : "");
+    console.log("daily: creator files deleted for", r.id, expiredSample ? "(sample expired)" : endOfOrder ? `(order ended at ${r.state})` : "");
     n++;
   }
   return n;
@@ -297,6 +306,14 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.open_projects = err instanceof Error ? err.message : String(err);
     console.error("daily: open projects failed:", failed.open_projects);
+  }
+
+  try {
+    const { deliveryReminders } = await import("@/lib/creators/final-delivery");
+    purged.creator_delivery_reminders = await deliveryReminders(now);
+  } catch (err) {
+    failed.creator_delivery_reminders = err instanceof Error ? err.message : String(err);
+    console.error("daily: delivery reminders failed:", failed.creator_delivery_reminders);
   }
 
   try {

@@ -7,6 +7,8 @@ import Flow, { type FlowInitial } from "./flow";
 import ListenButton from "./listen-button";
 import PayButton from "./pay-button";
 import { vouchersFor, type VoucherUse } from "@/lib/creators/vouchers";
+import { DeliveredPanel, PreviewPanel } from "./final-panel";
+import { CONSENT_TEXT } from "@/lib/creators/terms";
 import { goAheadNoAdvance, signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
 import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
@@ -38,6 +40,7 @@ const STATE_LABEL: Record<string, string> = {
   withdrawn: "Withdrawn",
   closed: "Closed",
   // Ready for Stage 2 (the finished piece from the engine); the database allows these states once that is built.
+  preview: "Your preview is ready",
   delivered: "Delivered: ready to download",
   changes_requested: "Changes requested · we reply within 2 working days",
 };
@@ -45,9 +48,21 @@ const EDITABLE = ["draft", "questions", "plan"];
 // The list (owner, 2 Dec 2026): what needs the writer first and highlighted; finished-with requests folded away
 // under "Earlier requests" (kept, not deleted: a paid request's row belongs with its invoice).
 const FINISHED = ["withdrawn", "refused", "closed"];
-type Row = { id: string; state: string; created_at: string; story_chars: number; sample_state: string | null; sample_key: string | null; files_delete_at: string | null; quote: unknown; sample_credits: unknown };
+type Row = {
+  id: string;
+  state: string;
+  created_at: string;
+  story_chars: number;
+  sample_state: string | null;
+  sample_key: string | null;
+  files_delete_at: string | null;
+  quote: unknown;
+  sample_credits: unknown;
+  deliveries: unknown;
+  language: string | null;
+};
 const sampleReady = (r: Row) => r.state === "submitted" && r.sample_state === "sent" && !!r.sample_key;
-const needsWriter = (r: Row) => ["plan", "sample_due", "delivered", "changes_requested"].includes(r.state) || sampleReady(r);
+const needsWriter = (r: Row) => ["plan", "sample_due", "preview", "delivered"].includes(r.state) || sampleReady(r);
 const rowLabel = (r: Row) =>
   r.state === "closed" && r.sample_state === "sent" ? "Sample expired" : sampleReady(r) ? "Your sample is ready" : (STATE_LABEL[r.state] ?? r.state);
 
@@ -60,7 +75,7 @@ export default async function StartPage() {
   const { data: requests } = user
     ? await db
         .from("creator_requests")
-        .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits")
+        .select("id, state, created_at, updated_at, story_chars, sample_state, sample_key, files_delete_at, quote, sample_credits, deliveries, language")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(30)
@@ -122,11 +137,22 @@ export default async function StartPage() {
   const quoteOf = (r: Row) => (r.quote ?? {}) as { sample?: number; advance?: number; final?: number };
   // The writer's Open-projects vouchers, off the advance of a request whose sample is ready (owner, 3 Dec 2026).
   const vouchers = new Map<string, VoucherUse>();
+  // A short story with no advance uses them on its final payment instead.
   if (user && payments)
-    for (const r of [open, ...others].filter((r): r is Row => !!r && sampleReady(r) && !!quoteOf(r).advance)) {
-      const v = await vouchersFor(user.id, quoteOf(r).advance!);
+    for (const r of [open, ...others].filter((r): r is Row => !!r)) {
+      const q = quoteOf(r);
+      const due = sampleReady(r) && q.advance ? q.advance : r.state === "preview" && q.advance === 0 && q.final ? q.final : 0;
+      if (!due) continue;
+      const v = await vouchersFor(user.id, due);
       if (v.amount) vouchers.set(r.id, v);
     }
+  // The deletion box before the clean download, ticked once per order.
+  const deliveredIds = [...others].filter((r) => r.state === "delivered").map((r) => r.id);
+  const { data: acks } = deliveredIds.length
+    ? await adminClient().from("creator_consents").select("request_id").eq("kind", "deletion_ack").in("request_id", deliveredIds)
+    : { data: [] as { request_id: string }[] };
+  const acked = new Set((acks ?? []).map((x) => x.request_id as string));
+  const deleteOn = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : null);
 
   const row = (r: Row, full: boolean) => (
     <li key={r.id} className={full && needsWriter(r) ? c.reqAction : undefined}>
@@ -164,6 +190,22 @@ export default async function StartPage() {
         ))}
       {full && r.state === "submitted" && r.sample_state !== "sent" && <span className={c.small}>your sample is being made</span>}
       {full && r.state === "ordered" && <span className={c.small}>advance paid · in production</span>}
+      {full && r.state === "preview" && <PreviewPanel id={r.id} deleteOn={deleteOn(r.files_delete_at)} />}
+      {full && r.state === "preview" && payments && !!quoteOf(r).final && (
+        <PayButton id={r.id} kind="final" amount={quoteOf(r).final! - (vouchers.get(r.id)?.amount ?? 0)} voucher={vouchers.get(r.id)} />
+      )}
+      {full && r.state === "preview" && !payments && <span className={c.small}>Online payment opens soon; reply to our email to pay the final.</span>}
+      {full && r.state === "changes_requested" && <span className={c.small}>we are making your corrections; your files are kept meanwhile</span>}
+      {full && r.state === "delivered" && (
+        <DeliveredPanel
+          id={r.id}
+          files={((r.deliveries ?? []) as { stage: string; key: string; name: string; kind: string }[]).filter((d) => d.stage === "final")}
+          deleteOn={deleteOn(r.files_delete_at) ?? "day 7"}
+          acked={acked.has(r.id)}
+          lang={r.language ?? "en"}
+          ack={CONSENT_TEXT.deletion_ack[r.language === "gu" || r.language === "hi" ? r.language : "en"]}
+        />
+      )}
       {full && sampleReady(r) && r.files_delete_at && (
         <span className={c.small}>
           deleted after {new Date(r.files_delete_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}

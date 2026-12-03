@@ -120,19 +120,29 @@ export type SampleNote = { id: number; at: number | null; kind: string; word: st
 const NOTE_KINDS = ["word", "pause", "feeling", "other"];
 const MAX_NOTES = 20;
 
-// The writer's request with a sample they can comment on (theirs, sample sent, not yet ordered).
+// The writer's request with something they can comment on: their sample (sent, not yet ordered), or the preview of
+// the full story (owner, 3 Dec 2026; brief §6E: flags on the preview are sent as one batch, and only those are
+// corrected).
 async function sampleForNotes(id: string) {
   const user = await signedInUser();
   if (!user) return null;
-  const { data: r } = await adminClient().from("creator_requests").select("id, user_id, state, sample_state, email, name").eq("id", id).maybeSingle();
-  if (!r || r.user_id !== user.id || r.sample_state !== "sent" || r.state !== "submitted") return null;
-  return { user, r };
+  const { data: r } = await adminClient().from("creator_requests").select("id, user_id, state, sample_state, email, name, preview_round").eq("id", id).maybeSingle();
+  if (!r || r.user_id !== user.id) return null;
+  if (r.state === "preview") return { user, r, stage: "preview" as const, round: r.preview_round as number };
+  if (r.sample_state !== "sent" || r.state !== "submitted") return null;
+  return { user, r, stage: "sample" as const, round: 0 };
 }
 
 export async function sampleNotes(id: string): Promise<SampleNote[]> {
   const ok = await sampleForNotes(id);
   if (!ok) return [];
-  const { data } = await adminClient().from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, status, voice_key").eq("request_id", id).order("created_at");
+  const { data } = await adminClient()
+    .from("creator_sample_notes")
+    .select("id, at_seconds, kind, word, say_as, note, status, voice_key")
+    .eq("request_id", id)
+    .eq("stage", ok.stage)
+    .eq("round", ok.round)
+    .order("created_at");
   return (data ?? []).map((n) => ({ id: n.id, at: n.at_seconds === null ? null : Number(n.at_seconds), kind: n.kind, word: n.word, say_as: n.say_as, note: n.note, status: n.status, voice: !!n.voice_key }));
 }
 
@@ -153,7 +163,7 @@ export async function addSampleNote(
   if (!ok) return { ok: false, error: "Please sign in again." };
   if (!NOTE_KINDS.includes(n.kind)) return { ok: false, error: "Please choose what sounds wrong." };
   const db = adminClient();
-  const { count } = await db.from("creator_sample_notes").select("id", { count: "exact", head: true }).eq("request_id", id);
+  const { count } = await db.from("creator_sample_notes").select("id", { count: "exact", head: true }).eq("request_id", id).eq("stage", ok.stage).eq("round", ok.round);
   if ((count ?? 0) >= MAX_NOTES) return { ok: false, error: `That’s ${MAX_NOTES} notes, our limit for one sample. Reply to our email with anything more.` };
   const one = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max) || null;
   const word = one(n.word, 80);
@@ -173,8 +183,13 @@ export async function addSampleNote(
   }
   const { error } = await db
     .from("creator_sample_notes")
-    .insert({ request_id: id, user_id: ok.user.id, kind: n.kind, at_seconds: at, word, say_as: sayAs, note, voice_key: voiceKey, status: added ? "added" : "open" });
+    .insert({ request_id: id, user_id: ok.user.id, kind: n.kind, at_seconds: at, word, say_as: sayAs, note, voice_key: voiceKey, status: added ? "added" : "open", stage: ok.stage, round: ok.round });
   if (error) return { ok: false, error: "That didn’t save. Please try again." };
+  // Preview notes reach the studio as one batch, when the writer sends them.
+  if (ok.stage === "preview") {
+    revalidatePath("/creators/start");
+    return { ok: true, added };
+  }
   const { alertTo } = await import("@/lib/creators/team");
   const { sendEmail } = await import("@/lib/email");
   const studio = await alertTo("reviewer");

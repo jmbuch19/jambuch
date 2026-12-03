@@ -96,7 +96,15 @@ export default function PayButton({
   }
 
   if (paid)
-    return <b>{kind === "sample" ? "Paid. Thank you: your sample is being made, and we’ll email you when it is ready." : "Advance paid. Thank you: work on your story begins."}</b>;
+    return (
+      <b>
+        {kind === "sample"
+          ? "Paid. Thank you: your sample is being made, and we’ll email you when it is ready."
+          : kind === "advance"
+            ? "Advance paid. Thank you: work on your story begins."
+            : "Paid. Thank you: your clean files are unlocked below."}
+      </b>
+    );
   if (editing && billing)
     return (
       <BillingForm
@@ -126,11 +134,15 @@ export default function PayButton({
         {busy
           ? "Opening payment…"
           : (label ??
-            (kind === "sample" ? `Pay ₹${amount.toLocaleString("en-IN")} for my sample` : `Approve the sample and pay the advance (₹${amount.toLocaleString("en-IN")})`))}
+            (kind === "sample"
+              ? `Pay ₹${amount.toLocaleString("en-IN")} for my sample`
+              : kind === "advance"
+                ? `Approve the sample and pay the advance (₹${amount.toLocaleString("en-IN")})`
+                : `Approve the preview and pay the final (₹${amount.toLocaleString("en-IN")})`))}
       </button>
       {!!voucher?.amount && (
         <span className={c.formNote}>
-          Your Open-projects voucher{voucher.codes.length > 1 ? "s" : ""} {voucher.codes.join(", ")}: ₹{voucher.amount.toLocaleString("en-IN")} off this advance.
+          Your Open-projects voucher{voucher.codes.length > 1 ? "s" : ""} {voucher.codes.join(", ")}: ₹{voucher.amount.toLocaleString("en-IN")} off this {kind === "final" ? "payment" : "advance"}.
         </span>
       )}
       <span className={c.formNote}>Price includes {GST_RATE}% GST. A tax invoice is emailed after payment.</span>
