@@ -32,7 +32,19 @@ function loadCheckout(): Promise<boolean> {
 }
 
 // kind "sample": the ₹499 after the plan is approved. kind "advance": after the sample.
-export default function PayButton({ id, kind, amount, label }: { id: string; kind: PayKind; amount: number; label?: string }) {
+export default function PayButton({
+  id,
+  kind,
+  amount,
+  label,
+  voucher,
+}: {
+  id: string;
+  kind: PayKind;
+  amount: number;
+  label?: string;
+  voucher?: { codes: string[]; amount: number };
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -116,6 +128,11 @@ export default function PayButton({ id, kind, amount, label }: { id: string; kin
           : (label ??
             (kind === "sample" ? `Pay ₹${amount.toLocaleString("en-IN")} for my sample` : `Approve the sample and pay the advance (₹${amount.toLocaleString("en-IN")})`))}
       </button>
+      {!!voucher?.amount && (
+        <span className={c.formNote}>
+          Your Open-projects voucher{voucher.codes.length > 1 ? "s" : ""} {voucher.codes.join(", ")}: ₹{voucher.amount.toLocaleString("en-IN")} off this advance.
+        </span>
+      )}
       <span className={c.formNote}>Price includes {GST_RATE}% GST. A tax invoice is emailed after payment.</span>
       {message && (
         <span className={h.ideaError} role="alert">

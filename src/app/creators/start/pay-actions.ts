@@ -8,6 +8,7 @@ import { createOrder, isLiveKey, paymentSignatureValid, razorpayKeyId, razorpayR
 import { paymentPaid } from "@/lib/creators/orders";
 import type { Quote } from "@/lib/creators/pricing";
 import { checkBilling, type Billing } from "@/lib/creators/billing";
+import { vouchersFor, voucherWords } from "@/lib/creators/vouchers";
 
 // Payments a writer makes (brief §1, §4; owner's decision, 25 Nov 2026):
 //   sample   ₹499 after the plan is approved → the sample is made automatically
@@ -50,26 +51,31 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
   if (!checkBilling((r.billing ?? {}) as Partial<Billing>, quote?.total ?? 0).ok) return { error: "Please give the billing details for your invoice first.", needBilling: true };
   const rupees = kind === "sample" ? quote?.sample : quote?.advance;
   if (!rupees) return { error: "Your quote is missing. Please reply to the studio’s email." };
-  const amountPaise = Math.round(rupees * 100);
+  // The writer's Open-projects vouchers come off the advance (owner, 3 Dec 2026), worked out here, never in the browser.
+  const v = kind === "advance" ? await vouchersFor(user.id, rupees) : { codes: [], amount: 0 };
+  const amountPaise = Math.round((rupees - v.amount) * 100);
 
   // An unpaid order for the same amount is reused (the writer closed the window and came back).
   const { data: open } = await db
     .from("creator_payments")
-    .select("razorpay_order_id, amount_paise, status")
+    .select("razorpay_order_id, amount_paise, status, voucher_codes")
     .eq("request_id", requestId)
     .eq("kind", kind)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (open?.status === "paid") return { error: "This is already paid. Thank you." };
-  let orderId = open && open.status === "created" && open.amount_paise === amountPaise ? open.razorpay_order_id : "";
+  let orderId =
+    open && open.status === "created" && open.amount_paise === amountPaise && [...(open.voucher_codes ?? [])].sort().join() === [...v.codes].sort().join()
+      ? open.razorpay_order_id
+      : "";
 
   if (!orderId) {
     try {
       const order = await createOrder({
         amountPaise,
         receipt: `${kind === "sample" ? "smp" : "adv"}-${requestId.slice(0, 8)}-${Date.now().toString(36)}`,
-        notes: { request_id: requestId, kind },
+        notes: { request_id: requestId, kind, ...(v.amount ? { vouchers: v.codes.join(" "), voucher_inr: String(v.amount) } : {}) },
       });
       orderId = order.id;
     } catch (e) {
@@ -78,7 +84,16 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
     }
     const { error } = await db
       .from("creator_payments")
-      .insert({ request_id: requestId, user_id: user.id, kind, amount_paise: amountPaise, razorpay_order_id: orderId, live: isLiveKey() });
+      .insert({
+        request_id: requestId,
+        user_id: user.id,
+        kind,
+        amount_paise: amountPaise,
+        razorpay_order_id: orderId,
+        live: isLiveKey(),
+        voucher_codes: v.codes,
+        voucher_inr: v.amount,
+      });
     if (error) return { error: "Something went wrong on our side. Please try again." };
   }
 
@@ -89,7 +104,7 @@ export async function startPayment(requestId: string, kind: PayKind): Promise<Ch
     name: r.name || "",
     email: r.email,
     contact: r.whatsapp || "",
-    description: kind === "sample" ? "Creator's Space · your 30–60 second sample" : "Creator's Space · advance",
+    description: kind === "sample" ? "Creator's Space · your 30–60 second sample" : `Creator's Space · advance${v.amount ? ` (after your ${voucherWords(v)})` : ""}`,
   };
 }
 

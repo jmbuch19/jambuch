@@ -98,7 +98,11 @@ export default function OpenTerms() {
             <li>A director’s certificate from Varta Vishva.</li>
             <li>Saathi’s report on your voice: your pace, clarity and steadiness across every take.</li>
             <li>A creator page on vartavishva.in, with your works.</li>
-            <li>A ₹{OPEN_REWARDS.voucherInr} voucher for a story of your own in our paid studio.</li>
+            <li>
+              A ₹{OPEN_REWARDS.voucherInr} voucher for a story of your own in our paid studio. It comes off the advance (for a short story with no
+              advance, off the final payment), only on your own login, and more than one can be used on a story. A voucher used on an advance that
+              is later refunded is not given back.
+            </li>
             <li>First pick of new projects, {OPEN_REWARDS.earlyAccessHours} hours before everyone else.</li>
             <li>A YouTube premiere with your name; and, if your takes are consistently good, an invitation to narrate paid productions.</li>
           </ul>

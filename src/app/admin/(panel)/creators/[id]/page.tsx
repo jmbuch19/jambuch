@@ -76,7 +76,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const claudeCost = r.claude_cost as CostLog | null;
   const { data: payments } = await db
     .from("creator_payments")
-    .select("id, kind, amount_paise, status, razorpay_order_id, razorpay_payment_id, created_at, paid_at, failure_reason")
+    .select("id, kind, amount_paise, status, razorpay_order_id, razorpay_payment_id, created_at, paid_at, failure_reason, voucher_codes, voucher_inr")
     .eq("request_id", id)
     .order("created_at");
   const { data: refunds } = await db
@@ -394,7 +394,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         <ul className={a.mutedSmall}>
           {payments.map((p) => (
             <li key={p.razorpay_order_id}>
-              {p.kind} ₹{(p.amount_paise / 100).toLocaleString("en-IN")} · <b>{p.status}</b> · order {p.razorpay_order_id}
+              {p.kind} ₹{(p.amount_paise / 100).toLocaleString("en-IN")}
+              {p.voucher_inr ? ` (after ₹${p.voucher_inr} voucher ${(p.voucher_codes ?? []).join(", ")})` : ""} · <b>{p.status}</b> · order {p.razorpay_order_id}
               {p.razorpay_payment_id ? ` · payment ${p.razorpay_payment_id}` : ""} · {when(p.paid_at ?? p.created_at)}
               {p.failure_reason ? ` · ${p.failure_reason}` : ""}
               {p.status === "paid" && p.razorpay_payment_id && (

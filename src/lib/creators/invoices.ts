@@ -66,7 +66,7 @@ export async function issueInvoice(paymentRowId: number): Promise<{ ok: boolean;
   const db = adminClient();
   const { data: p } = await db
     .from("creator_payments")
-    .select("id, request_id, user_id, kind, amount_paise, status, razorpay_payment_id, paid_at, live")
+    .select("id, request_id, user_id, kind, amount_paise, status, razorpay_payment_id, paid_at, live, voucher_codes, voucher_inr")
     .eq("id", paymentRowId)
     .maybeSingle();
   if (!p || p.status !== "paid" || !p.razorpay_payment_id) return { ok: false, message: "Not a confirmed payment." };
@@ -95,7 +95,10 @@ export async function issueInvoice(paymentRowId: number): Promise<{ ok: boolean;
     place_of_supply: b.state,
     tax_kind: split.kind,
     sac: SAC_CODE,
-    description: description((r.answers as Record<string, unknown> | null)?.make, p.kind, ref),
+    // A voucher is a discount agreed before the payment: the taxable value is what was paid, and the invoice says so.
+    description:
+      description((r.answers as Record<string, unknown> | null)?.make, p.kind, ref) +
+      (p.voucher_inr ? ` (after a discount of Rs ${p.voucher_inr} - Open-projects voucher ${(p.voucher_codes ?? []).join(", ")})` : ""),
     rate: split.rate,
     total_paise: split.total_paise,
     taxable_paise: split.taxable_paise,

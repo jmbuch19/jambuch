@@ -150,7 +150,7 @@ export default async function MyProjects() {
             {(vouchers ?? []).map((v) => (
               <span key={v.code}>
                 <b style={{ fontFamily: "monospace", fontSize: 17 }}>{v.code}</b>: ₹{v.amount_inr} off a story of your own in our studio
-                {v.used_at ? " (used)" : ". Keep the code: using it at checkout is coming soon."}
+                {v.used_at ? " (used)" : ". It comes off the advance automatically when you order a story of your own, on the same login (for a short story with no advance, off the final payment)."}
               </span>
             ))}
           </section>

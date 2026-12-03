@@ -6,6 +6,7 @@ import LibraryHeader from "../../library/header";
 import Flow, { type FlowInitial } from "./flow";
 import ListenButton from "./listen-button";
 import PayButton from "./pay-button";
+import { vouchersFor, type VoucherUse } from "@/lib/creators/vouchers";
 import { goAheadNoAdvance, signOutWriter, withdrawRequest } from "./actions";
 import { clientDraft } from "./flow-actions";
 import { flowSettings, storedPricingSettings } from "@/lib/creators/flow";
@@ -119,6 +120,13 @@ export default async function StartPage() {
   const current = others.filter((r) => !FINISHED.includes(r.state)).sort((a, b) => Number(needsWriter(b)) - Number(needsWriter(a)));
   const earlier = others.filter((r) => FINISHED.includes(r.state));
   const quoteOf = (r: Row) => (r.quote ?? {}) as { sample?: number; advance?: number; final?: number };
+  // The writer's Open-projects vouchers, off the advance of a request whose sample is ready (owner, 3 Dec 2026).
+  const vouchers = new Map<string, VoucherUse>();
+  if (user && payments)
+    for (const r of [open, ...others].filter((r): r is Row => !!r && sampleReady(r) && !!quoteOf(r).advance)) {
+      const v = await vouchersFor(user.id, quoteOf(r).advance!);
+      if (v.amount) vouchers.set(r.id, v);
+    }
 
   const row = (r: Row, full: boolean) => (
     <li key={r.id} className={full && needsWriter(r) ? c.reqAction : undefined}>
@@ -135,7 +143,9 @@ export default async function StartPage() {
               Sound: {x.attribution}
             </span>
           ))}
-      {full && payments && sampleReady(r) && !!quoteOf(r).advance && <PayButton id={r.id} kind="advance" amount={quoteOf(r).advance!} />}
+      {full && payments && sampleReady(r) && !!quoteOf(r).advance && (
+        <PayButton id={r.id} kind="advance" amount={quoteOf(r).advance! - (vouchers.get(r.id)?.amount ?? 0)} voucher={vouchers.get(r.id)} />
+      )}
       {/* A short piece: the sample fee already covers the first half, so nothing to pay now. */}
       {full && sampleReady(r) && quoteOf(r).advance === 0 && (
         <form action={goAheadNoAdvance} className={c.inlineForm}>

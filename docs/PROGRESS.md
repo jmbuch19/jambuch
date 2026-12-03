@@ -1,5 +1,14 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — the Open-projects voucher at checkout
+
+The owner's rules: the ₹500 voucher comes off the advance (never the sample); only the login that earned it; vouchers
+add up (whole vouchers, the advance never under ₹100); not given back if the advance is refunded; a short story with
+no advance keeps it for the final payment (not built yet). Worked out on the server (src/lib/creators/vouchers.ts),
+shown on the pay button, recorded on the payment (voucher_codes, voucher_inr), marked used only once Razorpay confirms
+the payment; the GST invoice is on the amount paid and names the discount; the email and admin show it. Migration
+20261207000000_vouchers_at_checkout.sql.
+
 ## 3 Dec 2026 — TDS on the income share (owner's rate)
 
 Professional fees to a resident individual, FY 2026-27: no TDS while the year's (April–March) payments to a person stay

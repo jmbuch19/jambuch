@@ -7,6 +7,7 @@ import { flowSettings, orderPack } from "./flow";
 import { fetchOrder } from "./razorpay";
 import { triggerSampleJob } from "./sample-job";
 import { issueInvoice } from "./invoices";
+import { markVouchersUsed, voucherWords } from "./vouchers";
 import { isDirected } from "./pricing";
 import type { Answers } from "./questions";
 import { STUDIO_CREDIT, STUDIO_FROM, STUDIO_SIGNATURE, alertTo, assignDirector, directedCredit, studioReplyTo, teamMembers } from "./team";
@@ -122,7 +123,7 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
   const db = adminClient();
   const { data: p } = await db
     .from("creator_payments")
-    .select("id, request_id, kind, amount_paise, status")
+    .select("id, request_id, user_id, kind, amount_paise, status, voucher_codes, voucher_inr")
     .eq("razorpay_order_id", razorpayOrderId)
     .maybeSingle();
   if (!p) return { ok: false, reason: "unknown order" };
@@ -164,7 +165,10 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
   }
 
   if (p.kind === "sample") await sampleFeeReceived(p.request_id);
-  if (p.kind === "advance") await buildOrder(p.request_id);
+  if (p.kind === "advance") {
+    await markVouchersUsed((p.voucher_codes ?? []) as string[], p.user_id as string, p.request_id);
+    await buildOrder(p.request_id);
+  }
   // The GST invoice, now that the payment is confirmed (once per payment; the daily check completes a failure).
   await issueInvoice(p.id).catch((e) => console.error("creators: invoice failed for payment", p.id, e instanceof Error ? e.message : e));
 
@@ -183,7 +187,7 @@ export async function paymentPaid(razorpayOrderId: string, paymentId: string, so
         : {
             gu: `તમારું ${rupees}નું એડવાન્સ મળી ગયું. તમારી વાર્તાનું કામ હવે શરૂ થાય છે.`,
             hi: `आपका ${rupees} का अग्रिम मिल गया। आपकी कहानी का काम अब शुरू होता है।`,
-            en: `We have received your advance of ${rupees}. Work on your story now begins.`,
+            en: `We have received your advance of ${rupees}${p.voucher_inr ? `, after your ${voucherWords({ codes: p.voucher_codes ?? [], amount: p.voucher_inr })}` : ""}. Work on your story now begins.`,
           };
     const subjects = {
       sample: { gu: "સેમ્પલનું પેમેન્ટ મળ્યું · Sample payment received", hi: "सैंपल का पेमेंट मिला · Sample payment received", en: "Creator's Space: sample payment received" },
