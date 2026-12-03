@@ -54,8 +54,10 @@ export default function OpenTerms() {
               quarter you get a statement: the income of each video and your share.
             </li>
             <li>
-              Tax is deducted at source (TDS) as the law requires. To pay you we need your <b>PAN</b> and a bank account in your name. Without a PAN
-              the law asks for a higher deduction ({S.tdsPercentWithoutPan}%). We ask for these only when there is money to pay.
+              Tax is deducted at source (TDS) as the law requires: none while our payments to you in a financial year (April–March) stay within{" "}
+              <b>₹{S.tdsThresholdPerYearInr.toLocaleString("en-IN")}</b>; once they go over, <b>{S.tdsPercentWithPan}%</b> on the whole year&rsquo;s
+              amount, taken from that quarter&rsquo;s payment (and the next, if needed). To pay you we need your <b>PAN</b> and a bank account in your
+              name. Without a PAN the law asks for <b>{S.tdsPercentWithoutPan}%</b> of every payment. We ask for these only when there is money to pay.
             </li>
             <li>If a video earns nothing, there is nothing to share. If a video is taken down, by us or by YouTube, its share stops.</li>
           </ul>

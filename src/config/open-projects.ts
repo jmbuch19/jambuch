@@ -29,9 +29,12 @@ export const INCOME_SHARE = {
   years: 3,
   payout: "quarter" as const,
   minPayoutInr: 500,
-  // TODO(owner): confirm with the CA the TDS section and rate for these payments. Until then nothing is paid out.
-  tdsPercentWithPan: null as number | null,
-  tdsPercentWithoutPan: 20, // Income-tax Act s.206AA: 20% (or the section's rate, if higher) when no PAN is given
+  // TDS on professional fees to a resident individual, FY 2026-27 (owner, 3 Dec 2026): none while this financial
+  // year's payments to the person stay at or under ₹50,000; once they exceed it, 10% on the entire year's amount
+  // (earlier quarters' TDS is caught up in the quarter that crosses). Without a PAN: 20% on every payment.
+  tdsPercentWithPan: 10 as number | null,
+  tdsThresholdPerYearInr: 50_000,
+  tdsPercentWithoutPan: 20,
 };
 
 // The credits Open projects may use each month, out of the ElevenLabs plan (owner, 4 Dec 2026: guard the daily and

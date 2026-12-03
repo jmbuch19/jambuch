@@ -1,5 +1,13 @@
 # Creator's Space — progress
 
+## 3 Dec 2026 — TDS on the income share (owner's rate)
+
+Professional fees to a resident individual, FY 2026-27: no TDS while the year's (April–March) payments to a person stay
+within ₹50,000; once over, 10% on the whole year's amount, with earlier quarters' TDS caught up in the quarter that
+crosses (never more than that quarter's amount; the rest the next quarter). Without a PAN, 20% on every payment.
+Settings in src/config/open-projects.ts; statements are no longer held for the rate. Emails, My projects and the
+terms explain it. No migration.
+
 ## 6 Dec 2026 — "Something sounds wrong?" and "Keep this take"
 
 The sample now follows the writer's pronunciation list (sayAs: whole words, Gujarati endings, one pass; it had

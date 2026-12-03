@@ -50,10 +50,21 @@ export type Statement = {
   heldWhy: string | null;
   tdsPercent: number | null;
   tds: number;
+  tdsNote: string | null; // in plain words, when the TDS isn't simply the rate on this quarter's amount
   net: number;
 };
 
-export function statement(lines: IncomeLine[], carriedIn: number, payee: { pan: boolean; bank: boolean }, rates = INCOME_SHARE): Statement {
+// What was already paid (or is due) to this person in earlier quarters of the same financial year.
+export type YearSoFar = { gross: number; tds: number };
+export const fyOf = (quarter: string) => quarter.slice(0, 4);
+
+export function statement(
+  lines: IncomeLine[],
+  carriedIn: number,
+  payee: { pan: boolean; bank: boolean },
+  yearSoFar: YearSoFar = { gross: 0, tds: 0 },
+  rates = INCOME_SHARE,
+): Statement {
   const out = lines.map((l) => {
     const counted = inWindow(l.month, l.published_on, l.share_until);
     return { ...l, counted, share_inr: counted ? r2((l.income_inr * rates.percent) / 100) : 0 };
@@ -61,13 +72,32 @@ export function statement(lines: IncomeLine[], carriedIn: number, payee: { pan: 
   const earned = r2(out.reduce((a, l) => a + l.share_inr, 0));
   const gross = r2(earned + carriedIn);
   const base = { lines: out, earned, carriedIn: r2(carriedIn), gross };
-  if (gross < rates.minPayoutInr) return { ...base, status: "carried", heldWhy: null, tdsPercent: null, tds: 0, net: 0 };
+  if (gross < rates.minPayoutInr) return { ...base, status: "carried", heldWhy: null, tdsPercent: null, tds: 0, tdsNote: null, net: 0 };
   const tdsPercent = payee.pan ? rates.tdsPercentWithPan : rates.tdsPercentWithoutPan;
-  if (tdsPercent === null) return { ...base, status: "held", heldWhy: "Waiting for the tax rate (TDS) to be confirmed by our CA.", tdsPercent: null, tds: 0, net: 0 };
-  const tds = r2((gross * tdsPercent) / 100);
+  if (tdsPercent === null) return { ...base, status: "held", heldWhy: "Waiting for the tax rate (TDS) to be confirmed by our CA.", tdsPercent: null, tds: 0, tdsNote: null, net: 0 };
+  const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  let tds: number;
+  let tdsNote: string | null = null;
+  if (!payee.pan) {
+    tds = r2((gross * tdsPercent) / 100);
+    tdsNote = `Without a PAN the law asks for ${tdsPercent}%.`;
+  } else {
+    const yearTotal = r2(yearSoFar.gross + gross);
+    if (yearTotal <= rates.tdsThresholdPerYearInr) {
+      tds = 0;
+      tdsNote = `No TDS: your payments this financial year (${rs(yearTotal)}) are within ${rs(rates.tdsThresholdPerYearInr)}.`;
+    } else {
+      // The whole year's amount is taxed once it crosses; what was already deducted is taken off. Never more than
+      // this quarter's amount: anything left is caught up next quarter.
+      const owed = r2((yearTotal * tdsPercent) / 100 - yearSoFar.tds);
+      tds = Math.min(Math.max(owed, 0), gross);
+      if (yearSoFar.gross > 0 && yearSoFar.tds < r2((yearSoFar.gross * tdsPercent) / 100))
+        tdsNote = `Your payments this financial year crossed ${rs(rates.tdsThresholdPerYearInr)}, so TDS of ${tdsPercent}% applies to the whole year's ${rs(yearTotal)}, less ${rs(yearSoFar.tds)} already deducted.${owed > gross ? " The rest is deducted next quarter." : ""}`;
+    }
+  }
   const net = r2(gross - tds);
-  if (!payee.bank) return { ...base, status: "held", heldWhy: "Waiting for your bank account details.", tdsPercent, tds, net };
-  return { ...base, status: "due", heldWhy: null, tdsPercent, tds, net };
+  if (!payee.bank) return { ...base, status: "held", heldWhy: "Waiting for your bank account details.", tdsPercent, tds, tdsNote, net };
+  return { ...base, status: "due", heldWhy: null, tdsPercent, tds, tdsNote, net };
 }
 
 // What is carried into a quarter: the last quarter's gross if it was carried, or held (not paid yet).

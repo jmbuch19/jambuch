@@ -7,7 +7,7 @@ import { sendEmail } from "@/lib/email";
 import { youtubeId } from "@/lib/youtube";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/team";
 import { INCOME_SHARE } from "@/config/open-projects";
-import { carriedFrom, monthsOf, previousQuarter, quarterName, shareUntil, statement, type IncomeLine } from "@/lib/creators/income-share";
+import { carriedFrom, fyOf, monthsOf, previousQuarter, quarterName, shareUntil, statement, type IncomeLine } from "@/lib/creators/income-share";
 
 // Admin for the Open projects money (owner, 4 Dec 2026): the credits each project used, the YouTube videos that carry
 // a director's work, their monthly income, and the quarterly statements of the 15% share.
@@ -75,7 +75,16 @@ export async function workOutQuarter(form: FormData) {
     if (existing?.status === "paid") continue;
     const { data: prev } = await db.from("open_payouts").select("status, gross_inr").eq("user_id", userId).eq("quarter", previousQuarter(quarter)).maybeSingle();
     const { data: payee } = await db.from("creator_payees").select("pan_enc, bank_enc").eq("user_id", userId).maybeSingle();
-    const st = statement(u.lines, carriedFrom(prev as { status: string; gross_inr: number } | null), { pan: !!payee?.pan_enc, bank: !!payee?.bank_enc });
+    // Earlier quarters of this financial year that were paid or are due (carried and held ones are in this gross).
+    const { data: year } = await db
+      .from("open_payouts")
+      .select("gross_inr, tds_inr")
+      .eq("user_id", userId)
+      .like("quarter", `${fyOf(quarter)}-Q%`)
+      .lt("quarter", quarter)
+      .in("status", ["due", "paid"]);
+    const yearSoFar = (year ?? []).reduce((a, x) => ({ gross: a.gross + Number(x.gross_inr), tds: a.tds + Number(x.tds_inr) }), { gross: 0, tds: 0 });
+    const st = statement(u.lines, carriedFrom(prev as { status: string; gross_inr: number } | null), { pan: !!payee?.pan_enc, bank: !!payee?.bank_enc }, yearSoFar);
     if (!st.lines.length && !st.carriedIn) continue;
     const changed = !existing || Number(existing.gross_inr) !== st.gross || existing.status !== st.status;
     await db.from("open_payouts").upsert(
@@ -112,7 +121,9 @@ export async function workOutQuarter(form: FormData) {
           ? `That's under ₹${INCOME_SHARE.minPayoutInr}, so it is carried to next quarter.`
           : st.status === "held"
             ? `${st.heldWhy} ${st.heldWhy?.includes("bank") ? "Please add them on https://jambuch.in/creators/projects/mine" : ""}`
-            : `After TDS of ${st.tdsPercent}% (${rs(st.tds)}), we will pay ${rs(st.net)} to your bank account.`,
+            : st.tds > 0
+              ? `After TDS of ${rs(st.tds)}, we will pay ${rs(st.net)} to your bank account.${st.tdsNote ? ` ${st.tdsNote}` : ""}`
+              : `We will pay ${rs(st.net)} to your bank account.${st.tdsNote ? ` ${st.tdsNote}` : ""}`,
         "",
         ...STUDIO_SIGNATURE,
       ]

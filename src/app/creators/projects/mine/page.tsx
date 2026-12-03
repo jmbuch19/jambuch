@@ -172,9 +172,9 @@ export default async function MyProjects() {
                       <b>{quarterName(x.quarter)}</b>: {rs(x.gross_inr)}
                       {Number(x.carried_in) ? ` (with ${rs(x.carried_in)} carried in)` : ""} ·{" "}
                       {x.status === "paid"
-                        ? `paid ${rs(x.net_inr)} after TDS of ${rs(x.tds_inr)} on ${String(x.paid_at).slice(0, 10)}`
+                        ? `paid ${rs(x.net_inr)}${Number(x.tds_inr) ? ` after TDS of ${rs(x.tds_inr)}` : " (no TDS)"} on ${String(x.paid_at).slice(0, 10)}`
                         : x.status === "due"
-                          ? `${rs(x.net_inr)} to be paid after TDS of ${rs(x.tds_inr)}`
+                          ? `${rs(x.net_inr)} to be paid${Number(x.tds_inr) ? ` after TDS of ${rs(x.tds_inr)}` : " (no TDS)"}`
                           : x.status === "held"
                             ? `waiting: ${x.held_why}`
                             : `carried to next quarter (under ₹${INCOME_SHARE.minPayoutInr})`}
