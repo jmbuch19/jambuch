@@ -28,6 +28,7 @@ type Section = {
   tone?: "alt" | "dark";
   split?: boolean; // heading on the left, body in a card on the right
   cta?: boolean; // shown as the highlighted button in the nav
+  href?: string; // the nav link opens this page instead of scrolling to the section
   // Defaults used while site_text has no row for this section (site_text wins when filled).
   title?: string;
   gu?: string;
@@ -58,7 +59,7 @@ export default async function Home() {
             {sections
               .filter((sec) => !sec.cta)
               .map((sec) => (
-                <a key={sec.id} href={`#${sec.id}`}>
+                <a key={sec.id} href={sec.href ?? `#${sec.id}`}>
                   {sec.nav}
                 </a>
               ))}
@@ -66,7 +67,7 @@ export default async function Home() {
             {sections
               .filter((sec) => sec.cta)
               .map((sec) => (
-                <a key={sec.id} href={`#${sec.id}`} className={s.navCta}>
+                <a key={sec.id} href={sec.href ?? `#${sec.id}`} className={s.navCta}>
                   {sec.nav}
                 </a>
               ))}
@@ -405,6 +406,7 @@ function buildSections(c: HomeContent, t: (key: string) => string): (Section | n
     {
       id: "creators",
       nav: "Creator’s Space",
+      href: "/creators", // owner, 4 Dec 2026: the menu opens the Creator's Space page directly
       key: "creators",
       title: "Creator’s Space",
       gu: "તમારી વાર્તા — સંભળાય અને દેખાય",
