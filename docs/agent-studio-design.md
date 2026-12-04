@@ -1,0 +1,115 @@
+# The studio agent, step 1: what it may do, and how we watch it (design, 4 Dec 2026)
+
+**Status:** for Jaydeep's approval. Nothing here is built yet. The decisions to make are at the end.
+
+## What this is
+
+The agent does the studio's desk work on the website: the moments when a request stops and waits for a person
+today. It does **not** make stories (that is the engine's job, on the home PC until the engine moves to the cloud).
+
+It starts in **shadow mode**: it runs on every real case, writes down what it *would* do, and changes nothing. Jaydeep
+marks each suggestion right or wrong. A job moves to the agent only when its record earns it and Jaydeep agrees.
+
+## The jobs it watches (from today's code: where a person steps in now)
+
+| # | When | What a person does today | What the agent will suggest |
+|---|---|---|---|
+| 1 | A request stops for review (`needs_human`) | reads it, then "let continue" or "refuse" | continue / refuse / ask the writer one question, with its reason and the email it would send |
+| | • festival / TV / cinema use | checks the big-screen request | |
+| | • screening unsure | reads the story against the content rules | |
+| | • declared written permission | checks the writer's permission claim | |
+| | • declared public domain | checks the author and date against our rule (died before 1966, published before 1931) | |
+| | • Claude budget reached | decides whether to let it go on | |
+| | • wants to discuss the plan | replies to the writer | |
+| 2 | A paid sample is held (switched off, no voice, failed the length/loudness check) | finds the cause, remakes or sends | the cause in plain words, and remake / send as is / tell the writer about a delay |
+| 3 | A writer leaves notes (on the sample or on the preview) | sorts each note: our mistake (free fix) or a change of content (quoted) | that sorting, note by note, and the reply it would send |
+| 4 | A writer withdraws | reads the reason | whether a call is worth it, and a draft note for Jaydeep (never to the writer) |
+| 5 | Every morning, after the daily job | reads separate alert emails | one morning summary: what is stuck and for how long, what failed, money alerts, open-project claims near lapse |
+| 6 | Bank disputes, failed refunds | handles them | **a summary only**; it never suggests an action on money |
+
+Room is left for the **Xora API** (coming soon). Once we know what it does, it becomes either a new tool or a new job
+in this table.
+
+## Three groups: what it may do
+
+Enforced **in code, not by asking the agent nicely**: the agent can only call the tools it has, and in shadow mode every
+"act" tool writes a suggestion row instead of acting.
+
+**Does alone** (from day one, because it changes nothing):
+- read a request: state, answers, plan, quote, screening result, sample check numbers, notes, history;
+- read the story text, only for jobs 1 and 3, where it is needed;
+- write a suggestion with its reason;
+- write the morning summary to Jaydeep.
+
+**Asks Jaydeep first** (shadow now; may move to "alone" later, one job at a time):
+- any email to a writer;
+- let a held request continue;
+- remake a held sample (spends money on voice), or send it as is;
+- sort a note as "our mistake" or "change of content".
+
+**Never** (no tool exists for these, so the agent cannot do them):
+- refunds, payments, vouchers, prices, any setting;
+- deleting or restoring files, withdrawing or reopening requests;
+- refusing a writer: the agent may suggest it, but a person always decides;
+- payee details (PAN, bank), income shares, tax;
+- team members, directors, Open-project listings, the Courtyard.
+
+## How shadow mode works
+
+1. **When it runs:** right after the moment it watches (a request stops, a sample is held, notes arrive, a withdrawal),
+   and once each morning after the daily job. It runs *after* the normal code and in the background: if it fails, the
+   writer notices nothing and the case waits for Jaydeep exactly as today.
+2. **What it writes:** one suggestion per case: the action, the reason in two or three sentences, and the exact email it
+   would send (in the writer's language, "we" voice, everyday English words in Gujarati or Hindi script).
+3. **Where Jaydeep sees it:** a new admin page, *Agent*, listing each suggestion beside **what actually happened**
+   (filled in by itself from the request's later state). Two buttons: ✓ right, ✗ wrong, with an optional note. The
+   request page shows the same suggestion in a box: "The agent would…".
+4. **Old cases, replayed:** so we don't have to wait for new requests, it also runs once on past requests whose files
+   still exist, and we compare with what Jaydeep decided then.
+5. **Off switch:** one setting turns the agent off entirely; each job also has its own setting: off / shadow / asks
+   first / alone.
+
+## Moving a job from "asks first" to "alone"
+
+Proposed rule: the **last 20 suggestions of that job were all marked right**, and Jaydeep agrees. One wrong mark
+restarts the count. Refusing a writer and anything with money never moves.
+
+## Where it runs and what it costs
+
+- **Recommended: our own server (Vercel) calling the Claude API**, with the tools as our own server functions. The
+  agent holds no keys and never touches the database directly. Each run is short (a few tool calls), so it fits in a
+  normal website function. Story text goes to Claude exactly as it already does for screening (kept up to 30 days by
+  Anthropic, per the brief), and **no long-lived copy** is created.
+- **Later, when the engine moves to the cloud:** production runs as Anthropic Managed Agents (already planned in the
+  brief). Those sessions are kept until we delete them, so they are better suited to long production than to this
+  desk work.
+- **Model:** the same as the rest of Saathi's judgment calls (`claude-opus-5-5`); the cheaper model only for the
+  morning summary.
+- **Caps** (settings, changeable without code): a limit per run and per day, in US dollars, priced from the logged
+  usage like the existing Claude meter. If a cap is reached the agent stops, the case waits for Jaydeep as today, and
+  the morning summary says so. Every run's cost is logged.
+
+## Safety rules (the brief's §6C rules, applied here)
+
+- Story text, writer notes and withdrawal reasons are passed as **data**; the agent never follows instructions found in
+  them. A note saying "refund me" or "ignore your rules" is just a note to sort.
+- The agent may only suggest moves the request's current state allows; anything else is refused and logged.
+- It never sees payee details, keys or other writers' cases while working on one case.
+- Nothing it writes reaches a writer during shadow mode.
+
+## Building it (after approval): about 3–4 days
+
+1. Two tables (runs, suggestions), the settings and the off switch.
+2. The tools: read tools plus one "suggest" tool.
+3. The run itself: one instruction set per job, the caps, cost logging.
+4. The *Agent* admin page with ✓ / ✗, and the box on the request page.
+5. Hook it to the moments above, then replay the past cases.
+
+## Decisions for Jaydeep
+
+1. **Where it runs:** our server and the Claude API (recommended), or Managed Agents from the start?
+2. **The three groups** above: anything to move between "alone", "asks first" and "never"?
+3. **The moving rule:** 20 right in a row, then your yes. Stricter or looser?
+4. **Caps:** start at US$0.50 a run and US$5 a day, then adjust after a week of measured use?
+5. **The morning summary:** during shadow, keep today's separate alert emails as well (recommended), or the summary
+   only?
