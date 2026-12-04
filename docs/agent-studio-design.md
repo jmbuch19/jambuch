@@ -27,8 +27,9 @@ marks each suggestion right or wrong. A job moves to the agent only when its rec
 | 5 | Every morning, after the daily job | reads separate alert emails | one morning summary: what is stuck and for how long, what failed, money alerts, open-project claims near lapse |
 | 6 | Bank disputes, failed refunds | handles them | **a summary only**; it never suggests an action on money |
 
-Room is left for the **Xora API** (coming soon). Once we know what it does, it becomes either a new tool or a new job
-in this table.
+**Xora API** (being set up on the home PC, 4 Dec 2026): Xora is a hosted FFmpeg service, which renders and converts
+media in the cloud. That belongs to the **engine's** move to the cloud (production), not to this desk agent. It adds no
+job to this table.
 
 ## Three groups: what it may do
 
