@@ -98,6 +98,15 @@ restarts the count. Refusing a writer and anything with money never moves.
 - It never sees payee details, keys or other writers' cases while working on one case.
 - Nothing it writes reaches a writer during shadow mode.
 
+## Agreed with the home PC (4 Dec 2026)
+
+- **Payment, cost and refunds stay with Jaydeep only**, for this agent and for the production agent.
+- Before any agent runs production **unattended**: one shared spending ledger in the cloud that every paid call reads
+  first (two ledgers would allow double the cap); the engine portable (no `D:/` paths, Gujarati text cards by FFmpeg with
+  a bundled Noto font); an engine box with pinned FFmpeg, Node and fonts; keys in the cloud's secret store, set by
+  Jaydeep; the agent stops for Jaydeep on a spend over the cap, a failed final check, and publishing; Xora (if chosen)
+  writes to its own bucket with a token for that bucket only.
+
 ## Building it (after approval): about 3–4 days
 
 1. Two tables (runs, suggestions), the settings and the off switch.
