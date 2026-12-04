@@ -13,6 +13,7 @@ import { reconcilePayments, refundUndeliveredSamples } from "@/lib/creators/paym
 import { completeDocuments } from "@/lib/creators/invoices";
 import { openProjectsDaily } from "@/lib/creators/open-projects-daily";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "@/lib/creators/team";
+import { forgetAgentText, runAgent } from "@/lib/creators/agent";
 
 // Creator's Space: request files whose time is up (brief §6B): 7 days after the sample was
 // sent, at once for withdrawn, refused or closed requests without a sent sample, and for
@@ -35,6 +36,7 @@ async function purgeCreatorFiles(db: ReturnType<typeof adminClient>, now: string
     if (!due) continue;
     await deleteRequestFiles(r.id);
     if (r.sample_key) await deleteSample(r.sample_key);
+    await forgetAgentText(r.id);
     // A sample the writer didn't go ahead with in time: the request closes ("Sample expired"), so it can no longer be
     // paid for or shown as with the studio (owner, 2 Dec 2026). The payment checks accept only "submitted".
     const expiredSample = r.state === "submitted" && r.sample_state === "sent";
@@ -328,6 +330,20 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.creator_files = err instanceof Error ? err.message : String(err);
     console.error("daily: creator files purge failed:", failed.creator_files);
+  }
+
+  // The studio agent, shadow mode (docs/agent-studio-design.md): sample notes left since yesterday, then the morning
+  // summary to the owner. Never blocks the rest of the daily job; stops starting runs near the time limit.
+  try {
+    const started = Date.now();
+    const { data: noted } = await db.from("creator_sample_notes").select("request_id").eq("stage", "sample").eq("status", "open").gte("created_at", new Date(Date.now() - 86400_000).toISOString());
+    for (const rid of [...new Set((noted ?? []).map((n) => n.request_id as string))].slice(0, 3)) {
+      if (Date.now() - started > 120_000) break;
+      await runAgent("notes", rid, { trigger: "daily" });
+    }
+    if (Date.now() - started < 180_000) await runAgent("morning", null, { trigger: "daily" });
+  } catch (err) {
+    failed.studio_agent = err instanceof Error ? err.message : String(err);
   }
 
   // One table at a time, so a failure (say, a file R2 won't delete) leaves

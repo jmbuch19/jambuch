@@ -1,6 +1,8 @@
 # The studio agent, step 1: what it may do, and how we watch it (design, 4 Dec 2026)
 
-**Status:** for Jaydeep's approval. Nothing here is built yet. The decisions to make are at the end.
+**Status:** approved by Jaydeep on 4 Dec 2026 ("go with your recommendations on the five decisions"). Shadow mode built the
+same day: admin page `/admin/creators/desk`, settings key `creators.agent`, tables `agent_runs` and `agent_suggestions`,
+code in `src/lib/creators/agent.ts`.
 
 ## What this is
 
@@ -115,11 +117,10 @@ restarts the count. Refusing a writer and anything with money never moves.
 4. The *Agent* admin page with ✓ / ✗, and the box on the request page.
 5. Hook it to the moments above, then replay the past cases.
 
-## Decisions for Jaydeep
+## Decisions (Jaydeep, 4 Dec 2026: all five as recommended)
 
-1. **Where it runs:** our server and the Claude API (recommended), or Managed Agents from the start?
-2. **The three groups** above: anything to move between "alone", "asks first" and "never"?
-3. **The moving rule:** 20 right in a row, then your yes. Stricter or looser?
-4. **Caps:** start at US$0.50 a run and US$5 a day, then adjust after a week of measured use?
-5. **The morning summary:** during shadow, keep today's separate alert emails as well (recommended), or the summary
-   only?
+1. **Where it runs:** our server and the Claude API. ✅
+2. **The three groups:** as above. ✅
+3. **The moving rule:** 20 right in a row, then Jaydeep's yes. ✅
+4. **Caps:** US$0.50 a run and US$5 a day, adjusted after a week of measured use. ✅
+5. **The morning summary:** during shadow, today's separate alert emails stay as well. ✅

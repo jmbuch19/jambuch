@@ -77,6 +77,7 @@ import { PERMISSION_TICK, cannotMake, permissionDeclared, saathiEmail, waitingFo
 import { LIMITS, OPEN_STATES } from "./limits";
 import { stripTitle } from "@/lib/creators/script";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo, directedStart } from "@/lib/creators/team";
+import { agentLater } from "@/lib/creators/agent";
 
 // The guided question flow's server side (docs/CREATORS_QUESTION_FLOW.md). Rules kept here:
 //  · no Claude call before sign-in (stage 0 uses only the pricing engine)
@@ -155,6 +156,7 @@ const adminLink = (id: string) => `https://jambuch.in/admin/creators/${id}`;
 // A draft that must wait for the reviewer (big screen, over the Claude cap, plan to discuss).
 async function toHuman(r: Row, why: string, lines: string[]) {
   await update(r.id, { state: "needs_human", needs_human_why: why });
+  await agentLater("hold", r.id); // shadow: writes what it would do, changes nothing
   await mailStudio({
     subject: `Creator's Space: ${r.name || r.email} needs your eye (${why.replace(/_/g, " ")})`,
     lines: [`${r.name || "A writer"} <${r.email}>`, "", ...lines, "", `Open the request: ${adminLink(r.id)}`],
@@ -519,6 +521,7 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
   };
   const toPerson = async (why: HumanWhy): Promise<ScreenResult> => {
     await update(id, { state: "needs_human", needs_human_why: why === "unsure" ? "screening" : `screening_${why}` });
+    await agentLater("hold", id); // shadow: writes what it would do, changes nothing
     const ticked = why === "unsure" ? "" : PERMISSION_TICK[why === "permission" ? "written" : "public_domain"].en;
     await mailStudio({
       subject: `Creator's Space: request from ${x.name} needs your eye${ticked ? ` (declared ${why === "permission" ? "written permission" : "public domain"})` : ""}`,

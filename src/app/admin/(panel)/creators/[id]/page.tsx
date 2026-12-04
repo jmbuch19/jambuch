@@ -51,6 +51,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const narr = await narrationRules();
   const purged = !!r.files_purged_at;
   // "Something sounds wrong?": what the writer flagged on their sample, with their voice saying a word.
+  const { data: agentSaid } = await db.from("agent_suggestions").select("job, action, reason, mark, created_at").eq("request_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: noteRows } = await db.from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, voice_key, status, created_at, stage, round").eq("request_id", id).order("created_at");
   const { data: downloads } = await db.from("creator_downloads").select("file_key, ip, at").eq("request_id", id).order("at");
   const allNotes = await Promise.all(
@@ -186,6 +187,14 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         </>
       )}
       {!directed && <p className={a.mutedSmall}>Studio-made · credit line: {STUDIO_CREDIT}</p>}
+
+      {agentSaid && (
+        <p className={a.notice}>
+          <b>The studio agent would:</b> {agentSaid.action.replace(/_/g, " ")} ({agentSaid.job.replace(/_/g, " ")},{" "}
+          {new Date(agentSaid.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}). {agentSaid.reason ?? ""}{" "}
+          {agentSaid.mark ? `You marked it ${agentSaid.mark}.` : ""} <Link href="/admin/creators/desk">Mark it →</Link>
+        </p>
+      )}
 
       {r.state === "needs_human" && r.needs_human_why && (
         <form action={letContinue} className={a.actions}>

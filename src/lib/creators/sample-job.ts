@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { SAMPLE_LANGS, SampleStopped, clearStop, deleteSample, makeSample, sampleSettings, voiceFor, type SampleLang } from "./sample";
 import { flowSettings } from "./flow";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "./team";
+import { agentLater } from "./agent";
 
 // The paid sample, end to end without a person (owner's decision, 25 Nov 2026):
 //   ₹499 paid → make → automatic quality check → sent to the writer.
@@ -38,6 +39,7 @@ export async function runSampleJob(id: string, mode: "auto" | "manual", opts: { 
   const wait = async (why: string, message: string): Promise<JobResult> => {
     if (mode === "manual") return { status: "failed", message };
     await db.from("creator_requests").update({ needs_human_why: why, updated_at: now() }).eq("id", id);
+    await agentLater("sample_hold", id, { event: why }); // shadow
     await mailStudio(`Creator's Space: sample for ${row.name || row.email} waits for you (${why.replace(/_/g, " ")})`, [message, "", `https://jambuch.in/admin/creators/${id}`]);
     return { status: "waiting", message };
   };

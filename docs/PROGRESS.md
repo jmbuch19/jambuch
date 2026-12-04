@@ -1,5 +1,20 @@
 # Creator's Space — progress
 
+## 4 Dec 2026 — the studio agent, shadow mode
+
+Owner approved the design (docs/agent-studio-design.md, all five recommendations). The agent runs when a request is held
+for review, a paid sample is held, a writer sends preview corrections or withdraws, on sample notes from the last day,
+and each morning (a summary emailed to the owner). It reads the case with read-only tools and stores one suggestion;
+nothing reaches a writer. No tool touches money. Admin: /admin/creators/desk (✓/✗ per suggestion, right-in-a-row per
+job, a "run it now" button for waiting cases); a box on each request page. Caps US$0.50 a run, US$5 a day (settings
+creators.agent; jobs can be switched off one by one). Its copies of text are cleared when the request's files are deleted.
+
+## 4 Dec 2026 — deletion list for the engine
+
+GET /api/engine/deletions (its own token, ENGINE_FEED_TOKEN): order ids and deletion times only, so the engine deletes its
+copies (home PC working folders, the engine backup bucket, providers) the day the website deletes. Handoff
+docs/handoff/2026-12-04-office-to-home-client-deletion.md.
+
 ## 3 Dec 2026 — withdrawing asks first
 
 The first paid tester withdrew 3 minutes after hearing the sample, with one click. Now "withdraw" opens a confirmation:

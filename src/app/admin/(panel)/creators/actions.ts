@@ -41,6 +41,7 @@ export async function setRequestState(form: FormData) {
     .update({ state, updated_at: now(), ...(keepForWriter ? {} : { story_key: null, sample_key: null, files_delete_at: now(), files_purged_at: now() }) })
     .eq("id", id);
   if (error) console.error("admin: request not updated", id, error.message);
+  if (!keepForWriter) await (await import("@/lib/creators/agent")).forgetAgentText(id);
   revalidatePath("/admin/creators");
   revalidatePath(`/admin/creators/${id}`);
 }

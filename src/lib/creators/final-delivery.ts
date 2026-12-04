@@ -3,6 +3,7 @@ import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { alertTo, STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "./team";
 import { LIMITS } from "./limits";
+import { agentLater } from "./agent";
 
 // The end of an order (brief §4 steps 8–9, §6B, §6E; owner, 3 Dec 2026). See the migration
 // 20261208000000_final_delivery.sql for the states. The studio uploads, by hand until the engine bridge:
@@ -105,6 +106,7 @@ export async function correctionsRequested(id: string, userId: string): Promise<
         `https://jambuch.in/admin/creators/${id}`,
       ].join("\n"),
     });
+  await agentLater("notes", id, { event: "preview corrections sent" }); // shadow
   await tell(r, "Creator's Space: we have your corrections", [
     `We have your ${notes.length} note${notes.length > 1 ? "s" : ""} on the preview. We correct exactly those and send you the preview again; a mistake of ours costs you nothing.`,
     "Your files are not deleted while we work on it.",

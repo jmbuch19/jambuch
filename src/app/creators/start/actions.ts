@@ -9,6 +9,7 @@ import { sampleLink } from "@/lib/creators/delivery";
 import { OPEN_STATES } from "./limits";
 import { sendEmail } from "@/lib/email";
 import { alertTo } from "@/lib/creators/team";
+import { agentLater } from "@/lib/creators/agent";
 
 // Creator's Space: sign-in by emailed code (no Claude call for anyone who isn't signed in),
 // the writer's link to their sample, and withdrawing a request. The question flow itself
@@ -121,6 +122,7 @@ export async function withdrawRequest(id: string, reason: string): Promise<{ ok:
         `https://jambuch.in/admin/creators/${data.id}`,
       ].join("\n"),
     }).catch(() => false);
+  await agentLater("withdrawal", data.id, { reason: why, event: "withdrawn" }); // shadow
   return { ok: true };
 }
 

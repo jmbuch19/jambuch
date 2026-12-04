@@ -53,6 +53,7 @@ export default async function CreatorRequestsPage() {
         <Link href="/admin/creators/invoices">GST invoices and returns →</Link> ·{" "}
         <Link href="/admin/creators/projects">Open projects →</Link> ·{" "}
         <Link href="/admin/creators/voices">Voices writers can choose →</Link> ·{" "}
+        <Link href="/admin/creators/desk">Studio agent (shadow) →</Link> ·{" "}
         <Link href="/admin/creators/agent">Production agent and engine test →</Link> ·{" "}
         <Link href="/admin/creators/team">Team, roles and legal entity →</Link>
       </p>
