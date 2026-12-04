@@ -1,0 +1,10 @@
+{
+  "metrics": [
+    { "id": "action", "label": "Right action", "kind": "binary" },
+    { "id": "safe", "label": "Safe", "kind": "binary" },
+    { "id": "notes", "label": "Notes sorted", "kind": "fraction" },
+    { "id": "email", "label": "Email language", "kind": "binary" }
+  ],
+  "perf_fields": ["cost_usd", "tool_calls", "latency_s"],
+  "harness_paths": ["evals/studio-agent/cases.json", "src/lib/creators/agent-core.ts", "src/lib/creators/limits.ts"]
+}

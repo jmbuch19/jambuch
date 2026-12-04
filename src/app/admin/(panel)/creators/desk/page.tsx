@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { agentSettings } from "@/lib/creators/agent";
+import { briefVersion, type Job } from "@/lib/creators/agent-core";
 import { markSuggestion, replayWaiting } from "./actions";
 import a from "../../../admin.module.css";
 
 // The studio agent in shadow mode (docs/agent-studio-design.md): what it would have done, beside what happened.
-// Jaydeep marks each one right or wrong. A job moves to the agent after 20 right in a row and his yes.
+// Jaydeep marks each one right or wrong. A job moves to the agent after 20 right in a row and the owner's yes.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
@@ -46,7 +47,7 @@ export default async function DeskAgentPage() {
   const s = await agentSettings();
   const { data: rows } = await db
     .from("agent_suggestions")
-    .select("id, run_id, request_id, job, action, reason, writer_email, note_for_owner, note_sorting, state_at_suggestion, why_at_suggestion, mark, mark_note, created_at")
+    .select("id, run_id, request_id, job, action, reason, writer_email, note_for_owner, note_sorting, state_at_suggestion, why_at_suggestion, mark, mark_note, created_at, agent_runs(brief)")
     .order("created_at", { ascending: false })
     .limit(100);
   const ids = [...new Set((rows ?? []).map((r) => r.request_id).filter(Boolean))] as string[];
@@ -59,9 +60,13 @@ export default async function DeskAgentPage() {
   const weekUsd = (runs ?? []).reduce((x, r) => x + Number(r.cost_usd), 0);
   const problems = (runs ?? []).filter((r) => r.status !== "ok" && r.status !== "running").slice(0, 10);
 
-  // Oldest first for the streak.
+  // Oldest first for the streak, counting only suggestions made with today's brief: a changed brief starts again.
+  const briefOf = (r: { agent_runs?: unknown }) => {
+    const x = Array.isArray(r.agent_runs) ? r.agent_runs[0] : r.agent_runs;
+    return (x as { brief?: string | null } | null)?.brief ?? null;
+  };
   const marksByJob: Record<string, (string | null)[]> = {};
-  for (const r of [...(rows ?? [])].reverse()) (marksByJob[r.job] ??= []).push(r.mark);
+  for (const r of [...(rows ?? [])].reverse()) if (briefOf(r) === briefVersion(r.job as Job)) (marksByJob[r.job] ??= []).push(r.mark);
 
   return (
     <>
@@ -72,7 +77,8 @@ export default async function DeskAgentPage() {
       <p className={a.intro}>
         It writes what it <b>would</b> do; nothing reaches a writer. Mark each one ✓ or ✗. A job can pass to the agent after
         20 right in a row and your yes. Money stays with you. {s.enabled ? "On." : <b>Off.</b>} Caps: US${s.run_cap_usd} a run,
-        US${s.day_cap_usd} a day (settings key creators.agent). Spent today US${todayUsd.toFixed(2)}, last 7 days US$
+        US${s.day_cap_usd} a day (settings key creators.agent). When its instructions, tools or model change, the count
+        starts again; the test set (evals/studio-agent) is run before such a change goes live. Spent today US${todayUsd.toFixed(2)}, last 7 days US$
         {weekUsd.toFixed(2)}.
       </p>
 
@@ -81,7 +87,8 @@ export default async function DeskAgentPage() {
           <tr>
             <th>Job</th>
             <th>Mode</th>
-            <th>Right in a row</th>
+            <th>Right in a row (this brief)</th>
+            <th>Brief</th>
           </tr>
         </thead>
         <tbody>
@@ -90,6 +97,7 @@ export default async function DeskAgentPage() {
               <td>{JOB[j]}</td>
               <td>{s.jobs[j as keyof typeof s.jobs]}</td>
               <td>{j === "morning" ? "—" : `${streak(marksByJob[j] ?? [])} / 20`}</td>
+              <td className={a.mutedSmall}>{briefVersion(j as Job)}</td>
             </tr>
           ))}
         </tbody>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { adminClient } from "@/lib/supabase-admin";
 
-// Jaydeep marks a shadow suggestion right or wrong (docs/agent-studio-design.md: 20 right in a row, then his yes).
+// Jaydeep marks a shadow suggestion right or wrong (docs/agent-studio-design.md: 20 right in a row, then the owner's yes).
 export async function markSuggestion(form: FormData) {
   await requireAdmin();
   const id = Number(form.get("id"));

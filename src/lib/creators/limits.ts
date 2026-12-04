@@ -14,3 +14,6 @@ export const LIMITS = {
   newOrderPercent: 50, // a change beyond this share of the story is a new order (brief §6E)
   replyWorkingDays: 2, // we reply to writers within
 } as const;
+
+// Limits for a paid sample's automatic pass. Below them the sample is made again once, then a person looks.
+export const QC_LIMITS = { minSeconds: 20, maxSeconds: 100, minLufs: -19, maxLufs: -13, minWords: 0.6 };

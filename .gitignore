@@ -51,3 +51,10 @@ client_secret*.json
 
 # Ray series lives in the private repo D:/jambuch-audio-pilot/ray (25 Nov 2026): never commit it here
 ray/
+
+# The studio agent's test set (evals/studio-agent): keep the settings and the scores, not the bulky outputs
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/state.json
+.claude/hillclimb/**/trajectory/
+.claude/hillclimb/**/progress.txt

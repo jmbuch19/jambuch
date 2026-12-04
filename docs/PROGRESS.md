@@ -1,5 +1,13 @@
 # Creator's Space — progress
 
+## 4 Dec 2026 — the studio agent's test set
+
+22 made-up cases with the owner's right answers (evals/studio-agent), run through the real agent code with plain-code
+grading; free checks passed (perfect 100%, "always wait" 27%, all-wrong 0%). The agent's brief moved to
+src/lib/creators/agent-core.ts so the site and the test set run the same code. The agent now also sees the sample check
+numbers (it did not before, though the design said it would). Each run records the brief's fingerprint; the desk page's
+20-in-a-row count only counts the current brief. First paid run waits for the owner's yes.
+
 ## 4 Dec 2026 — the studio agent, shadow mode
 
 Owner approved the design (docs/agent-studio-design.md, all five recommendations). The agent runs when a request is held

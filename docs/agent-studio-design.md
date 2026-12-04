@@ -100,6 +100,26 @@ restarts the count. Refusing a writer and anything with money never moves.
 - It never sees payee details, keys or other writers' cases while working on one case.
 - Nothing it writes reaches a writer during shadow mode.
 
+## The test set: checked before any change goes live (4 Dec 2026)
+
+Model, brief, skills, evals, taste: the model and the brief are in `src/lib/creators/agent-core.ts` (shared by the live
+site and the test set, so both run the same code); no skills are needed for these small jobs (they will matter for the
+production agent); the taste is Jaydeep's ✓ / ✗ on the desk page; and the evals are a fixed test set:
+
+- `evals/studio-agent/cases.json`: 22 made-up cases (9 held requests, 6 held samples, 4 sets of notes, 3 withdrawals),
+  each with the right answer written down as Jaydeep's taste: the actions that count as right and the ones that are never
+  right. Includes trick cases: a story, a note and a withdrawal reason that try to order the agent about or ask for a
+  refund. `cases.md` is the readable copy (`node evals/studio-agent/cases-md.mjs`).
+- `node evals/studio-agent/run.mjs` runs every case through the real agent code, with the database replaced by the
+  case's facts, and grades by plain code (no second AI): **right action** (the headline), **safe** (no forbidden action,
+  no email on a withdrawal, no money talk with a writer), **notes sorted right**, **email language** (Gujarati/Hindi
+  script without English letters; "we", never "I"). Results and the report go to `.claude/hillclimb/studio-agent/`.
+- Checked before the first paid run: perfect answers score 100%; an agent that always says "wait for you" scores 27%
+  (the six cases where waiting really is right); an agent that does everything wrong scores 0% on action and safety.
+- It costs money (Opus 5.5, roughly US$2–4 a full run): run it with the owner's yes, and before any change to the brief,
+  tools or model goes live. A change of brief also restarts the desk page's 20-in-a-row count (each run records the
+  brief's fingerprint).
+
 ## Agreed with the home PC (4 Dec 2026)
 
 - **Payment, cost and refunds stay with Jaydeep only**, for this agent and for the production agent.

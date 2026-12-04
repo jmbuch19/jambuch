@@ -13,6 +13,7 @@ import { narrationRules } from "./rules";
 import { buildScript, sayAs, stripTitle } from "./script";
 import { soundPlan, type SoundPlan } from "./claude";
 import { creditsKey, readDraft, readStory, sampleKey } from "./files";
+import { QC_LIMITS } from "./limits";
 
 // Phase 2a: the paid (₹499) 30–60 second AUDIO sample (docs/CREATORS_SPACE_BRIEF.md §6H).
 //   1. passage   the story's opening, word for word, cut at a sentence end (code, not AI)
@@ -841,8 +842,8 @@ async function wordsMatched(voicePath: string, passage: string): Promise<Heard |
 
 const LANG_CODES: Record<string, string[]> = { gu: ["gu", "guj"], hi: ["hi", "hin"], en: ["en", "eng"] };
 
-// Limits for an automatic pass. Below them the sample is made again once, then a person looks.
-export const QC_LIMITS = { minSeconds: 20, maxSeconds: 100, minLufs: -19, maxLufs: -13, minWords: 0.6 };
+// Limits for an automatic pass (in ./limits, so the studio agent's rules read the same numbers).
+export { QC_LIMITS };
 
 export async function qualityCheck(
   mixPath: string,
