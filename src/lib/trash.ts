@@ -101,30 +101,39 @@ async function collect(db: SupabaseClient, targets: Target[], trashed: boolean |
   return { owned, children };
 }
 
+// Postgres codes for "this value can't be that type" (a URL compared with a date, a list of choices or a number).
+const NOT_A_URL_COLUMN = new Set(["22P02", "22007", "22008"]);
+
 // Every row (live or trashed) that refers to one of these files.
 export async function findUsages(db: SupabaseClient, urls: string[]) {
   const usages = new Map<string, Usage[]>(urls.map((u) => [u, []]));
   if (urls.length === 0) return usages;
   for (const cfg of TABLES.filter((t) => t.canDelete)) {
-    // Date columns shown as text (the Ideas inbox's "Received") can't hold a file and can't be compared with one:
-    // the database refuses a URL as a timestamp, which stopped every delete of an item with a picture (6 Dec 2026).
+    // Fields shown as text in the admin aren't all text in the database: the Ideas inbox's "Received" is a date and
+    // its "Kind" a fixed list, and the database refuses to compare those with a URL, which stopped every delete of an
+    // item with a picture (6 Dec 2026). Such a column can't hold a file, so when the one query is refused for that
+    // reason, each column is asked on its own and the ones that can't hold a URL are left out.
     const cols = cfg.fields
       .filter((f) => (f.type === "url" || f.type === "text" || f.type === "image") && !/_(at|on|date)$/.test(f.name))
       .map((f) => f.name);
     if (cols.length === 0) continue;
     const titleCol = ITEM_META[cfg.table]?.title ?? "title";
     const select = [...new Set([cfg.key, titleCol, "deleted_at", ...cols])].join(", ");
-    const found: Row[] = [];
+    const found = new Map<string, Row>();
     for (const batch of chunks(urls, 20)) {
       const quoted = batch.map((u) => `"${u.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",");
-      const { data, error } = await db
-        .from(cfg.table)
-        .select(select)
-        .or(cols.map((c) => `${c}.in.(${quoted})`).join(","));
+      const ask = (cs: string[]) => db.from(cfg.table).select(select).or(cs.map((c) => `${c}.in.(${quoted})`).join(","));
+      let { data, error } = await ask(cols);
+      if (error && NOT_A_URL_COLUMN.has(error.code)) {
+        const each = await Promise.all(cols.map((c) => ask([c])));
+        const bad = each.find((r) => r.error && !NOT_A_URL_COLUMN.has(r.error.code));
+        error = bad?.error ?? null;
+        data = each.flatMap((r) => (r.error ? [] : (r.data ?? []))) as typeof data;
+      }
       if (error) throw new Error(error.message);
-      found.push(...((data ?? []) as unknown as Row[]));
+      for (const row of (data ?? []) as unknown as Row[]) found.set(idOf(cfg, row), row);
     }
-    for (const row of found) {
+    for (const row of found.values()) {
       for (const c of cols) {
         const list = usages.get(String(row[c]));
         if (!list) continue;
