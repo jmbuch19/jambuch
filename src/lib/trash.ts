@@ -106,7 +106,11 @@ export async function findUsages(db: SupabaseClient, urls: string[]) {
   const usages = new Map<string, Usage[]>(urls.map((u) => [u, []]));
   if (urls.length === 0) return usages;
   for (const cfg of TABLES.filter((t) => t.canDelete)) {
-    const cols = cfg.fields.filter((f) => f.type === "url" || f.type === "text" || f.type === "image").map((f) => f.name);
+    // Date columns shown as text (the Ideas inbox's "Received") can't hold a file and can't be compared with one:
+    // the database refuses a URL as a timestamp, which stopped every delete of an item with a picture (6 Dec 2026).
+    const cols = cfg.fields
+      .filter((f) => (f.type === "url" || f.type === "text" || f.type === "image") && !/_(at|on|date)$/.test(f.name))
+      .map((f) => f.name);
     if (cols.length === 0) continue;
     const titleCol = ITEM_META[cfg.table]?.title ?? "title";
     const select = [...new Set([cfg.key, titleCol, "deleted_at", ...cols])].join(", ");
