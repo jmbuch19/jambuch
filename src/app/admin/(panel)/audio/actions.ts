@@ -48,7 +48,7 @@ export async function uploadAudioPiece(form: FormData): Promise<{ ok: true } | {
 }
 
 type Uploaded = { kind: ProductionKey; id: string; pieces: number };
-type TimingsFile = { chapter?: unknown; section?: unknown } & Partial<Record<ProductionKey, ProductionTimings>>;
+type TimingsFile = { work?: unknown; chapter?: unknown; section?: unknown } & Partial<Record<ProductionKey, ProductionTimings>>;
 
 // Joins the uploaded pieces of each file and saves them for the chapter,
 // with the paragraph timings from the timings file made alongside the audio.
@@ -58,8 +58,15 @@ export async function finishAudioPlay(
   files: Uploaded[],
 ): Promise<{ ok: true; saved: { kind: ProductionKey; url: string; durationMs: number }[] } | { error: string }> {
   const { db } = await requireAdmin();
-  const { data: c } = await db.from("chapters").select("number, section").eq("id", chapterId).maybeSingle();
+  const { data: c } = await db.from("chapters").select("number, section, work_id").eq("id", chapterId).maybeSingle();
   if (!c) return { error: "Chapter not found." };
+  // The work first (5 Dec 2026): a chapter number alone would let Three Men's Part 1 onto the Ramayana's chapter 1.
+  // A timings.json names its work; one without (made before that day) is the Ramayana's.
+  const { data: w } = await db.from("works").select("slug").eq("id", c.work_id).maybeSingle();
+  const fileWork = typeof timings?.work === "string" ? timings.work : "ramayana";
+  if (!w || fileWork !== w.slug) {
+    return { error: `These files are for “${fileWork}”, but this row is in “${w?.slug ?? "an unknown book"}”.` };
+  }
   if (typeof timings?.chapter === "number" && !c.section && timings.chapter !== c.number) {
     return { error: `These files are for chapter ${timings.chapter}, but this row is chapter ${c.number}.` };
   }

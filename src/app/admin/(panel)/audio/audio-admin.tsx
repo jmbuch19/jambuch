@@ -19,6 +19,7 @@ type PlayState = {
 };
 type AudioChapter = {
   id: string;
+  work: string; // the work's slug; a timings.json names its work (files without one are the Ramayana's)
   label: string;
   title: string;
   number: number | null;
@@ -219,6 +220,12 @@ export default function AudioAdmin({
         rowNote(chapterId, `Wrong chapter: “${f.name}” is for ${n.section ?? `chapter ${n.number}`}, but this row is ${rowName(c)}. Nothing was uploaded.`);
         return;
       }
+    }
+    // Stop: files for another work with the same chapter number (Three Men's Part 1 on the Ramayana's chapter 1).
+    const fileWork = typeof timings.work === "string" ? timings.work : "ramayana";
+    if (fileWork !== c.work) {
+      rowNote(chapterId, `Wrong book: this timings.json is for “${fileWork}”, but this row is in “${c.work}”. Nothing was uploaded.`);
+      return;
     }
     if ("chapter" in timings || "section" in timings) {
       const t = { number: typeof timings.chapter === "number" ? timings.chapter : null, section: typeof timings.section === "string" ? timings.section : null };

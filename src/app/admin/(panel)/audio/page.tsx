@@ -46,6 +46,7 @@ export default async function AudioPage() {
         const playHash = productionHash(c.body);
         return {
           id: c.id as string,
+          work: w.slug as string,
           label: c.section ? entryLabel(c) : `${guNumber(c.number ?? 0)}.`,
           title: c.title as string,
           number: (c.number ?? null) as number | null,
