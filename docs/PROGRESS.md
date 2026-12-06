@@ -1,5 +1,13 @@
 # Creator's Space — progress
 
+## 6 Dec 2026 — the studio agent's first test runs, and four rules added
+
+First paid runs of the test set (owner's yes): the brief as built scored 91% right action and 77% safe (US$0.84); all six
+misses were gaps in the brief. Four rules added to src/lib/creators/agent-core.ts (no money in writer emails, no writer
+email on a withdrawal, what each action means, the sample check is a guard): 100% on every score (US$0.88). The brief's
+fingerprint changed, so the desk page's 20-in-a-row count restarts. The runner now signs in without a stored key
+(workload identity federation through Vercel's development identity pass); details in docs/agent-studio-design.md.
+
 ## 4 Dec 2026 — the studio agent's test set
 
 22 made-up cases with the owner's right answers (evals/studio-agent), run through the real agent code with plain-code

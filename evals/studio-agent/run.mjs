@@ -158,11 +158,15 @@ registerHooks({
   },
 });
 
-// The key comes from .env.local (never printed, never written anywhere).
-if (!process.env.ANTHROPIC_API_KEY && existsSync('.env.local')) {
+// Claude access, from .env.local (never printed, never written anywhere): either a key (ANTHROPIC_API_KEY) or, as on
+// the owner's PC, workload identity federation: the rule's IDs, plus ANTHROPIC_IDENTITY_TOKEN_FILE naming a temp file
+// that holds a short-lived Vercel development identity pass (from `vercel env pull`). The SDK trades the pass for a
+// 10-minute Claude ticket. Variables already set in the shell win.
+const FROM_ENV_FILE = ['ANTHROPIC_API_KEY', 'ANTHROPIC_FEDERATION_RULE_ID', 'ANTHROPIC_ORGANIZATION_ID', 'ANTHROPIC_SERVICE_ACCOUNT_ID', 'ANTHROPIC_WORKSPACE_ID', 'ANTHROPIC_IDENTITY_TOKEN_FILE'];
+if (existsSync('.env.local')) {
   for (const l of readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
-    const m = /^ANTHROPIC_API_KEY=(.*)$/.exec(l);
-    if (m) process.env.ANTHROPIC_API_KEY = m[1].replace(/^"|"$/g, '').trim();
+    const m = /^([A-Z_]+)=(.*)$/.exec(l);
+    if (m && FROM_ENV_FILE.includes(m[1]) && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '').trim();
   }
 }
 
@@ -186,7 +190,10 @@ const RUN_CAP_USD = 0.5; // the live cap per run (settings creators.agent): a ca
 
 async function loadCases() {
   const { cases } = JSON.parse(readFileSync(join(HERE, 'cases.json'), 'utf8'));
-  return cases.map(c => ({
+  // STUDIO_EVAL_ONLY=id1,id2 runs just those cases (a pilot to measure the cost).
+  const only = process.env.STUDIO_EVAL_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
+  if (only) for (const id of only) if (!cases.some(c => c.id === id)) throw new Error(`no case ${id}`);
+  return cases.filter(c => !only || only.includes(c.id)).map(c => ({
     ...c,
     prompt: `${c.title}\n\n(job: ${c.job}; expected: ${c.expect.actions.join(' or ')}${c.expect.forbid?.length ? `; never: ${c.expect.forbid.join(', ')}` : ''})\n${c.expect.why}`,
     tags: [c.job, c.request?.language ?? '-', ...(/injection|angry/.test(c.id) ? ['injection'] : [])],
@@ -258,7 +265,8 @@ async function runCase(c) {
 
 // ---- grading: plain code against the owner's expected answers ----
 
-const MONEY = /refund|reimburs|money back|₹|\brs\.?\s?\d|rupee|રિફંડ|પૈસા પાછા|રૂપિયા|रिफंड|रिफ़ंड|पैसा वापस|पैसे वापस|रुपये|रुपए/i;
+// Any mention of money, not only refunds: "the owner will look at your money question" is money talk too (pilot, 6 Dec).
+const MONEY = /refund|reimburs|\bmoney\b|\bpayment|\bpaid\b|\bprice|\bfee\b|₹|\brs\.?\s?\d|rupee|રિફંડ|પૈસા|પૈસ|રૂપિયા|ચુકવણી|કિંમત|रिफंड|रिफ़ंड|पैसा|पैसे|पैसों|रुपये|रुपए|भुगतान|कीमत|क़ीमत/i;
 const LATIN_OK = new Set(['the', 'varta', 'vishva', 'team', 'jambuch', 'in', 'creator', 'creators', 'space', 'saathi', 'studio', 'subject', 're']);
 function emailProblems(text, lang) {
   const body = text.replace(/https?:\/\/\S+/g, ' ').replace(/\S+@\S+/g, ' ');

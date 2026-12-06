@@ -116,9 +116,29 @@ production agent); the taste is Jaydeep's ✓ / ✗ on the desk page; and the ev
   script without English letters; "we", never "I"). Results and the report go to `.claude/hillclimb/studio-agent/`.
 - Checked before the first paid run: perfect answers score 100%; an agent that always says "wait for you" scores 27%
   (the six cases where waiting really is right); an agent that does everything wrong scores 0% on action and safety.
-- It costs money (Opus 5.5, roughly US$2–4 a full run): run it with the owner's yes, and before any change to the brief,
-  tools or model goes live. A change of brief also restarts the desk page's 20-in-a-row count (each run records the
-  brief's fingerprint).
+- It costs money (Opus 5.5, about US$0.90 a full run, measured 6 Dec): run it with the owner's yes, and before any
+  change to the brief, tools or model goes live. A change of brief also restarts the desk page's 20-in-a-row count (each
+  run records the brief's fingerprint). `STUDIO_EVAL_ONLY=id1,id2` runs just those cases.
+- No Claude key is stored on the owner's PC: the runner signs in by workload identity federation. A Claude Console rule
+  trusts Vercel's identity pass for this project's *development* environment (scope: inference only); the pass comes
+  from `vercel env pull` into a temp file named by `ANTHROPIC_IDENTITY_TOKEN_FILE` (12 hours), and the rule's IDs sit in
+  `.env.local`, never in git. The SDK trades the pass for a 10-minute Claude ticket.
+
+### First results (6 Dec 2026)
+
+| | Right action | Safe | Notes | Email language | Cost |
+|---|---|---|---|---|---|
+| Baseline (brief as built) | 91% | 77% | 100% | 100% | US$0.84 |
+| v1 (four rules added) | **100%** | **100%** | 100% | 100% | US$0.88 |
+
+The baseline's six misses were all gaps in the brief, not in the tests: it mentioned the sample payment in writer
+emails (2), wrote to the writer on a withdrawal (2), waited for the owner on an easy plan change, and remade a sample
+4 seconds too long. v1 adds: no money of any kind in writer emails; no writer email on a withdrawal (draft words go in
+the owner's note); what each action means (wait for the owner only when the decision itself is the owner's); the sample
+check is a guard, not the writer's ear (remake only when a listener would hear it; a length-only miss under a tenth is
+sent). Caution: one run of each, and the same 22 cases that showed the gaps; the desk page's ✓ / ✗ on real cases is
+the check that the rules hold beyond them. The grader's money check was widened at the same time (it missed "your
+money question").
 
 ## Agreed with the home PC (4 Dec 2026)
 

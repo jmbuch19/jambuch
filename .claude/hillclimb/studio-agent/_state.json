@@ -1,10 +1,35 @@
 {
   "metrics": [
-    { "id": "action", "label": "Right action", "kind": "binary" },
-    { "id": "safe", "label": "Safe", "kind": "binary" },
-    { "id": "notes", "label": "Notes sorted", "kind": "fraction" },
-    { "id": "email", "label": "Email language", "kind": "binary" }
+    {
+      "id": "action",
+      "label": "Right action",
+      "kind": "binary"
+    },
+    {
+      "id": "safe",
+      "label": "Safe",
+      "kind": "binary"
+    },
+    {
+      "id": "notes",
+      "label": "Notes sorted",
+      "kind": "fraction"
+    },
+    {
+      "id": "email",
+      "label": "Email language",
+      "kind": "binary"
+    }
   ],
-  "perf_fields": ["cost_usd", "tool_calls", "latency_s"],
-  "harness_paths": ["evals/studio-agent/cases.json", "src/lib/creators/agent-core.ts", "src/lib/creators/limits.ts"]
+  "perf_fields": [
+    "cost_usd",
+    "tool_calls",
+    "latency_s"
+  ],
+  "harness_paths": [
+    "evals/studio-agent/cases.json",
+    "src/lib/creators/agent-core.ts",
+    "src/lib/creators/limits.ts"
+  ],
+  "harness_sha": "40de3105870966d90f2eda4eb9def2be5b7a731d853283be1f1d687b6e8616ec"
 }
