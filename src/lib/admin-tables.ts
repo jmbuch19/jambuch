@@ -164,6 +164,18 @@ export const TABLES: TableConfig[] = [
           { value: "public_domain", label: "Public domain" },
         ],
       },
+      {
+        name: "spotify_url",
+        label: "Spotify show link",
+        type: "url",
+        hint: "The book's show on Spotify, e.g. https://open.spotify.com/show/… The book page gets a “Listen on Spotify” button.",
+      },
+      {
+        name: "youtube_url",
+        label: "YouTube link",
+        type: "url",
+        hint: "The book's YouTube playlist or channel. The book page gets a “Watch on YouTube” button.",
+      },
       { name: "upcoming", label: "Next on the shelf", type: "bool", hint: "Shows as a dashed card." },
       published,
       sortOrder,

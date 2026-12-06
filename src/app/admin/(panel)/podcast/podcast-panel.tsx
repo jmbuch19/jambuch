@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { uploadImage } from "../../upload-action";
 import type { Show } from "@/lib/podcast";
@@ -107,16 +108,14 @@ export default function PodcastPanel({ show: initial, episodes }: { show: Show; 
           Website link
           <input value={show.link} onChange={set("link")} />
         </label>
-        <label className={a.field}>
-          Spotify show link
-          <input value={show.spotifyUrl} onChange={set("spotifyUrl")} placeholder="https://open.spotify.com/show/…" />
-          <small>Shows a “Listen on Spotify” button on the book page. Leave empty to hide it.</small>
-        </label>
-        <label className={a.field}>
-          YouTube channel or playlist link
-          <input value={show.youtubeUrl} onChange={set("youtubeUrl")} placeholder="https://www.youtube.com/@… or …/playlist?list=…" />
-          <small>Shows a “Watch on YouTube” button on the book page. Leave empty to hide it.</small>
-        </label>
+        {/* Since 6 Dec 2026 every book keeps its Spotify and YouTube links in Book details (works.spotify_url,
+            youtube_url); the values saved here stay only as the Ramayana's fallback. */}
+        <p className={a.field}>
+          <small>
+            The “Listen on Spotify” and “Watch on YouTube” links are now in the book’s details:{" "}
+            <Link href="/admin/library/ramayana">Ramayana → Book details</Link>.
+          </small>
+        </p>
         <div className={a.field}>
           Cover (square, JPG or PNG, {COVER_MIN}–{COVER_MAX} px)
           {show.coverUrl ? (

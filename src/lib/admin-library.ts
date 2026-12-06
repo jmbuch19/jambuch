@@ -38,6 +38,8 @@ export type AdminBook = {
   published: boolean;
   totalPlanned: number | null;
   hasFeed: boolean;
+  spotifyUrl: string | null;
+  youtubeUrl: string | null;
 };
 export type BookSummary = AdminBook & {
   producing: boolean; // at least one chapter has an audio play: the book is being made as audio
@@ -60,6 +62,8 @@ type WorkRow = {
   readable: boolean;
   published: boolean;
   total_chapters: number | null;
+  spotify_url: string | null;
+  youtube_url: string | null;
 };
 
 const toBook = (w: WorkRow): AdminBook => ({
@@ -74,9 +78,12 @@ const toBook = (w: WorkRow): AdminBook => ({
   published: w.published,
   totalPlanned: w.total_chapters,
   hasFeed: w.slug === WORK_SLUG,
+  spotifyUrl: w.spotify_url,
+  youtubeUrl: w.youtube_url,
 });
 
-const WORK_COLS = "id, slug, title, title_gu, cover_url, rights_status, readable, published, total_chapters, sort_order";
+const WORK_COLS =
+  "id, slug, title, title_gu, cover_url, rights_status, readable, published, total_chapters, sort_order, spotify_url, youtube_url";
 
 async function chaptersFor(db: SupabaseClient, books: AdminBook[]) {
   const ids = books.map((b) => b.id);

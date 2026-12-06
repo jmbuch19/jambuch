@@ -14,12 +14,6 @@ export const revalidate = 60;
 
 const MAX_SEGMENTS = 40; // above this the progress bar is one continuous strip
 
-// Books with their own Spotify show, uploaded by hand (the Ramayana's comes from its podcast settings).
-// Three Men in a Boat: Parts 1 and 2 up, 6 Dec 2026.
-const OTHER_SHOWS: Record<string, string> = {
-  "three-men": "https://open.spotify.com/show/2KAmywTt5qIRM7nbvofttB",
-};
-
 type Props = { params: Promise<{ work: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -45,9 +39,11 @@ export default async function WorkPage({ params }: Props) {
   const total = Math.max(work.total_chapters ?? 0, chapters.length, ...chapters.map((c) => c.number ?? 0));
   const byNumber = new Map(chapters.map((c) => [c.number, c.status]));
   const plan = Array.from({ length: total }, (_, i) => byNumber.get(i + 1) ?? "later");
-  // The book that is also a podcast gets "Listen on Spotify" and "Watch on YouTube" buttons.
-  const show = slug === WORK_SLUG ? await loadShow(adminClient()).catch(() => null) : null;
-  const spotifyUrl = show?.spotifyUrl || OTHER_SHOWS[slug] || null, youtubeUrl = show?.youtubeUrl || null;
+  // "Listen on Spotify" and "Watch on YouTube": the book's own links (Book details); the Ramayana falls back to its
+  // podcast settings, where its links were kept before 6 Dec 2026.
+  const show = slug === WORK_SLUG && !(work.spotify_url && work.youtube_url) ? await loadShow(adminClient()).catch(() => null) : null;
+  const spotifyUrl = work.spotify_url || show?.spotifyUrl || null,
+    youtubeUrl = work.youtube_url || show?.youtubeUrl || null;
 
   const row = (c: Chapter) => (
     <li key={c.id}>

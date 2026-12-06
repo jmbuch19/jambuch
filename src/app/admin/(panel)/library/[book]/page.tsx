@@ -74,6 +74,17 @@ export default async function BookPage({
             <Link href={`/admin/works/${b.id}`}>Book details</Link>
             <Link href="/admin/audio">Listening</Link>
             {b.hasFeed && <Link href="/admin/podcast">Podcast</Link>}
+            {b.spotifyUrl && (
+              <a href={b.spotifyUrl} target="_blank" rel="noopener noreferrer">
+                Spotify ↗
+              </a>
+            )}
+            {b.youtubeUrl && (
+              <a href={b.youtubeUrl} target="_blank" rel="noopener noreferrer">
+                YouTube ↗
+              </a>
+            )}
+            {!b.spotifyUrl && !b.youtubeUrl && <Link href={`/admin/works/${b.id}`}>Add Spotify / YouTube links</Link>}
             {b.slug && b.published && (
               <a href={`/library/${b.slug}`} target="_blank" rel="noopener noreferrer">
                 See it on the site ↗

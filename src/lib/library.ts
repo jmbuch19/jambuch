@@ -13,6 +13,8 @@ export type WorkPage = {
   cover_url: string | null;
   translator_credit: string | null;
   total_chapters: number | null;
+  spotify_url: string | null;
+  youtube_url: string | null;
 };
 
 // One entry of a book: a numbered chapter, or a section such as the preface
@@ -43,7 +45,9 @@ export async function loadWork(slug: string): Promise<{ work: WorkPage; chapters
   const db = publicClient();
   const { data: work, error } = await db
     .from("works")
-    .select("id, slug, title, title_gu, author, description, status_label, readable, cover_url, translator_credit, total_chapters")
+    .select(
+      "id, slug, title, title_gu, author, description, status_label, readable, cover_url, translator_credit, total_chapters, spotify_url, youtube_url",
+    )
     .eq("slug", slug)
     .maybeSingle<WorkPage>();
   if (error) throw new Error(`Could not load work: ${error.message}`);
