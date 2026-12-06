@@ -97,6 +97,11 @@ export async function saveRow(table: string, id: string, form: FormData) {
 
   // Every public page (homepage, book and chapter pages) reads this content.
   revalidatePath("/", "layout");
+  // A chapter goes back to its own book's page in the Library.
+  if (table === "chapters" && row.work_id) {
+    const { data: work } = await db.from("works").select("id, slug").eq("id", row.work_id as string).maybeSingle();
+    if (work) redirect(`/admin/library/${encodeURIComponent(work.slug || work.id)}?saved=1`);
+  }
   redirect(cfg.ownPage ?? `/admin/${table}?saved=1`);
 }
 
@@ -130,6 +135,19 @@ export async function setPublished(table: string, ids: string[], published: bool
     checkTargets([{ table, ids }]);
     const { db } = await requireAdmin();
     const { error, count } = await db.from(table).update({ published }, { count: "exact" }).in(cfg.key, ids);
+    if (error) throw new Error(error.message);
+    return count ?? ids.length;
+  });
+}
+
+// A chapter's status, changed from its book's page without opening the whole form.
+const CHAPTER_STATUSES = ["ready", "drafting", "later"];
+export async function setChapterStatus(ids: string[], status: string): Promise<ActionResult> {
+  return run(async () => {
+    if (!CHAPTER_STATUSES.includes(status)) throw new Error("Unknown status.");
+    checkTargets([{ table: "chapters", ids }]);
+    const { db } = await requireAdmin();
+    const { error, count } = await db.from("chapters").update({ status }, { count: "exact" }).in("id", ids);
     if (error) throw new Error(error.message);
     return count ?? ids.length;
   });

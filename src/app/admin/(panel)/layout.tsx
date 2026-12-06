@@ -20,11 +20,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </span>
         </Link>
         <nav className={a.sideNav} aria-label="Admin">
-          {TABLES.filter((t) => !t.ownPage).map((t) => (
-            <Link key={t.table} href={`/admin/${t.table}`}>
-              {t.label}
-            </Link>
-          ))}
+          {TABLES.filter((t) => !t.ownPage).map((t) =>
+            // Chapters live in the Library, book by book (docs/admin-ui-plan.md, phase 1).
+            t.table === "chapters" ? (
+              <Link key="library" href="/admin/library">
+                Library
+              </Link>
+            ) : (
+              <Link key={t.table} href={`/admin/${t.table}`}>
+                {t.label}
+              </Link>
+            ),
+          )}
           <Link href="/admin/courtyard">Courtyard invites</Link>
           <Link href="/admin/audio">Listening</Link>
           <Link href="/admin/podcast">Podcast</Link>

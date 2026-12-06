@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { formatCell as cell, hasPublished, tableConfig } from "@/lib/admin-tables";
 import { bookOrder } from "@/lib/book-sections";
@@ -11,12 +11,14 @@ export default async function TableList({
   searchParams,
 }: {
   params: Promise<{ table: string }>;
-  searchParams: Promise<{ saved?: string; q?: string }>;
+  searchParams: Promise<{ saved?: string; q?: string; all?: string }>;
 }) {
   const { table } = await params;
-  const { saved, q } = await searchParams;
+  const { saved, q, all } = await searchParams;
   const cfg = tableConfig(table);
   if (!cfg) notFound();
+  // Chapters are worked on book by book in the Library; the one table of every chapter stays for searching all books.
+  if (table === "chapters" && !q && !all) redirect("/admin/library");
   const { db } = await requireAdmin();
   const canHide = hasPublished(cfg);
 
@@ -74,6 +76,7 @@ export default async function TableList({
       {error && <p className={a.error}>Could not load: {error.message}</p>}
 
       <form className={a.search}>
+        {table === "chapters" && <input type="hidden" name="all" value="1" />}
         <input type="search" name="q" defaultValue={q} placeholder="Search…" aria-label="Search" />
         <button type="submit" className={a.secondary}>
           Search

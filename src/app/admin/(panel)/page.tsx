@@ -48,9 +48,9 @@ export default async function Dashboard() {
       )}
       <div className={a.tiles}>
         {shown.map((t, i) => (
-          <Link key={t.table} href={`/admin/${t.table}`} className={a.tile}>
+          <Link key={t.table} href={t.table === "chapters" ? "/admin/library" : `/admin/${t.table}`} className={a.tile}>
             <span className={a.tileCount}>{counts[i]}</span>
-            <span>{t.label}</span>
+            <span>{t.table === "chapters" ? "Chapters · Library" : t.label}</span>
           </Link>
         ))}
         <Link href="/admin/courtyard" className={a.tile}>

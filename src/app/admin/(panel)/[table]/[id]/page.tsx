@@ -15,10 +15,10 @@ export default async function EditRow({
   searchParams,
 }: {
   params: Promise<{ table: string; id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; work?: string }>;
 }) {
   const { table, id: rawId } = await params;
-  const { error } = await searchParams;
+  const { error, work: wantWork } = await searchParams;
   const id = decodeURIComponent(rawId);
   const cfg = tableConfig(table);
   if (!cfg) notFound();
@@ -71,10 +71,11 @@ export default async function EditRow({
       })),
       works: Object.fromEntries((workField?.options ?? []).map((o) => [o.value, o.label])),
     };
-    // A new chapter starts in the book worked on most recently, with that
-    // book's next chapter number, so the usual case needs no choosing.
-    if (isNew && data?.length) {
-      const work = data[0].work_id;
+    // A new chapter starts in the book it was added from (the Library's "+ Add chapter"), else the book worked on
+    // most recently, with that book's next chapter number, so the usual case needs no choosing.
+    const asked = wantWork && slots.works[wantWork] ? wantWork : null;
+    if (isNew && (asked || data?.length)) {
+      const work = asked ?? data![0].work_id;
       row.work_id = work;
       row.number = nextChapterNumber(
         slots.chapters.filter((c) => c.work_id === work && c.number != null).map((c) => c.number as number),
@@ -82,10 +83,17 @@ export default async function EditRow({
     }
   }
 
+  // A chapter's way back is its own book in the Library.
+  let back = { href: `/admin/${table}`, label: cfg.label };
+  if (table === "chapters" && row.work_id) {
+    const { data: w } = await db.from("works").select("id, slug, title, title_gu").eq("id", row.work_id as string).maybeSingle();
+    if (w) back = { href: `/admin/library/${encodeURIComponent(w.slug || w.id)}`, label: w.title_gu || w.title };
+  }
+
   return (
     <>
       <p className={a.crumb}>
-        <Link href={`/admin/${table}`}>← {cfg.label}</Link>
+        <Link href={back.href}>← {back.label}</Link>
       </p>
       <h1 className={a.title}>{isNew ? "Add new" : "Edit"}</h1>
       {trashed && (
@@ -185,7 +193,7 @@ export default async function EditRow({
           <button type="submit" className={a.primary}>
             Save
           </button>
-          <Link href={`/admin/${table}`} className={a.secondary}>
+          <Link href={back.href} className={a.secondary}>
             Cancel
           </Link>
         </div>
