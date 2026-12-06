@@ -22,7 +22,17 @@ const AUDIO: Record<AdminChapter["audio"], { dot: string; text: string }> = {
 };
 
 // One line per chapter: what it is, where it stands, and the quick changes.
-export default function ChapterRows({ rows, hasFeed, readable }: { rows: AdminChapter[]; hasFeed: boolean; readable: boolean }) {
+export default function ChapterRows({
+  rows,
+  hasFeed,
+  producing,
+  readable,
+}: {
+  rows: AdminChapter[];
+  hasFeed: boolean;
+  producing: boolean; // the book has audio plays, so a ready chapter without one is a gap
+  readable: boolean;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -71,9 +81,9 @@ export default function ChapterRows({ rows, hasFeed, readable }: { rows: AdminCh
                     <i className={`${l.dot} ${textMissing ? l.warn : c.paragraphs ? l.ok : l.off}`} />
                     {c.paragraphs ? `${c.paragraphs} paragraphs` : textMissing ? "ready but no text" : "no text yet"}
                   </Link>
-                  {(c.paragraphs > 0 || c.audio !== "none") && (
+                  {(producing || c.audio !== "none") && c.paragraphs > 0 && (
                     <Link href="/admin/audio" className={l.sig}>
-                      <i className={`${l.dot} ${c.audio === "none" && c.status === "ready" ? l.warn : audio.dot}`} />
+                      <i className={`${l.dot} ${c.audio === "none" && c.status === "ready" && producing ? l.warn : audio.dot}`} />
                       {audio.text}
                       {c.audio === "current" && c.audioMinutes ? ` · ${c.audioMinutes} min` : ""}
                     </Link>

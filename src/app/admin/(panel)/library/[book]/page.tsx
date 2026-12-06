@@ -19,7 +19,6 @@ const FILTERS: { key: string; label: string; test: (c: AdminChapter) => boolean 
   { key: "desk", label: "On the desk", test: (c) => c.status === "drafting" },
   { key: "ahead", label: "Still ahead", test: (c) => c.status === "later" },
   { key: "hidden", label: "Hidden", test: (c) => !c.published },
-  { key: "audio", label: "Audio to do", test: audioNeedsWork },
 ];
 
 export default async function BookPage({
@@ -36,7 +35,8 @@ export default async function BookPage({
   if (!found) notFound();
   const { book: b, chapters } = found;
 
-  const filter = FILTERS.find((f) => f.key === show) ?? FILTERS[0];
+  const filters = [...FILTERS, { key: "audio", label: "Audio to do", test: (c: AdminChapter) => audioNeedsWork(c, b.producing) }];
+  const filter = filters.find((f) => f.key === show) ?? filters[0];
   const needle = q?.trim().toLowerCase();
   const shown = chapters.filter(
     (c) => filter.test(c) && (!needle || c.title.toLowerCase().includes(needle) || String(c.number ?? "") === needle),
@@ -54,7 +54,7 @@ export default async function BookPage({
   return (
     <>
       <p className={a.crumb}>
-        <Link href="/admin/library">← Library</Link>
+        <Link href="/admin/library">← Chapters, book by book</Link>
       </p>
       <div className={l.head}>
         {b.coverUrl ? (
@@ -88,9 +88,10 @@ export default async function BookPage({
 
       <ProgressBar book={b} />
       <div className={l.barNote}>
-        <span>
-          {b.ready} of {b.total || "?"} chapters ready
-        </span>
+        <span>{b.totalPlanned ? `${b.ready} of ${b.total} chapters ready` : `${b.ready} ready`}</span>
+        {!b.totalPlanned && (
+          <Link href={`/admin/works/${b.id}`}>Set the planned number of chapters for the progress bar</Link>
+        )}
         {b.drafting > 0 && <span>{b.drafting} on the translator’s desk</span>}
         {ahead > 0 && <span>{ahead} still ahead</span>}
         {b.sections > 0 && <span>{b.sections} before/after the chapters</span>}
@@ -99,7 +100,7 @@ export default async function BookPage({
       {saved && <p className={a.notice} style={{ marginTop: 16 }}>Saved. The site updates within a minute.</p>}
 
       <div className={l.filters} style={{ marginTop: 18 }} role="navigation" aria-label="Show">
-        {FILTERS.map((f) => {
+        {filters.map((f) => {
           const n = chapters.filter(f.test).length;
           if (f.key !== "all" && !n) return null;
           return (
@@ -125,7 +126,7 @@ export default async function BookPage({
       {groups.map((g) => (
         <section key={g.key}>
           {(groups.length > 1 || g.key !== "chapters") && <h2 className={l.group}>{g.title}</h2>}
-          <ChapterRows rows={g.rows} hasFeed={b.hasFeed} readable={b.readable && b.published} />
+          <ChapterRows rows={g.rows} hasFeed={b.hasFeed} producing={b.producing} readable={b.readable && b.published} />
         </section>
       ))}
       {groups.length === 0 && (

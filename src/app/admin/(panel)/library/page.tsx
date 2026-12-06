@@ -5,7 +5,7 @@ import ProgressBar from "./progress-bar";
 import a from "../../admin.module.css";
 import l from "./library.module.css";
 
-export const metadata = { title: "Library · Admin · jambuch.in" };
+export const metadata = { title: "Chapters · Admin · jambuch.in" };
 
 const RIGHTS: Record<string, string> = {
   public_domain: "Public domain",
@@ -26,12 +26,12 @@ export default async function LibraryPage() {
   return (
     <>
       <div className={a.titleRow}>
-        <h1 className={a.title}>Library</h1>
+        <h1 className={a.title}>Chapters, book by book</h1>
         <Link href="/admin/works/new" className={a.primary}>
           + New book
         </Link>
       </div>
-      <p className={a.intro}>Every book with its chapters, audio and episodes in one place. Open a book to work on it.</p>
+      <p className={a.intro}>Each translation with its chapters, audio and episodes in one place. Open a book to work on it.</p>
       {error && <p className={a.error}>Could not load: {error}</p>}
 
       <div className={l.books}>
@@ -53,7 +53,7 @@ export default async function LibraryPage() {
               <ProgressBar book={b} />
               <div className={l.facts}>
                 <span>
-                  {b.ready} of {b.total || "?"} ready
+                  {b.totalPlanned ? `${b.ready} of ${b.total} ready` : `${b.ready} ready`}
                   {b.drafting ? ` · ${b.drafting} on the desk` : ""}
                 </span>
                 {b.audioCurrent > 0 && <span>{b.audioCurrent} with audio play</span>}

@@ -40,6 +40,7 @@ export type AdminBook = {
   hasFeed: boolean;
 };
 export type BookSummary = AdminBook & {
+  producing: boolean; // at least one chapter has an audio play: the book is being made as audio
   total: number; // chapters planned or added, whichever is more
   ready: number;
   drafting: number;
@@ -137,21 +138,24 @@ async function chaptersFor(db: SupabaseClient, books: AdminBook[]) {
 
 export function summarise(book: AdminBook, chapters: AdminChapter[]): BookSummary {
   const numbered = chapters.filter((c) => !c.section);
+  const producing = chapters.some((c) => c.audio !== "none");
   return {
     ...book,
+    producing,
     total: Math.max(book.totalPlanned ?? 0, numbered.length, ...numbered.map((c) => c.number ?? 0)),
     ready: numbered.filter((c) => c.status === "ready").length,
     drafting: numbered.filter((c) => c.status === "drafting").length,
     hidden: chapters.filter((c) => !c.published).length,
     audioCurrent: chapters.filter((c) => c.audio === "current").length,
-    audioNeedsWork: chapters.filter((c) => audioNeedsWork(c)).length,
+    audioNeedsWork: chapters.filter((c) => audioNeedsWork(c, producing)).length,
     sections: chapters.length - numbered.length,
   };
 }
 
-// A chapter whose audio play no longer matches its text, or a ready chapter with text and no play yet.
-export const audioNeedsWork = (c: AdminChapter) =>
-  c.audio === "outdated" || (c.audio === "none" && c.status === "ready" && c.paragraphs > 0);
+// A chapter whose audio play no longer matches its text, or (in a book being made as audio) a ready chapter with
+// text and no play yet. A book with no audio plays at all is not nagged about audio.
+export const audioNeedsWork = (c: AdminChapter, producing: boolean) =>
+  c.audio === "outdated" || (producing && c.audio === "none" && c.status === "ready" && c.paragraphs > 0);
 
 export async function loadLibrary(db: SupabaseClient): Promise<{ book: BookSummary; chapters: AdminChapter[] }[]> {
   const { data, error } = await db.from("works").select(WORK_COLS).is("deleted_at", null).order("sort_order").order("title");

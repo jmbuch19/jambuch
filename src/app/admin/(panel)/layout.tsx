@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             // Chapters live in the Library, book by book (docs/admin-ui-plan.md, phase 1).
             t.table === "chapters" ? (
               <Link key="library" href="/admin/library">
-                Library
+                Chapters
               </Link>
             ) : (
               <Link key={t.table} href={`/admin/${t.table}`}>
