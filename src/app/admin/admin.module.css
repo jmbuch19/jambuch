@@ -671,3 +671,48 @@
   color: var(--accent);
   text-decoration: underline;
 }
+
+/* ------------------------------------------------------------ grouped menu (admin plan phase 4) */
+.navGroup {
+  margin-top: 10px;
+}
+.navGroup summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.navGroup summary::-webkit-details-marker {
+  display: none;
+}
+.navGroup summary::after {
+  content: " ▾";
+}
+.navGroup:not([open]) summary::after {
+  content: " ▸";
+}
+.navGroup > a {
+  display: flex;
+}
+.navOn {
+  background: var(--surface);
+  color: var(--ink) !important;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.navBadge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}

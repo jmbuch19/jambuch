@@ -320,3 +320,16 @@ a.sig:hover {
   color: var(--ink);
   font-weight: 600;
 }
+
+/* ------------------------------------------------------------ Today (phase 4) */
+.todayRow {
+  composes: row;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+}
+.todayRow :global(a) {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+.urgent {
+  background: #c0392b;
+}

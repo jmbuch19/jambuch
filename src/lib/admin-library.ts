@@ -49,6 +49,8 @@ export type BookSummary = AdminBook & {
   hidden: number;
   audioCurrent: number;
   audioNeedsWork: number; // outdated, or ready text without an audio play
+  audioOutdated: number; // an audio play whose text has changed since
+  readyNoText: number; // marked ready, but the text is empty
   sections: number;
 };
 
@@ -155,6 +157,8 @@ export function summarise(book: AdminBook, chapters: AdminChapter[]): BookSummar
     hidden: chapters.filter((c) => !c.published).length,
     audioCurrent: chapters.filter((c) => c.audio === "current").length,
     audioNeedsWork: chapters.filter((c) => audioNeedsWork(c, producing)).length,
+    audioOutdated: chapters.filter((c) => c.audio === "outdated").length,
+    readyNoText: chapters.filter((c) => c.status === "ready" && c.paragraphs === 0).length,
     sections: chapters.length - numbered.length,
   };
 }
