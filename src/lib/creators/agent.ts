@@ -35,7 +35,9 @@ const claude = () => (client ??= new Anthropic({ maxRetries: 2, timeout: 120_000
 const today = () => new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z").toISOString();
 
 // The facts for one case, from the database. The core keeps only what the agent may see.
-function fromDatabase(id: string | null): CaseData {
+// `runId` is the run asking: it is still "running" while it reads, so the overview leaves it out (the 6 Dec morning
+// summary flagged itself as a possibly stalled run).
+function fromDatabase(id: string | null, runId?: number): CaseData {
   const db = adminClient();
   return {
     async request() {
@@ -77,7 +79,9 @@ function fromDatabase(id: string | null): CaseData {
       const day = 86400_000;
       const list = (rows ?? []).map((r) => ({ ...r, days_in_state: Math.floor((Date.now() - Date.parse(r.updated_at)) / day) }));
       const since = new Date(Date.now() - day).toISOString();
-      const { data: runs } = await db.from("agent_runs").select("job, status, error, request_id, started_at").gte("started_at", since).neq("status", "ok");
+      let q = db.from("agent_runs").select("job, status, error, request_id, started_at").gte("started_at", since).neq("status", "ok");
+      if (runId != null) q = q.neq("id", runId);
+      const { data: runs } = await q;
       const { count: openNotes } = await db.from("creator_sample_notes").select("id", { count: "exact", head: true }).eq("status", "open");
       return { requests: list, agent_problems_last_24h: runs ?? [], open_notes: openNotes ?? 0 };
     },
@@ -122,7 +126,7 @@ export async function runAgent(job: Job, requestId: string | null, opts: { trigg
       client: claude(),
       job,
       requestId,
-      data: fromDatabase(requestId),
+      data: fromDatabase(requestId, run.id),
       extra: opts.extra,
       costOf: (m, u) => usd({ model: m, input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 }, prices),
       capUsd: s.run_cap_usd,
