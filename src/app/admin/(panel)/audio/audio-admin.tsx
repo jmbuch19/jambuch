@@ -76,7 +76,9 @@ export default function AudioAdmin({
   lexicon: initialLexicon,
   voices,
   error,
+  scoped = false,
 }: {
+  scoped?: boolean; // one book's Listening tab: the site-wide switch and pronunciation list stay on /admin/audio
   books: AudioBook[];
   azureReady: boolean;
   azureForReaders: boolean;
@@ -346,6 +348,13 @@ export default function AudioAdmin({
 
   return (
     <>
+      {scoped ? (
+        <p className={a.intro}>
+          Azure voices for readers: <strong>{azureOn ? "On" : "Off"}</strong>. That switch and the pronunciation fixes are on{" "}
+          <Link href="/admin/audio">Listening for all books</Link>.
+        </p>
+      ) : (
+      <>
       <h1 className={a.title}>Listening</h1>
       <p className={a.intro}>
         Chapters read aloud by Azure’s Gujarati voices. Choose a voice for each book, and for any chapter that should
@@ -373,6 +382,8 @@ export default function AudioAdmin({
           {azureOn ? "Turn off for readers" : "Turn on for readers"}
         </button>
       </div>
+      </>
+      )}
       {error && <p className={a.error}>{error}</p>}
       {note && <p className={a.error}>{note}</p>}
       {!azureReady && (
@@ -437,7 +448,7 @@ export default function AudioAdmin({
       {books.map((b) => (
         <section key={b.id} className={s.book}>
           <div className={s.bookHead}>
-            <h2 className="gu">{b.title}</h2>
+            {!scoped && <h2 className="gu">{b.title}</h2>}
             <label className={s.voiceSelect}>
               Voice for this book
               <select value={b.voice} onChange={(e) => setBookVoice(b.id, e.target.value as VoiceKey)} disabled={running}>
@@ -580,6 +591,7 @@ export default function AudioAdmin({
         </section>
       ))}
 
+      {!scoped && (
       <section className={s.book}>
         <h2>Pronunciation fixes</h2>
         <p className={a.intro}>
@@ -605,6 +617,7 @@ export default function AudioAdmin({
           {lexiconNote && <span className={a.mutedSmall}>{lexiconNote}</span>}
         </div>
       </section>
+      )}
     </>
   );
 }

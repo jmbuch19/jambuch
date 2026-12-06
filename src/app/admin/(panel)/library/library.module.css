@@ -294,3 +294,29 @@ a.sig:hover {
   color: var(--muted);
   text-align: center;
 }
+
+/* ------------------------------------------------------------ book tabs (phase 3) */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 18px;
+}
+.tab {
+  padding: 9px 14px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 14px;
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tabOn {
+  composes: tab;
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}

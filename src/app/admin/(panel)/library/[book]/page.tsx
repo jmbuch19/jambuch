@@ -4,8 +4,8 @@ import { requireAdmin } from "@/lib/admin";
 import { audioNeedsWork, loadAdminBook, type AdminChapter } from "@/lib/admin-library";
 import { sectionType } from "@/lib/book-sections";
 import { nextChapterNumber } from "@/lib/chapter-numbers";
-import { guNumber } from "@/lib/library";
 import ProgressBar from "../progress-bar";
+import BookHead from "./book-head";
 import ChapterRows from "./chapter-rows";
 import a from "../../../admin.module.css";
 import l from "../library.module.css";
@@ -53,49 +53,7 @@ export default async function BookPage({
 
   return (
     <>
-      <p className={a.crumb}>
-        <Link href="/admin/library">← Chapters, book by book</Link>
-      </p>
-      <div className={l.head}>
-        {b.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={b.coverUrl} alt="" className={l.cover} />
-        ) : (
-          <span className={l.coverBlank}>no cover</span>
-        )}
-        <div>
-          <h1 className={`gu ${l.headTitle}`}>{b.titleGu ?? b.title}</h1>
-          <p className={l.headSub}>
-            {b.titleGu ? `${b.title} · ` : ""}
-            {b.readable ? "Readers can open it" : "Not open to readers yet (rights)"}
-            {!b.published && " · the book is hidden from the site"}
-          </p>
-          <div className={l.headLinks}>
-            <Link href={`/admin/works/${b.id}`}>Book details</Link>
-            <Link href="/admin/audio">Listening</Link>
-            {b.hasFeed && <Link href="/admin/podcast">Podcast</Link>}
-            {b.spotifyUrl && (
-              <a href={b.spotifyUrl} target="_blank" rel="noopener noreferrer">
-                Spotify ↗
-              </a>
-            )}
-            {b.youtubeUrl && (
-              <a href={b.youtubeUrl} target="_blank" rel="noopener noreferrer">
-                YouTube ↗
-              </a>
-            )}
-            {!b.spotifyUrl && !b.youtubeUrl && <Link href={`/admin/works/${b.id}`}>Add Spotify / YouTube links</Link>}
-            {b.slug && b.published && (
-              <a href={`/library/${b.slug}`} target="_blank" rel="noopener noreferrer">
-                See it on the site ↗
-              </a>
-            )}
-          </div>
-        </div>
-        <Link href={`/admin/chapters/new?work=${b.id}`} className={`${a.primary} ${l.headAction}`}>
-          + Add chapter {guNumber(next)}
-        </Link>
-      </div>
+      <BookHead book={b} next={next} active="chapters" />
 
       <ProgressBar book={b} />
       <div className={l.barNote}>
