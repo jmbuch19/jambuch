@@ -716,3 +716,98 @@
   line-height: 20px;
   text-align: center;
 }
+
+/* ------------------------------------------------------------ chapter editor (admin plan phase 5) */
+.formWide {
+  max-width: 1280px;
+}
+.formWide > :not(.bodyField):not(.saveBar) {
+  max-width: 680px;
+}
+.bodyEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bodyBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.bodyWarn {
+  color: #8a4a10;
+  font-weight: 600;
+}
+.bodyToggle {
+  margin-left: auto;
+  display: none;
+  gap: 4px;
+}
+.bodyToggle button {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.bodyPanes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.bodyText {
+  min-height: 60vh;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  line-height: 1.7;
+  background: var(--input-bg);
+  color: var(--ink);
+  resize: vertical;
+}
+.bodyPreview {
+  max-height: 80vh;
+  overflow: auto;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 400;
+  --reader-size: 18px;
+}
+@media (max-width: 1100px) {
+  .bodyToggle {
+    display: inline-flex;
+  }
+  .bodyPanes {
+    grid-template-columns: 1fr;
+  }
+  .bodyPanes[data-view="write"] .bodyPreview,
+  .bodyPanes[data-view="preview"] .bodyText {
+    display: none;
+  }
+}
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  align-items: center;
+  padding: 12px 0;
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+}
+.dirtyNote {
+  font-size: 13px;
+  color: #8a4a10;
+  font-weight: 600;
+}
+.chapterSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14px;
+  align-items: center;
+}

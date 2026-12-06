@@ -5,10 +5,17 @@ import { formatCell, hasPublished, tableConfig } from "@/lib/admin-tables";
 import { saveRow } from "../../../actions";
 import { nextChapterNumber } from "@/lib/chapter-numbers";
 import ChapterNumberCheck, { type ChapterSlot } from "./chapter-number-check";
+import { productionHash } from "@/lib/audio";
+import { bookOrder, entryLabel, entryPath } from "@/lib/book-sections";
+import { guNumber } from "@/lib/library";
+import ChapterBody, { type ChapterAudio } from "./chapter-body";
 import CheckedTextarea from "./checked-textarea";
+import FormGuard from "./form-guard";
 import ImageField from "./image-field";
 import ItemActions from "./item-actions";
 import a from "../../../admin.module.css";
+
+type Neighbour = { id: string; number: number | null; section: string | null; title: string };
 
 export default async function EditRow({
   params,
@@ -83,19 +90,81 @@ export default async function EditRow({
     }
   }
 
-  // A chapter's way back is its own book in the Library.
+  // A chapter's way back is its own book in the Library, with the chapters before and after it, the reader's page,
+  // and its audio play's state for the text guard (docs/admin-ui-plan.md phase 5).
   let back = { href: `/admin/${table}`, label: cfg.label };
+  let near: { prev: Neighbour | null; next: Neighbour | null; here: string; view: string | null } | null = null;
+  let audio: ChapterAudio = null;
   if (table === "chapters" && row.work_id) {
-    const { data: w } = await db.from("works").select("id, slug, title, title_gu").eq("id", row.work_id as string).maybeSingle();
+    const { data: w } = await db
+      .from("works")
+      .select("id, slug, title, title_gu, readable, published")
+      .eq("id", row.work_id as string)
+      .maybeSingle();
     if (w) back = { href: `/admin/library/${encodeURIComponent(w.slug || w.id)}`, label: w.title_gu || w.title };
+    if (w && !isNew) {
+      const [{ data: sibs }, { data: play }] = await Promise.all([
+        db.from("chapters").select("id, number, section, title").eq("work_id", w.id).is("deleted_at", null),
+        db.from("chapter_audio").select("text_hash, duration_ms, paused").eq("chapter_id", id).eq("voice", "play").maybeSingle(),
+      ]);
+      const order = bookOrder((sibs ?? []) as Neighbour[]);
+      const i = order.findIndex((c) => c.id === id);
+      const self = order[i];
+      near = {
+        prev: i > 0 ? order[i - 1] : null,
+        next: i >= 0 && i < order.length - 1 ? order[i + 1] : null,
+        here: self ? (self.section ? entryLabel(self) : guNumber(self.number ?? 0)) : "",
+        view:
+          w.slug && w.readable && w.published && row.published === true && row.status === "ready" && self
+            ? entryPath(w.slug, self)
+            : null,
+      };
+      if (play) {
+        audio = {
+          state: play.paused ? "paused" : play.text_hash === productionHash((row.body as string | null) ?? null) ? "current" : "outdated",
+          minutes: play.duration_ms ? Math.max(1, Math.round(Number(play.duration_ms) / 60000)) : null,
+        };
+      }
+    }
   }
+  const step = (c: Neighbour) => `${c.section ? entryLabel(c) : guNumber(c.number ?? 0)} ${c.title}`;
 
   return (
     <>
       <p className={a.crumb}>
-        <Link href={back.href}>← {back.label}</Link>
+        {table === "chapters" ? (
+          <>
+            <Link href="/admin/library">Chapters</Link> › <Link href={back.href}>{back.label}</Link>
+            {near?.here && <> › <span className="gu">{near.here}</span></>}
+          </>
+        ) : (
+          <Link href={back.href}>← {back.label}</Link>
+        )}
       </p>
-      <h1 className={a.title}>{isNew ? "Add new" : "Edit"}</h1>
+      <div className={a.titleRow}>
+        <h1 className={a.title}>{isNew ? "Add new" : "Edit"}</h1>
+        {near && (
+          <nav className={a.chapterSteps} aria-label="Other chapters">
+            {near.prev ? (
+              <Link href={`/admin/chapters/${near.prev.id}`} className="gu" title={near.prev.title}>
+                ← {step(near.prev)}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {near.view && (
+              <a href={near.view} target="_blank" rel="noopener noreferrer">
+                View on site ↗
+              </a>
+            )}
+            {near.next && (
+              <Link href={`/admin/chapters/${near.next.id}`} className="gu" title={near.next.title}>
+                {step(near.next)} →
+              </Link>
+            )}
+          </nav>
+        )}
+      </div>
       {trashed && (
         <p className={a.warn}>
           This item is in the Trash, so visitors can’t see it. <Link href="/admin/trash">Restore it from the Trash</Link>{" "}
@@ -108,7 +177,7 @@ export default async function EditRow({
         </p>
       )}
 
-      <form action={saveRow.bind(null, table, id)} className={a.form}>
+      <form action={saveRow.bind(null, table, id)} className={table === "chapters" ? `${a.form} ${a.formWide}` : a.form}>
         {fields.map((f) => {
           const value = row[f.name];
           // Fields fixed once saved (like a chapter's part of the book) show as text when editing.
@@ -139,6 +208,16 @@ export default async function EditRow({
                   {f.hint && <small>{f.hint}</small>}
                 </span>
               </label>
+            );
+          }
+          // The chapter text: writing and the reader's view side by side. A div, not a label: it holds buttons.
+          if (table === "chapters" && f.name === "body") {
+            return (
+              <div key={f.name} className={`${a.field} ${a.bodyField}`}>
+                <span>{f.label}</span>
+                <ChapterBody name={f.name} defaultValue={String(value ?? "")} rows={f.rows ?? 20} audio={audio} />
+                {f.hint && <small>{f.hint}</small>}
+              </div>
             );
           }
           if (f.type === "image") {
@@ -189,13 +268,14 @@ export default async function EditRow({
             </label>
           );
         })}
-        <div className={a.actions}>
+        <div className={`${a.actions} ${a.saveBar}`}>
           <button type="submit" className={a.primary}>
             Save
           </button>
           <Link href={back.href} className={a.secondary}>
             Cancel
           </Link>
+          <FormGuard />
         </div>
       </form>
 
