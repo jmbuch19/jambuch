@@ -142,13 +142,17 @@ System** (trash, delete log). Groups fold; a badge shows only where something wa
 Rough size: phase 1 about a day's work; 2 and 3 half a day each; 4 a day; 5 a day; 6 half a day. Each one: type check,
 lint, a look on the phone, and Jaydeep's OK before it goes live.
 
-**Ideas above that were not built** (could come later; checked against the code on 7 Dec):
+**Follow-ups (7 Dec), from the ideas above that the six phases left out:**
 
-- Today has no check for a Spotify episode missing from the site, or a site Part with no episode (there is no data
-  that links one episode to one Part yet).
-- Today flags a missing cover, but not a missing description or planned total.
-- Trash appears on Today only as a count; nothing about items older than 30 days.
-- The chapter editor has previous/next links but no breadcrumbs (Library › book › chapter).
+- ✅ Today asks for a published book's **description** when it is empty, and for its **planned total** when a readable
+  book has chapters but no total (without it there is no progress bar).
+- ✅ Today warns when Trash items are **deleted for good within 3 days**. The daily job already empties the Trash
+  after 30 days, so nothing older than 30 days can pile up.
+- Already there: the chapter editor's breadcrumbs (Chapters › book › chapter) came with phase 5.
+- Not built: a Spotify episode missing from the site, or a site Part with no episode. Nothing in the data links one
+  Spotify episode to one Part yet (Three Men's episodes are uploaded to Spotify by hand). It needs either an episode
+  link on each chapter (one migration, typed in by hand) or reading the show from Spotify's API (free, but needs a
+  Spotify developer key). Waiting for Jaydeep's choice.
 
 ## Questions for Jaydeep (asked 6 Dec, before any building)
 

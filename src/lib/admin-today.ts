@@ -1,12 +1,17 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLibrary, type BookSummary } from "@/lib/admin-library";
+import { TABLES } from "@/lib/admin-tables";
+import { TRASH_MS } from "@/lib/trash";
 import { WAITING_ON_ME } from "@/lib/invites";
 
 // The admin's Today page (docs/admin-ui-plan.md phase 4, 6 Dec 2026): what needs Jaydeep, each with one button,
 // most pressing first. Counts that need nothing done are not listed.
 
 export type TodayItem = { tone: "urgent" | "todo"; text: string; href: string; action: string };
+
+const DAY = 24 * 60 * 60 * 1000;
+const WARN_DAYS = 3; // how long before the Trash's 30 days run out Today mentions it
 
 const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
 
@@ -22,7 +27,23 @@ export async function loadBadges(db: SupabaseClient) {
 export type Badges = Awaited<ReturnType<typeof loadBadges>>;
 
 export async function loadToday(db: SupabaseClient): Promise<{ items: TodayItem[]; books: BookSummary[]; badges: Badges }> {
-  const [library, badges] = await Promise.all([loadLibrary(db), loadBadges(db)]);
+  // Items the daily job will delete for good within WARN_DAYS: their 30 days in the Trash are nearly over.
+  const now = Date.now();
+  const soon = new Date(now - TRASH_MS + WARN_DAYS * DAY).toISOString();
+  const [library, badges, details, leaving] = await Promise.all([
+    loadLibrary(db),
+    loadBadges(db),
+    db.from("works").select("id, description").is("deleted_at", null),
+    Promise.all(
+      TABLES.filter((t) => t.canDelete).map((t) =>
+        count(db.from(t.table).select("*", { count: "exact", head: true }).not("deleted_at", "is", null).lt("deleted_at", soon)),
+      ),
+    ),
+  ]);
+  const described = new Set(
+    ((details.data ?? []) as { id: string; description: string | null }[]).filter((w) => w.description?.trim()).map((w) => w.id),
+  );
+  const leavingTrash = leaving.reduce((sum, k) => sum + k, 0);
   const books = library.map((x) => x.book);
   const items: TodayItem[] = [];
   const name = (b: BookSummary) => b.titleGu ?? b.title;
@@ -43,7 +64,20 @@ export async function loadToday(db: SupabaseClient): Promise<{ items: TodayItem[
       items.push({ tone: "todo", text: `${name(b)}: ${n(missing, "ready chapter has", "ready chapters have")} no audio play yet`, href: page(b, "audio"), action: "See" });
     if (b.published && !b.coverUrl)
       items.push({ tone: "todo", text: `${name(b)}: needs a cover`, href: `/admin/works/${b.id}`, action: "Add" });
+    // Checked only when the details query worked, so a failed query never claims every description is missing.
+    if (b.published && !details.error && !described.has(b.id))
+      items.push({ tone: "todo", text: `${name(b)}: needs a description`, href: `/admin/works/${b.id}`, action: "Add" });
+    // A book with chapters but no planned total shows no progress bar (readers can't see how far along it is).
+    if (b.published && b.readable && b.totalPlanned == null && b.total > 0)
+      items.push({ tone: "todo", text: `${name(b)}: how many chapters or parts in all? (no progress bar until it is set)`, href: `/admin/works/${b.id}`, action: "Set" });
   }
+  if (leavingTrash)
+    items.push({
+      tone: "todo",
+      text: `Trash: ${n(leavingTrash, "item is", "items are")} deleted for good within ${WARN_DAYS} days`,
+      href: "/admin/trash",
+      action: "Look",
+    });
   if (badges.ideas) items.push({ tone: "todo", text: `${n(badges.ideas, "new idea", "new ideas")} in the inbox`, href: "/admin/ideas", action: "Read" });
   return { items, books, badges };
 }
