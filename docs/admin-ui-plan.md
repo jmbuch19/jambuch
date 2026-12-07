@@ -1,9 +1,10 @@
-# Admin redesign plan: one home per book (6 Dec 2026, draft for Jaydeep)
+# Admin redesign plan: one home per book (planned 6 Dec 2026, all built by 7 Dec)
 
 Jaydeep, 6 Dec 2026: "Currently 'Chapter' tab works as a big list and not project wise. Check in details. Think like a
 best UI/UX designer and suggest changes … which pleases us to take action on admin."
 
-Nothing here is built yet. Each phase ships on its own, behind Jaydeep's OK to push.
+**Status (7 Dec 2026): all six phases are built and live** (phases 1–5 on 6 Dec, phase 6 on 7 Dec). Each shipped on
+its own, behind Jaydeep's OK to push. Where the build differs from this plan, the phase list at the end says so.
 
 ## What the admin is today (read from the code)
 
@@ -120,21 +121,37 @@ System** (trash, delete log). Groups fold; a badge shows only where something wa
 
 ## Phases (each one useful on its own)
 
-1. **Book pages for chapters** (the ask): `/admin/library` with the book cards, and `/admin/library/[slug]` with the
+1. ✅ **Book pages for chapters** (the ask): `/admin/library` with the book cards, and `/admin/library/[slug]` with the
    Chapters tab, progress bar, status chips, filters and "+ Add chapter". The old Chapters link opens the library.
-   No database change.
-2. **Links as data**: `works.spotify_url`, `works.youtube_url` (one migration, OK first), shown in Book details and
-   used by the site; `OTHER_SHOWS` removed.
-3. **The book's Listening and Podcast tabs**, scoped from today's pages.
-4. **Today** dashboard and the grouped menu.
-5. **The editor**: preview, paragraph guard, save bar, previous/next.
-6. **Ctrl+K search**.
+   No database change. *Done 6 Dec (5235784, ceb0cd4).* After Jaydeep's look: the menu says **Chapters** again
+   (the name "Library" already belongs to the 1,000-book list); no audio warnings for books with no audio plays; no
+   full progress bar when a book has no planned total.
+2. ✅ **Links as data**: `works.spotify_url`, `works.youtube_url` (one migration, OK first), shown in Book details and
+   used by the site; `OTHER_SHOWS` removed. *Done 6 Dec (ce4bb1a); migration `20261212000000_work_links.sql` is
+   applied live.*
+3. ✅ **The book's Listening and Podcast tabs**, scoped from today's pages. *Done 6 Dec (06383ca).* The tabs are
+   Chapters · Listening · Podcast (the Ramayana only, the one book with a feed) · Book details. The site-wide Azure
+   switch and the pronunciation fixes stay on `/admin/audio`.
+4. ✅ **Today** dashboard and the grouped menu. *Done 6 Dec (b9c74fd).*
+5. ✅ **The editor**: preview, paragraph guard, save bar, previous/next. *Done 6 Dec (b69e0f5).*
+6. ✅ **Ctrl+K search**. *Done 7 Dec (fa7f0d8).* Ctrl+K (⌘K on a Mac), or the Search box at the top of the menu, finds
+   the menu's pages, books, chapters (by number, "65" or "૬૫", or by title) and rows of every other table. Courtyard
+   results open the Courtyard page, which has no page per entry. Search asks before leaving unsaved chapter text.
+   Code: `src/lib/admin-search.ts`, `src/app/admin/(panel)/command-search.tsx`.
 
 Rough size: phase 1 about a day's work; 2 and 3 half a day each; 4 a day; 5 a day; 6 half a day. Each one: type check,
 lint, a look on the phone, and Jaydeep's OK before it goes live.
 
-## Questions for Jaydeep
+**Ideas above that were not built** (could come later; checked against the code on 7 Dec):
 
-1. Start with phase 1 (book pages for chapters)?
+- Today has no check for a Spotify episode missing from the site, or a site Part with no episode (there is no data
+  that links one episode to one Part yet).
+- Today flags a missing cover, but not a missing description or planned total.
+- Trash appears on Today only as a count; nothing about items older than 30 days.
+- The chapter editor has previous/next links but no breadcrumbs (Library › book › chapter).
+
+## Questions for Jaydeep (asked 6 Dec, before any building)
+
+1. Start with phase 1 (book pages for chapters)? *Yes: built first, and all six followed.*
 2. Which PC builds it: home or office? (The office PC is building the studio agent in the same code.)
 3. Anything in the admin that annoys you today that isn't listed here?
