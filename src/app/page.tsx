@@ -328,7 +328,12 @@ function buildSections(c: HomeContent, t: (key: string) => string): (Section | n
                       ) : (
                         <p className={s.workTitle}>{w.title}</p>
                       )}
-                      <p className={s.workDesc}>{inline(w.description)}</p>
+                      <p
+                        className={/[\u0A80-\u0AFF]/.test(w.description ?? "") ? `gu ${s.workDesc}` : s.workDesc}
+                        lang={/[\u0A80-\u0AFF]/.test(w.description ?? "") ? "gu" : undefined}
+                      >
+                        {inline(w.description)}
+                      </p>
                       {showLink ? (
                         <a {...linkProps(href)} className={s.workLink}>
                           {w.link_label || "Read"} →

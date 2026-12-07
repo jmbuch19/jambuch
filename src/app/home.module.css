@@ -478,10 +478,16 @@
 .workTitle:global(.gu) {
   font-family: var(--font-gujarati);
 }
+/* Long descriptions are cut to six lines on the card; the full text is on the book page. */
 .workDesc {
   margin: 0;
   font-size: 14px;
   color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
 }
 .workStatus {
   margin-top: auto;
