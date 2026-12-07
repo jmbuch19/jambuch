@@ -38,7 +38,7 @@ export default function FormGuard() {
   }, [dirty]);
 
   return (
-    <span ref={mark} className={a.dirtyNote} aria-live="polite">
+    <span ref={mark} className={a.dirtyNote} aria-live="polite" data-unsaved={dirty ? "true" : undefined}>
       {dirty ? "Unsaved changes" : ""}
     </span>
   );

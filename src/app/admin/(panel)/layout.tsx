@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { TABLES } from "@/lib/admin-tables";
 import { loadBadges } from "@/lib/admin-today";
 import AdminNav, { type NavGroup } from "./admin-nav";
+import CommandSearch from "./command-search";
 import LogoMark from "../../logo-mark";
 import { signOut } from "../login/actions";
 import a from "../admin.module.css";
@@ -58,6 +59,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             jambuch<span>.</span> admin
           </span>
         </Link>
+        <CommandSearch groups={groups} />
         <AdminNav groups={groups} />
         <div className={a.sideFoot}>
           <a href="/" target="_blank" rel="noopener noreferrer">
