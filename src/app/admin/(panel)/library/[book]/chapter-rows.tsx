@@ -25,11 +25,13 @@ const AUDIO: Record<AdminChapter["audio"], { dot: string; text: string }> = {
 export default function ChapterRows({
   rows,
   hasFeed,
+  spotifyByHand,
   producing,
   readable,
 }: {
   rows: AdminChapter[];
   hasFeed: boolean;
+  spotifyByHand: boolean; // the book's Spotify episodes are uploaded by hand: each chapter keeps its episode link
   producing: boolean; // the book has audio plays, so a ready chapter without one is a gap
   readable: boolean;
 }) {
@@ -92,6 +94,26 @@ export default function ChapterRows({
                     <Link href="/admin/podcast" className={l.sig}>
                       <i className={`${l.dot} ${c.episode ? l.ok : l.off}`} />
                       {c.episode ? "podcast episode" : "not in the podcast"}
+                    </Link>
+                  )}
+                  {spotifyByHand && (c.spotifyEpisode || c.status === "ready") && (
+                    <Link href={edit} className={l.sig} title="Its Spotify episode link, in the chapter’s details">
+                      <i
+                        className={`${l.dot} ${
+                          c.spotifyEpisode
+                            ? c.status === "ready" && c.published && c.paragraphs > 0
+                              ? l.ok
+                              : l.warn
+                            : c.published && c.paragraphs > 0
+                              ? l.warn
+                              : l.off
+                        }`}
+                      />
+                      {c.spotifyEpisode
+                        ? c.status === "ready" && c.published && c.paragraphs > 0
+                          ? "on Spotify"
+                          : "on Spotify, not on the site"
+                        : "no Spotify episode link"}
                     </Link>
                   )}
                 </div>

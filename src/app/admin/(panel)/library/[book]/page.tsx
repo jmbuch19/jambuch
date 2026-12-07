@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { audioNeedsWork, loadAdminBook, type AdminChapter } from "@/lib/admin-library";
+import { audioNeedsWork, loadAdminBook, type AdminChapter, byHandSpotify, onSite } from "@/lib/admin-library";
 import { sectionType } from "@/lib/book-sections";
 import { nextChapterNumber } from "@/lib/chapter-numbers";
 import ProgressBar from "../progress-bar";
@@ -35,7 +35,15 @@ export default async function BookPage({
   if (!found) notFound();
   const { book: b, chapters } = found;
 
-  const filters = [...FILTERS, { key: "audio", label: "Audio to do", test: (c: AdminChapter) => audioNeedsWork(c, b.producing) }];
+  const filters = [
+    ...FILTERS,
+    { key: "audio", label: "Audio to do", test: (c: AdminChapter) => audioNeedsWork(c, b.producing) },
+    // A book whose Spotify episodes are uploaded by hand: a chapter on the site with no episode link, or an episode
+    // link on a chapter that isn't on the site yet.
+    ...(byHandSpotify(b)
+      ? [{ key: "spotify", label: "Spotify to do", test: (c: AdminChapter) => onSite(c) !== !!c.spotifyEpisode }]
+      : []),
+  ];
   const filter = filters.find((f) => f.key === show) ?? filters[0];
   const needle = q?.trim().toLowerCase();
   const shown = chapters.filter(
@@ -95,7 +103,13 @@ export default async function BookPage({
       {groups.map((g) => (
         <section key={g.key}>
           {(groups.length > 1 || g.key !== "chapters") && <h2 className={l.group}>{g.title}</h2>}
-          <ChapterRows rows={g.rows} hasFeed={b.hasFeed} producing={b.producing} readable={b.readable && b.published} />
+          <ChapterRows
+            rows={g.rows}
+            hasFeed={b.hasFeed}
+            spotifyByHand={byHandSpotify(b)}
+            producing={b.producing}
+            readable={b.readable && b.published}
+          />
         </section>
       ))}
       {groups.length === 0 && (

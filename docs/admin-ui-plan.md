@@ -149,10 +149,12 @@ lint, a look on the phone, and Jaydeep's OK before it goes live.
 - ✅ Today warns when Trash items are **deleted for good within 3 days**. The daily job already empties the Trash
   after 30 days, so nothing older than 30 days can pile up.
 - Already there: the chapter editor's breadcrumbs (Chapters › book › chapter) came with phase 5.
-- Not built: a Spotify episode missing from the site, or a site Part with no episode. Nothing in the data links one
-  Spotify episode to one Part yet (Three Men's episodes are uploaded to Spotify by hand). It needs either an episode
-  link on each chapter (one migration, typed in by hand) or reading the show from Spotify's API (free, but needs a
-  Spotify developer key). Waiting for Jaydeep's choice.
+- ✅ Spotify episodes against the site (Jaydeep chose option 1, 7 Dec): each chapter has a **Spotify episode link**
+  field (`chapters.spotify_episode_url`, migration `20261213000000`, applied live), typed in by hand when a Part is
+  uploaded. For books with a Spotify show and no podcast feed (Three Men; the Ramayana's episodes come from its
+  feed), Today lists an episode link on a chapter readers can't see yet ("on Spotify but not on the site") and a
+  chapter on the site with no link. The book's page has a **Spotify to do** filter and a Spotify chip on each row. To
+  record a Part that is on Spotify before it is on the site, add its chapter (on the desk or hidden) with the link.
 
 ## Questions for Jaydeep (asked 6 Dec, before any building)
 

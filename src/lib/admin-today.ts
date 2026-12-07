@@ -62,6 +62,10 @@ export async function loadToday(db: SupabaseClient): Promise<{ items: TodayItem[
     const missing = b.audioNeedsWork - b.audioOutdated;
     if (missing > 0)
       items.push({ tone: "todo", text: `${name(b)}: ${n(missing, "ready chapter has", "ready chapters have")} no audio play yet`, href: page(b, "audio"), action: "See" });
+    if (b.spotifyNotOnSite)
+      items.push({ tone: "todo", text: `${name(b)}: ${n(b.spotifyNotOnSite, "episode is", "episodes are")} on Spotify but not on the site`, href: page(b, "spotify"), action: "See" });
+    if (b.spotifyMissing)
+      items.push({ tone: "todo", text: `${name(b)}: ${n(b.spotifyMissing, "chapter on the site has", "chapters on the site have")} no Spotify episode link`, href: page(b, "spotify"), action: "See" });
     if (b.published && !b.coverUrl)
       items.push({ tone: "todo", text: `${name(b)}: needs a cover`, href: `/admin/works/${b.id}`, action: "Add" });
     // Checked only when the details query worked, so a failed query never claims every description is missing.

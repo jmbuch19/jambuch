@@ -238,6 +238,12 @@ export const TABLES: TableConfig[] = [
       { name: "opening_caption", label: "Picture caption", type: "text", hint: "Optional, e.g. પુત્રકામેષ્ટિ યજ્ઞ" },
       { name: "translator_note", label: "Translator’s note", type: "textarea", checkText: true },
       { name: "audio_url", label: "Read-aloud audio URL", type: "url" },
+      {
+        name: "spotify_episode_url",
+        label: "Spotify episode link",
+        type: "url",
+        hint: "For a book whose Spotify episodes are uploaded by hand (Three Men): paste this chapter’s or Part’s episode link once it is on Spotify. Leave empty for the Ramayana, whose episodes come from the podcast feed.",
+      },
       published,
     ],
     list: ["number", "title", "section", "work_id", "status", "published"],

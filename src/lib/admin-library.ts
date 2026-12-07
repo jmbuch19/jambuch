@@ -23,6 +23,7 @@ export type AdminChapter = {
   audio: AudioState;
   audioMinutes: number | null;
   episode: boolean | null; // in the podcast feed; null when the book has no feed
+  spotifyEpisode: string | null; // its Spotify episode link, typed in by hand (books without a feed)
   readerPath: string;
   updatedAt: string | null;
 };
@@ -51,6 +52,10 @@ export type BookSummary = AdminBook & {
   audioNeedsWork: number; // outdated, or ready text without an audio play
   audioOutdated: number; // an audio play whose text has changed since
   readyNoText: number; // marked ready, but the text is empty
+  // Books whose Spotify show is uploaded by hand (a show link, no feed): a ready chapter readers can see with no
+  // episode link yet, and an episode link on a chapter readers can't see yet.
+  spotifyMissing: number;
+  spotifyNotOnSite: number;
   sections: number;
 };
 
@@ -92,7 +97,7 @@ async function chaptersFor(db: SupabaseClient, books: AdminBook[]) {
   if (!ids.length) return new Map<string, AdminChapter[]>();
   const { data: rows, error } = await db
     .from("chapters")
-    .select("id, work_id, number, section, title, title_original, status, expected, published, body, updated_at")
+    .select("id, work_id, number, section, title, title_original, status, expected, published, body, updated_at, spotify_episode_url")
     .in("work_id", ids)
     .is("deleted_at", null);
   if (error) throw new Error(error.message);
@@ -136,6 +141,7 @@ async function chaptersFor(db: SupabaseClient, books: AdminBook[]) {
           audioMinutes: play?.duration_ms ? Math.max(1, Math.round(Number(play.duration_ms) / 60000)) : null,
           // The feed builds an episode for every chapter with an audio play unless it was taken out.
           episode: book.hasFeed ? (episodes.get(c.id) ?? !!play) && !!play : null,
+          spotifyEpisode: ((c.spotify_episode_url as string | null) ?? "").trim() || null,
           readerPath: b.slug ? entryPath(b.slug, c) : "",
           updatedAt: (c.updated_at as string | null) ?? null,
         };
@@ -159,9 +165,16 @@ export function summarise(book: AdminBook, chapters: AdminChapter[]): BookSummar
     audioNeedsWork: chapters.filter((c) => audioNeedsWork(c, producing)).length,
     audioOutdated: chapters.filter((c) => c.audio === "outdated").length,
     readyNoText: chapters.filter((c) => c.status === "ready" && c.paragraphs === 0).length,
+    spotifyMissing: byHandSpotify(book) ? numbered.filter((c) => onSite(c) && !c.spotifyEpisode).length : 0,
+    spotifyNotOnSite: byHandSpotify(book) ? chapters.filter((c) => c.spotifyEpisode && !onSite(c)).length : 0,
     sections: chapters.length - numbered.length,
   };
 }
+
+// A book with its own Spotify show and no podcast feed: its episodes are uploaded by hand, one per chapter or Part.
+export const byHandSpotify = (b: AdminBook) => !!b.spotifyUrl && !b.hasFeed;
+// What readers can see: ready, published, with text.
+export const onSite = (c: AdminChapter) => c.status === "ready" && c.published && c.paragraphs > 0;
 
 // A chapter whose audio play no longer matches its text, or (in a book being made as audio) a ready chapter with
 // text and no play yet. A book with no audio plays at all is not nagged about audio.
