@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { agentSettings } from "@/lib/creators/agent";
 import { briefVersion, type Job } from "@/lib/creators/agent-core";
-import { markSuggestion, replayWaiting } from "./actions";
+import { replayWaiting } from "./actions";
+import MarkForm from "./mark-form";
 import a from "../../../admin.module.css";
 
 // The studio agent in shadow mode (docs/agent-studio-design.md): what it would have done, beside what happened.
@@ -165,22 +166,7 @@ export default async function DeskAgentPage() {
               </details>
             )}
             {r.job !== "morning" && (
-              <form action={markSuggestion} className={a.actions}>
-                <input type="hidden" name="id" value={r.id} />
-                <input type="hidden" name="request_id" value={r.request_id ?? ""} />
-                <input name="note" placeholder="Note (optional): what you did instead" defaultValue={r.mark_note ?? ""} maxLength={500} style={{ minWidth: 280 }} />
-                <button type="submit" name="mark" value="right" className={r.mark === "right" ? a.primary : a.secondary}>
-                  ✓ right
-                </button>
-                <button type="submit" name="mark" value="wrong" className={r.mark === "wrong" ? a.dangerButton : a.secondary}>
-                  ✗ wrong
-                </button>
-                {r.mark && (
-                  <button type="submit" name="mark" value="clear" className={a.linkButton}>
-                    clear
-                  </button>
-                )}
-              </form>
+              <MarkForm id={r.id} requestId={r.request_id ?? ""} mark={r.mark} note={r.mark_note} />
             )}
           </div>
         );
