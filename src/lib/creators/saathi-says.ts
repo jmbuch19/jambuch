@@ -56,7 +56,7 @@ Your request stays saved: you can close this page and come back to ${START} late
 
 // ---------------------------------------------------------------- a person looks first
 
-export type HumanWhy = "unsure" | "permission" | "public_domain";
+export type HumanWhy = "unsure" | "permission" | "public_domain" | "children";
 
 export function waitingForPerson(lang: SaathiLang, why: HumanWhy, reason: string): string {
   const days = LIMITS.replyWorkingDays;
@@ -75,6 +75,11 @@ export function waitingForPerson(lang: SaathiLang, why: HumanWhy, reason: string
       en: "Thank you. You told us the original author died more than 60 years ago, and you took responsibility for it with your tick. Saathi found that your text closely follows a published work, so a person from our team checks this before we go further.",
       gu: "આભાર. તમે જણાવ્યું કે મૂળ લેખકના અવસાનને 60 વર્ષથી વધુ થયાં છે, અને ટિક કરીને તેની જવાબદારી લીધી છે. સાથીને જણાયું કે તમારું લખાણ એક પ્રકાશિત રચનાને નજીકથી અનુસરે છે, એટલે આગળ વધતાં પહેલાં અમારી ટીમની એક વ્યક્તિ આ ચેક કરશે.",
       hi: "धन्यवाद। आपने बताया कि मूल लेखक के निधन को 60 वर्ष से अधिक हो गए हैं, और टिक करके इसकी ज़िम्मेदारी ली है। साथी को लगा कि आपका लेख एक प्रकाशित रचना के बहुत करीब है, इसलिए आगे बढ़ने से पहले हमारी टीम का एक व्यक्ति इसे चेक करेगा।",
+    },
+    children: {
+      en: "Saathi has read your story again with your listeners in mind: children. Some scenes (such as fighting, death or fear) need a person from our team to decide with you how to tell them for young listeners, before we go further.",
+      gu: "સાથીએ તમારી વાર્તા તમારા શ્રોતાઓ, એટલે કે બાળકોને ધ્યાનમાં રાખીને ફરી વાંચી છે. કેટલાંક દૃશ્યો (જેમ કે લડાઈ, મૃત્યુ કે ડર) નાનાં શ્રોતાઓ માટે કેવી રીતે કહેવાં, તે આગળ વધતાં પહેલાં અમારી ટીમની એક વ્યક્તિ તમારી સાથે નક્કી કરશે.",
+      hi: "साथी ने आपकी कहानी आपके श्रोताओं, यानी बच्चों को ध्यान में रखकर दोबारा पढ़ी है। कुछ दृश्य (जैसे लड़ाई, मृत्यु या डर) छोटे श्रोताओं के लिए कैसे कहे जाएँ, यह आगे बढ़ने से पहले हमारी टीम का एक व्यक्ति आपके साथ तय करेगा।",
     },
   };
   const why_: L = { en: "Saathi’s note: {r}", gu: "સાથીની નોંધ: {r}", hi: "साथी का नोट: {r}" };
@@ -104,7 +109,7 @@ Your request stays saved. When we write to you, come back to ${START} and carry 
 तब तक जवाब न मिले तो: हमारे अभी भेजे ईमेल का रिप्लाई करें; वह सीधे हमारी टीम तक आता है।
 आपकी रिक्वेस्ट सेव रहती है। हमारा ईमेल आने पर ${START} पर लौटें और जहाँ रुके थे वहीं से आगे बढ़ें।`,
   };
-  return lines([open[why][lang], why === "unsure" && reason && fill(why_[lang], { r: reason }), ready[why]?.[lang], rest[lang]]);
+  return lines([open[why][lang], (why === "unsure" || why === "children") && reason && fill(why_[lang], { r: reason }), ready[why]?.[lang], rest[lang]]);
 }
 
 // ---------------------------------------------------------------- the story can't be made
@@ -148,6 +153,11 @@ export function personSaysContinue(lang: SaathiLang, why: string): { subject: st
       en: "A person from our team has checked your story and the written permission you declared: we can make it. You stay responsible for that permission, as you ticked.",
       gu: "અમારી ટીમની એક વ્યક્તિએ તમારી વાર્તા અને તમે જણાવેલી લેખિત પરવાનગી ચેક કરી છે: અમે તે બનાવી શકીએ છીએ. તમે ટિક કર્યું તેમ, એ પરવાનગીની જવાબદારી તમારી રહે છે.",
       hi: "हमारी टीम के एक व्यक्ति ने आपकी कहानी और आपकी बताई लिखित अनुमति चेक कर ली है: हम इसे बना सकते हैं। जैसा आपने टिक किया, उस अनुमति की ज़िम्मेदारी आपकी रहती है।",
+    },
+    child_audience: {
+      en: "A person from our team has read your story with young listeners in mind: we can make it for them. The hard scenes will be told gently, by what they mean rather than in detail, and you will see how in your plan before anything is charged.",
+      gu: "અમારી ટીમની એક વ્યક્તિએ નાનાં શ્રોતાઓને ધ્યાનમાં રાખીને તમારી વાર્તા વાંચી છે: અમે તે તેમના માટે બનાવી શકીએ છીએ. અઘરાં દૃશ્યો વિગતે નહીં, પણ તેના અર્થથી હળવાશથી કહેવાશે, અને કોઈ ચાર્જ લાગે તે પહેલાં તમે તમારા પ્લાનમાં તે જોઈ શકશો.",
+      hi: "हमारी टीम के एक व्यक्ति ने छोटे श्रोताओं को ध्यान में रखकर आपकी कहानी पढ़ ली है: हम इसे उनके लिए बना सकते हैं। कठिन दृश्य विस्तार से नहीं, उनके अर्थ से नरमी से कहे जाएँगे, और कोई चार्ज लगने से पहले आप अपने प्लान में यह देख सकेंगे।",
     },
     screening_public_domain: {
       en: "A person from our team has checked your story and that the original is in the public domain: we can make it. You stay responsible for that, as you ticked.",

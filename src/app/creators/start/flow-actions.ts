@@ -13,6 +13,7 @@ import {
   episodeTitles,
   saathiRead,
   screenStory,
+  childCheck,
   fixSuggestions,
   FIXABLE,
   storyFacts,
@@ -677,6 +678,48 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
   return { status: "clear", draft: await clientDraft(id) };
 }
 
+// ---------------------------------------------------------------- the check for young listeners
+
+// Who the story is for, when that is children; null otherwise. Screening runs before these answers.
+function youngAudience(a: Answers): string | null {
+  const age = a.age_group === "under8" ? "under 8" : a.age_group === "8to12" ? "8 to 12" : "";
+  const classroom = Array.isArray(a.purpose) ? a.purpose.includes("classroom") : a.purpose === "classroom";
+  if (a.audience !== "children" && !age && !classroom) return null;
+  return [`Children${age ? `, aged ${age}` : ""}`, classroom ? "for a classroom or for children" : ""].filter(Boolean).join(", ");
+}
+
+// Once the writer says the story is for children, a cheap second check reads it for that audience
+// (owner, 8 Dec 2026). Run once per audience; if a scene needs care, the request waits for the owner,
+// who decides with the writer how it is told. A changed audience is checked again.
+async function childGate(r: Row, d: Draft, prices: Awaited<ReturnType<typeof claudePrices>>): Promise<string | null> {
+  const audience = youngAudience(r.answers);
+  if (!audience || d.child_check?.for === audience) return null;
+  const lang = uiLang(r.answers);
+  const m = meterFor("child_check", prices);
+  let got;
+  try {
+    got = await childCheck(await readStory(r.id), audience, m.meter, lang);
+  } catch (e) {
+    console.error("creators child check failed:", e instanceof Error ? e.message : e);
+    got = { result: "needs_human" as const, reason: "The check for young listeners failed to run.", reasonWriter: "" };
+  }
+  await m.save(r.id, r.claude_cost);
+  d.child_check = { for: audience, result: got.result, reason: got.reason, at: now() };
+  await saveDraft(r.id, d);
+  if (got.result === "fine") return null;
+  await toHuman(r, "child_audience", [
+    `YOUNG LISTENERS: the writer says the story is for ${audience.toLowerCase()}.`,
+    `The check found: ${got.reason || "no reason given"}`,
+    "",
+    "The flow stopped before Saathi's questions and the plan. Decide with the writer how the hard scenes are told",
+    "(softened, by their effect rather than their detail, or as written), then let them continue from the request page.",
+    "Whatever you agree is best written into the plan request when they continue.",
+  ]);
+  const message = waitingForPerson(lang, "children", got.reasonWriter);
+  await tellWriter(r, lang, "needs_human", message);
+  return message;
+}
+
 // The writer changed their story after our suggestions: check it again (consents are
 // already on record). At most 3 re-checks.
 export async function recheckStory(id: string, text: string): Promise<ScreenResult> {
@@ -925,6 +968,8 @@ export async function nextFollowUps(id: string, answers?: Record<string, string>
     return { rounds: d.followups, done: true, pronunciation: d.pronunciation };
   };
   if (cur && cur.questions.length === 0) d.saathi_done = true;
+  const held = await childGate(r, d, prices);
+  if (held) return { stopped: true, error: held };
   if (d.followups_done) return finish();
   if (d.saathi_done || asked >= settings.max_saathi_questions) {
     const eq = engineNext();
@@ -1085,6 +1130,8 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
     await toHuman(r, "claude_cap", [`The draft reached the Claude budget of US$${settings.claude_cap_usd} before the plan.`]);
     return { stopped: true, error: "Thank you. A person at the studio will finish your plan and write to you." };
   }
+  const held = await childGate(r, d, prices);
+  if (held) return { stopped: true, error: held };
 
   const story = await readStory(id);
   const q = await makeQuote(r.answers, d, r.story_chars, r.language, { userId: r.user_id, requestId: id });
@@ -1097,6 +1144,7 @@ export async function makePlanAction(id: string, change?: string): Promise<PlanR
     `${q.episodes.length} part(s)`,
     `Level: ${level}; ${LEVEL_LIMITS[level]?.characters ?? 3} character voices at most`,
     d.episodes.length > 1 ? `Episodes: ${d.episodes.map((e, i) => `${i + 1}. ${e.title}`).join("; ")}` : "",
+    d.owner_note ? `The studio owner decided (follow this): ${d.owner_note}` : "",
     d.pronunciation.length ? `Pronunciation list: ${d.pronunciation.map((p) => `${p.word}${p.say_as ? ` (${p.say_as})` : ""}`).join(", ")}` : "",
   ]
     .filter(Boolean)

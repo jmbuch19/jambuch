@@ -211,8 +211,14 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               ? "Quote the music replacement add-on by email first."
               : r.needs_human_why === "claude_cap"
                 ? "Raise claude_cap_usd in the flow settings first if needed."
-                : ""}
+                : r.needs_human_why === "child_audience"
+                  ? "The story is for children and has scenes that need care. Agree with the writer how they are told, and write it below."
+                  : ""}
           </p>
+          <label className={a.field}>
+            Note for the plan (optional): what you decided, which the plan must follow
+            <textarea name="owner_note" rows={2} maxLength={800} placeholder="e.g. Tell the battle by its effect, not its detail: no wounds or blood; the death happens off-stage." />
+          </label>
           <button type="submit" className={a.primary}>
             Let the writer continue (emails them)
           </button>

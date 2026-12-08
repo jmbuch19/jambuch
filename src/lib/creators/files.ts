@@ -52,6 +52,8 @@ export type Draft = {
   judgment?: Judgment | null; // Saathi's reading, in the engine's shape, proven with the engine's own code (stage 7)
   engine_flags?: EngineFlag[]; // what would stop the order at the engine (its own check, run here first)
   engine_gate?: EngineGate | null; // the engine's gate (checkSaathi): ok / stop, and the questions it would ask
+  child_check?: { for: string; result: "fine" | "needs_human"; reason: string; at: string }; // the check for young listeners, once per audience
+  owner_note?: string; // the owner's decision when letting a held request continue; the plan follows it
   saathi_done?: boolean; // Saathi has no more questions of its own (the engine's questions may follow)
   judgment_errors?: string[]; // why a reading was not kept (not valid against the engine's schema)
   episodes: Episode[];

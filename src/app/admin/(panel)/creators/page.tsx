@@ -21,6 +21,7 @@ const WHY: Record<string, string> = {
   screening_public_domain: "check the declared public domain",
   claude_cap: "Claude budget reached",
   plan_discuss: "wants to discuss the plan",
+  child_audience: "for children: how to tell hard scenes",
 };
 
 export default async function CreatorRequestsPage() {

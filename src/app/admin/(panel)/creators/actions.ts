@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { adminClient } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
-import { deleteRequestFiles } from "@/lib/creators/files";
+import { deleteRequestFiles, readDraft, saveDraft } from "@/lib/creators/files";
 import { deleteSample, sampleSettings } from "@/lib/creators/sample";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo } from "@/lib/creators/team";
 import { personSaysContinue, type SaathiLang } from "@/lib/creators/saathi-says";
@@ -71,6 +71,13 @@ export async function letContinue(form: FormData) {
   // An old-form request (before the question flow) can't continue in the flow.
   if (!why) return;
   await db.from("creator_requests").update(patch).eq("id", id);
+  // The owner's decision, for the plan to follow (8 Dec 2026: how hard scenes are told for children).
+  const ownerNote = String(form.get("owner_note") ?? "").trim().slice(0, 800);
+  if (ownerNote) {
+    const d = await readDraft(id);
+    d.owner_note = ownerNote;
+    await saveDraft(id, d);
+  }
   // Saathi explains the decision (owner, 1 Dec 2026): who decided, what next, how to get help.
   const pageLang = (["gu", "hi", "en"].includes(String(answers.lang)) ? answers.lang : "en") as SaathiLang;
   const said = personSaysContinue(pageLang, why);
