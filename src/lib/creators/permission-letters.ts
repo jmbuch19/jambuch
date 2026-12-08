@@ -12,6 +12,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const LETTER_DAYS = 30;
 export const REMIND_DAYS_BEFORE = 7;
+// Kept as proof while a rights claim about the work could still be brought (privacy policy §3), then deleted.
+export const LETTER_KEEP_YEARS = 3;
 
 export const LETTER_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 export const LETTER_MAX_BYTES = 10 * 1024 * 1024;

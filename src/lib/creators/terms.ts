@@ -34,7 +34,9 @@
 // 2026-12-03.1: the voice (owner, 3 Dec 2026): the writer hears the offered voices before the sample and chooses;
 // one free remake may be in another voice; paying the advance approves the voice heard in the sample.
 // 2026-12-03.2: the preview waits 14 days (was 7), with reminders on days 7 and 12 (owner, 3 Dec 2026).
-export const TERMS_VERSION = "2026-12-03.2";
+// 2026-12-08.1: the rights holder's permission letter (owner, 8 Dec 2026): collected (upload or email, within 30
+// days), kept apart from the story's files for 3 years after delivery as proof, then deleted (privacy policy §1, §3).
+export const TERMS_VERSION = "2026-12-08.1";
 
 export const CONSENT_LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" } as const;
 export type ConsentLang = keyof typeof CONSENT_LANGS;

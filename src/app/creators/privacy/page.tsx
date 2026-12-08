@@ -48,6 +48,10 @@ export default async function PrivacyPage() {
               A record of each consent you tick (which one, the terms version, the language shown and the time), and the
               result of the automatic content check.
             </li>
+            <li>
+              If your story is someone else’s work used with their written permission: the rights holder’s permission
+              letter, if you upload it or email it to us.
+            </li>
             <li>For paid orders (later): payment details, handled by Razorpay. We never see your card or UPI details.</li>
           </ul>
 
@@ -78,6 +82,14 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <b>Sounds made for the studio’s library:</b> General sounds and music created by the studio (such as rain or temple bells) may be reused in other works. Your story, narration, paintings and anything made only for you are never reused and are deleted as promised.
+            </li>
+            <li>
+              <b>Permission letters:</b> if you send us a rights holder’s written permission, we keep it apart from your
+              story’s files, in private storage only our team can open, as proof of the permission you declared. It is not
+              deleted with your files after 7 days: we keep it for 3 years after your order is delivered (or after your
+              request ends, if nothing was delivered), the time in which a rights claim about the work could usually be
+              brought, and then delete it. We show it to no one, except a rights holder, court or authority when we have
+              to answer a claim about the work.
             </li>
             <li>
               <b>Records without story content</b> (your choices, the check result, style tags, consents, payments,

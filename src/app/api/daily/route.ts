@@ -14,7 +14,8 @@ import { completeDocuments } from "@/lib/creators/invoices";
 import { openProjectsDaily } from "@/lib/creators/open-projects-daily";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "@/lib/creators/team";
 import { forgetAgentText, runAgent } from "@/lib/creators/agent";
-import { REMIND_DAYS_BEFORE } from "@/lib/creators/permission-letters";
+import { LETTER_KEEP_YEARS, REMIND_DAYS_BEFORE } from "@/lib/creators/permission-letters";
+import { deleteForever } from "@/lib/r2";
 import { letterWord } from "@/lib/creators/permission-words";
 
 // Creator's Space: request files whose time is up (brief §6B): 7 days after the sample was
@@ -112,6 +113,28 @@ async function sampleExpiryReminders(db: ReturnType<typeof adminClient>, now: st
 
 // The rights holder's permission letter (owner, 8 Dec 2026): one reminder, REMIND_DAYS_BEFORE days before the 30
 // days run out, to a writer who chose to send it later. Refused or withdrawn requests owe nothing.
+// Permission letters are kept LETTER_KEEP_YEARS years after delivery (or after the request ended, if nothing was
+// delivered), then deleted, as the privacy policy says. The dates on the request stay as the record.
+async function purgePermissionLetters(db: ReturnType<typeof adminClient>, now: string) {
+  const cutoff = new Date(Date.parse(now));
+  cutoff.setFullYear(cutoff.getFullYear() - LETTER_KEEP_YEARS);
+  const before = cutoff.toISOString();
+  const { data: rows, error } = await db
+    .from("creator_requests")
+    .select("id, permission_letter_key, delivered_at, updated_at")
+    .not("permission_letter_key", "is", null)
+    .lt("permission_received_at", before);
+  if (error) throw new Error(error.message);
+  let n = 0;
+  for (const r of rows ?? []) {
+    if ((r.delivered_at ?? r.updated_at) >= before) continue;
+    await deleteForever({ url: "", bucket: "private", key: r.permission_letter_key as string });
+    await db.from("creator_requests").update({ permission_letter_key: null }).eq("id", r.id);
+    n++;
+  }
+  return n;
+}
+
 async function permissionLetterReminders(db: ReturnType<typeof adminClient>, now: string) {
   const soon = new Date(Date.parse(now) + REMIND_DAYS_BEFORE * 86400_000).toISOString();
   const { data: rows, error } = await db
@@ -383,6 +406,13 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.creator_letter_reminders = err instanceof Error ? err.message : String(err);
     console.error("daily: permission letter reminders failed:", failed.creator_letter_reminders);
+  }
+
+  try {
+    purged.creator_letters_deleted = await purgePermissionLetters(db, now);
+  } catch (err) {
+    failed.creator_letters_deleted = err instanceof Error ? err.message : String(err);
+    console.error("daily: permission letter deletion failed:", failed.creator_letters_deleted);
   }
 
   try {
