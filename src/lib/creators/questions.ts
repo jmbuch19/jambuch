@@ -815,6 +815,9 @@ export const UI: Record<string, L> = {
   custom: { en: "Custom", gu: "કસ્ટમ", hi: "कस्टम" },
   working: { en: "Reading your story…", gu: "તમારી વાર્તા વાંચીએ છીએ…", hi: "आपकी कहानी पढ़ रहे हैं…" },
   startOver: { en: "Start again", gu: "ફરી શરૂ કરો", hi: "फिर से शुरू करें" },
+  // The button under a "a person will look at it" message (owner, 8 Dec 2026).
+  understandAccept: { en: "I understand and accept", gu: "હું સમજું છું અને સ્વીકારું છું", hi: "मैंने समझ लिया है और मुझे स्वीकार है" },
+  understood: { en: "I understand", gu: "હું સમજું છું", hi: "मैंने समझ लिया है" },
   typicalPrice: { en: "Typical price", gu: "સામાન્ય કિંમત", hi: "सामान्य कीमत" },
   // Next to every price (GST registered 1 Dec 2026; the rate is in src/config/gst.ts).
   gstNote: {

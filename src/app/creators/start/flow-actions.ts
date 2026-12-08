@@ -154,6 +154,8 @@ async function mailStudio(m: { subject: string; lines: string[]; replyTo: string
 const adminLink = (id: string) => `https://jambuch.in/admin/creators/${id}`;
 
 // A draft that must wait for the reviewer (big screen, over the Claude cap, plan to discuss).
+// No page refresh here: the writer's screen keeps the message until they tap its button, which refreshes the page
+// (owner, 8 Dec 2026: the big-screen message vanished in a fraction of a second when the page refreshed at once).
 async function toHuman(r: Row, why: string, lines: string[]) {
   await update(r.id, { state: "needs_human", needs_human_why: why });
   await agentLater("hold", r.id); // shadow: writes what it would do, changes nothing
@@ -162,7 +164,6 @@ async function toHuman(r: Row, why: string, lines: string[]) {
     lines: [`${r.name || "A writer"} <${r.email}>`, "", ...lines, "", `Open the request: ${adminLink(r.id)}`],
     replyTo: r.email,
   });
-  revalidatePath("/creators/start");
 }
 
 // ---------------------------------------------------------------- stage 0 (no sign-in needed)
@@ -279,7 +280,6 @@ export async function saveAnswers(id: string, patch: Record<string, unknown>, st
       return { ok: true, answers: a, stopped: "needs_human" };
     }
     await update(id, { state: "withdrawn", files_delete_at: now() });
-    revalidatePath("/creators/start");
     return { ok: true, answers: a, stopped: "end" };
   }
   return { ok: true, answers: a };
@@ -516,7 +516,6 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
     await update(id, { state: "refused", files_delete_at: now() });
     const message = cannotMake(lang, reason);
     await tellWriter(x, lang, "refused", message);
-    revalidatePath("/creators/start");
     return { status: "refused", message };
   };
   const toPerson = async (why: HumanWhy): Promise<ScreenResult> => {
@@ -541,7 +540,6 @@ async function screenAndRoute(x: ScreenInput): Promise<ScreenResult> {
     });
     const message = waitingForPerson(lang, why, reason);
     await tellWriter(x, lang, "needs_human", message);
-    revalidatePath("/creators/start");
     return { status: "needs_human", message };
   };
   // A borderline case always reaches a person; only a plain problem is refused.

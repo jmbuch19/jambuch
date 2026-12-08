@@ -187,6 +187,15 @@ export default function Flow({
     onFinal: (kind, message) => setFinal({ kind, message }),
   };
 
+  // A "a person will look at it" message stays until the writer taps its button (owner, 8 Dec 2026): only then does the
+  // page refresh to their list of requests, where this one shows as "A person is reading it". The server no longer
+  // refreshes the page when it stops a request, which had made the message vanish in a fraction of a second.
+  function leaveMessage() {
+    setFinal(null);
+    setStop(null);
+    router.refresh();
+  }
+
   // ------------------------------------------------------------ end screens
 
   // Saathi's explanation, one paragraph per line: why, what happens next, who we wait for, and
@@ -198,6 +207,13 @@ export default function Flow({
         {final.message.split("\n").map((line, i) => (
           <p key={i}>{i === 0 ? <b>{line}</b> : line}</p>
         ))}
+        {final.kind === "needs_human" && (
+          <div className={c.nav}>
+            <button type="button" className={h.ideaSend} onClick={leaveMessage}>
+              {t(UI.understood, lang)}
+            </button>
+          </div>
+        )}
         {final.kind === "refused" && (
           <button
             type="button"
@@ -221,6 +237,13 @@ export default function Flow({
     return (
       <div className={stop.kind === "needs_human" ? h.ideaSent : c.refused} role="status">
         <p>{t(stop.message, lang)}</p>
+        {stop.kind === "needs_human" && (
+          <div className={c.nav}>
+            <button type="button" className={h.ideaSend} onClick={leaveMessage}>
+              {t(UI.understandAccept, lang)}
+            </button>
+          </div>
+        )}
         {stop.kind === "end" && (
           <button
             type="button"
