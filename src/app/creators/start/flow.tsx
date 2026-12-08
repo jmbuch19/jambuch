@@ -26,6 +26,7 @@ import {
   LevelStep,
   GenreCards,
   LookStep,
+  PermissionLetterStep,
   PicturesStep,
   PlanStep,
   PriceRange,
@@ -437,6 +438,8 @@ function QuestionBody(p: {
       return <CharactersStep {...props} />;
     case "pictures":
       return <PicturesStep {...props} />;
+    case "permission_letter":
+      return <PermissionLetterStep {...props} />;
     case "episodes":
       return <EpisodesStep {...props} />;
     case "followups":

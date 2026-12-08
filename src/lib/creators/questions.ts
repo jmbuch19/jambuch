@@ -41,7 +41,8 @@ export type Special =
   | "episodes"
   | "followups"
   | "plan"
-  | "genre_cards";
+  | "genre_cards"
+  | "permission_letter";
 
 export type Question = {
   id: string;
@@ -273,6 +274,15 @@ export const QUESTIONS: Question[] = [
             },
           }
         : null,
+  },
+  {
+    // The rights holder's letter: upload now, or send within 30 days (owner, 8 Dec 2026; src/lib/creators/permission-letters.ts).
+    id: "permission_letter",
+    stage: 1,
+    kind: "special",
+    special: "permission_letter",
+    label: { en: "The rights holder’s permission letter", gu: "હક ધરાવનારનો પરવાનગી પત્ર", hi: "अधिकार-धारक का अनुमति पत्र" },
+    showIf: (a) => ["translation", "adaptation", "permission"].includes(String(a.origin)) && a.permission === "written",
   },
   {
     id: "tradition",

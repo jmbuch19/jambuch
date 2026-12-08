@@ -14,6 +14,8 @@ import { completeDocuments } from "@/lib/creators/invoices";
 import { openProjectsDaily } from "@/lib/creators/open-projects-daily";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo } from "@/lib/creators/team";
 import { forgetAgentText, runAgent } from "@/lib/creators/agent";
+import { REMIND_DAYS_BEFORE } from "@/lib/creators/permission-letters";
+import { letterWord } from "@/lib/creators/permission-words";
 
 // Creator's Space: request files whose time is up (brief §6B): 7 days after the sample was
 // sent, at once for withdrawn, refused or closed requests without a sent sample, and for
@@ -102,6 +104,57 @@ async function sampleExpiryReminders(db: ReturnType<typeof adminClient>, now: st
     });
     if (ok) {
       await db.from("creator_requests").update({ reminded_at: now }).eq("id", r.id);
+      sent++;
+    }
+  }
+  return sent;
+}
+
+// The rights holder's permission letter (owner, 8 Dec 2026): one reminder, REMIND_DAYS_BEFORE days before the 30
+// days run out, to a writer who chose to send it later. Refused or withdrawn requests owe nothing.
+async function permissionLetterReminders(db: ReturnType<typeof adminClient>, now: string) {
+  const soon = new Date(Date.parse(now) + REMIND_DAYS_BEFORE * 86400_000).toISOString();
+  const { data: rows, error } = await db
+    .from("creator_requests")
+    .select("id, email, name, answers, permission_due_at")
+    .not("permission_due_at", "is", null)
+    .is("permission_received_at", null)
+    .is("permission_reminded_at", null)
+    .not("state", "in", "(refused,withdrawn)")
+    .gt("permission_due_at", now)
+    .lte("permission_due_at", soon)
+    .limit(200);
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  const email = studioReplyTo() ?? "";
+  for (const r of rows ?? []) {
+    const lang = (["gu", "hi"].includes(String((r.answers as Answers | null)?.lang)) ? (r.answers as Answers).lang : "en") as "en" | "gu" | "hi";
+    const day = new Date(r.permission_due_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+    const ok = await sendEmail({
+      to: r.email,
+      subject:
+        lang === "gu"
+          ? `પરવાનગી પત્ર ${day} સુધીમાં · Permission letter`
+          : lang === "hi"
+            ? `अनुमति पत्र ${day} तक · Permission letter`
+            : `Creator's Space: the permission letter is due on ${day}`,
+      text: [
+        `Dear ${r.name || "writer"},`,
+        "",
+        ...(lang !== "en" ? [letterWord("caveat", lang, email), letterWord("emailIt", lang, email), ""] : []),
+        `You chose to send the rights holder's permission letter later. It is due on ${day}. Please email it to ${email || "us"} (a phone photo is fine) and mention your story's title.`,
+        "",
+        "Until it reaches us, you can't start another request with written permission.",
+        "",
+        ...STUDIO_SIGNATURE,
+      ]
+        .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+        .join("\n"),
+      replyTo: studioReplyTo(),
+      from: STUDIO_FROM,
+    });
+    if (ok) {
+      await db.from("creator_requests").update({ permission_reminded_at: now }).eq("id", r.id);
       sent++;
     }
   }
@@ -323,6 +376,13 @@ export async function GET(request: Request) {
   } catch (err) {
     failed.creator_sample_reminders = err instanceof Error ? err.message : String(err);
     console.error("daily: sample reminders failed:", failed.creator_sample_reminders);
+  }
+
+  try {
+    purged.creator_letter_reminders = await permissionLetterReminders(db, now);
+  } catch (err) {
+    failed.creator_letter_reminders = err instanceof Error ? err.message : String(err);
+    console.error("daily: permission letter reminders failed:", failed.creator_letter_reminders);
   }
 
   try {

@@ -78,6 +78,8 @@ import { LIMITS, OPEN_STATES } from "./limits";
 import { stripTitle } from "@/lib/creators/script";
 import { STUDIO_FROM, STUDIO_SIGNATURE, studioReplyTo, alertTo, directedStart } from "@/lib/creators/team";
 import { agentLater } from "@/lib/creators/agent";
+import { LETTER_MAX_BYTES, LETTER_TYPES, declaresWritten, dueDate, letterKey, owedLetters } from "@/lib/creators/permission-letters";
+import { letterWord } from "@/lib/creators/permission-words";
 
 // The guided question flow's server side (docs/CREATORS_QUESTION_FLOW.md). Rules kept here:
 //  · no Claude call before sign-in (stage 0 uses only the pricing engine)
@@ -400,6 +402,60 @@ export async function setStoryLanguage(id: string, lang: string) {
   return { ok: true };
 }
 
+// ---------------------------------------------------------------- the permission letter (1.2b)
+// Owner, 8 Dec 2026; rules in src/lib/creators/permission-letters.ts. Upload now, or carry on and send it within 30
+// days; one letter may be owed at a time; a letter over 30 days late blocks another such request until it arrives.
+
+type LetterRow = { permission_letter_key: string | null; permission_received_at: string | null; permission_due_at: string | null };
+async function letterOf(id: string): Promise<LetterRow | null> {
+  const { data } = await adminClient()
+    .from("creator_requests")
+    .select("permission_letter_key, permission_received_at, permission_due_at")
+    .eq("id", id)
+    .maybeSingle();
+  return (data as LetterRow | null) ?? null;
+}
+
+// Why this request can't go on without its letter, in the writer's language, or null when it can. Carrying on
+// without it starts this request's 30 days.
+async function letterGate(r: Row): Promise<string | null> {
+  const mine = await letterOf(r.id);
+  if (mine?.permission_received_at) return null;
+  const lang = uiLang(r.answers);
+  const email = studioReplyTo() ?? "";
+  const { owed, overdue } = await owedLetters(adminClient(), r.user_id, r.id);
+  if (overdue.length) return letterWord("overdue", lang, email);
+  if (owed.length) return letterWord("owes", lang, email);
+  if (!mine?.permission_due_at) await update(r.id, { permission_due_at: dueDate() });
+  return null;
+}
+
+export type LetterInfo = { ok: boolean; received: boolean; owes: boolean; overdue: boolean; email: string };
+
+export async function permissionLetterInfo(id: string): Promise<LetterInfo> {
+  const r = await own(id);
+  const none = { ok: false, received: false, owes: false, overdue: false, email: "" };
+  if (!r) return none;
+  const mine = await letterOf(id);
+  const { owed, overdue } = await owedLetters(adminClient(), r.user_id, id);
+  return { ok: true, received: !!mine?.permission_received_at, owes: owed.length > 0, overdue: overdue.length > 0, email: studioReplyTo() ?? "" };
+}
+
+export async function uploadPermissionLetter(id: string, form: FormData): Promise<{ ok: boolean; error?: string }> {
+  const r = await own(id);
+  if (!r) return { ok: false, error: "This request can’t be changed any more." };
+  if (!declaresWritten(r.answers)) return { ok: false, error: "This request doesn’t declare written permission." };
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.size) return { ok: false, error: "Please choose the letter." };
+  const ext = LETTER_TYPES[file.type];
+  if (!ext) return { ok: false, error: "Please upload a photo (JPG, PNG, WebP) or a PDF." };
+  if (file.size > LETTER_MAX_BYTES) return { ok: false, error: "Please keep the file under 10 MB." };
+  const key = letterKey(id, ext);
+  await uploadPrivate(key, await file.arrayBuffer(), file.type);
+  await update(id, { permission_letter_key: key, permission_received_at: now(), permission_via: "upload" });
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------- consent + screening (1.3)
 
 export type ScreenResult = {
@@ -432,6 +488,11 @@ export async function consentAndScreen(id: string, form: FormData): Promise<Scre
   // with their own tick (owner, 1 Dec 2026). Stored as a second rights_origin row with its choice.
   const declared = permissionDeclared(r.answers);
   if (declared && str("consent_permission") !== "yes") return { status: "error", message: "Please tick the box about the rights to continue." };
+  // The permission letter (owner, 8 Dec 2026): checked here too, so skipping the letter step can't get round it.
+  if (declaresWritten(r.answers)) {
+    const gate = await letterGate(r);
+    if (gate) return { status: "error", message: gate };
+  }
   if (!claudeReady()) return { status: "error", message: "Requests are paused for a short while. Please try again later." };
   if (!(await passesTurnstile(str("cf-turnstile-response"), "creator"))) return { status: "error", message: "The spam check didn’t go through. Please try again." };
 

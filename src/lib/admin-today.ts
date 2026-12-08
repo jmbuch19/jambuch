@@ -30,10 +30,20 @@ export async function loadToday(db: SupabaseClient): Promise<{ items: TodayItem[
   // Items the daily job will delete for good within WARN_DAYS: their 30 days in the Trash are nearly over.
   const now = Date.now();
   const soon = new Date(now - TRASH_MS + WARN_DAYS * DAY).toISOString();
-  const [library, badges, details, leaving] = await Promise.all([
+  const [library, badges, details, lateLetters, leaving] = await Promise.all([
     loadLibrary(db),
     loadBadges(db),
     db.from("works").select("id, description").is("deleted_at", null),
+    // Permission letters more than 30 days late (Creator's Space, 8 Dec 2026).
+    count(
+      db
+        .from("creator_requests")
+        .select("*", { count: "exact", head: true })
+        .not("permission_due_at", "is", null)
+        .is("permission_received_at", null)
+        .not("state", "in", "(refused,withdrawn)")
+        .lt("permission_due_at", new Date(now).toISOString()),
+    ),
     Promise.all(
       TABLES.filter((t) => t.canDelete).map((t) =>
         count(db.from(t.table).select("*", { count: "exact", head: true }).not("deleted_at", "is", null).lt("deleted_at", soon)),
@@ -52,6 +62,8 @@ export async function loadToday(db: SupabaseClient): Promise<{ items: TodayItem[
 
   if (badges.creators)
     items.push({ tone: "urgent", text: `Creator’s Space: ${n(badges.creators, "request needs", "requests need")} your eye`, href: "/admin/creators", action: "Open" });
+  if (lateLetters)
+    items.push({ tone: "urgent", text: `Creator’s Space: ${n(lateLetters, "permission letter is", "permission letters are")} more than 30 days late`, href: "/admin/creators", action: "Open" });
   if (badges.courtyard)
     items.push({ tone: "urgent", text: `Courtyard: ${n(badges.courtyard, "invite is", "invites are")} waiting on you`, href: "/admin/courtyard", action: "Open" });
   for (const b of books) {

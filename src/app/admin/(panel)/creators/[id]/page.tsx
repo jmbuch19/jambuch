@@ -13,6 +13,7 @@ import { DEFAULT_MODEL, SAMPLE_LANGS, listVoices, sampleSettings, speaksLanguage
 import {
   advanceReceived,
   assignDirectorAction,
+  letterReceivedByEmail,
   letContinue,
   logDirectorHours,
   sampleFeeReceivedAction,
@@ -51,6 +52,11 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const narr = await narrationRules();
   const purged = !!r.files_purged_at;
   // "Something sounds wrong?": what the writer flagged on their sample, with their voice saying a word.
+  // The rights holder's permission letter (owner, 8 Dec 2026): uploaded, emailed, owed or late.
+  const letterUrl = r.permission_letter_key
+    ? await signedPrivateUrl({ url: "", bucket: "private", key: r.permission_letter_key as string }, 900).catch(() => null)
+    : null;
+  const letterLate = !r.permission_received_at && r.permission_due_at && Date.parse(r.permission_due_at) < Date.now();
   const { data: agentSaid } = await db.from("agent_suggestions").select("job, action, reason, mark, created_at").eq("request_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: noteRows } = await db.from("creator_sample_notes").select("id, at_seconds, kind, word, say_as, note, voice_key, status, created_at, stage, round").eq("request_id", id).order("created_at");
   const { data: downloads } = await db.from("creator_downloads").select("file_key, ip, at").eq("request_id", id).order("at");
@@ -507,6 +513,40 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               </li>
             ))}
           </ul>
+        </>
+      )}
+      {(r.permission_due_at || r.permission_received_at) && (
+        <>
+          <h2 className={a.gapTop}>Permission letter</h2>
+          {r.permission_received_at ? (
+            <p>
+              Received {new Date(r.permission_received_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}{" "}
+              {r.permission_via === "email" ? "by email (kept in your inbox)" : "as an upload"}.
+              {letterUrl && (
+                <>
+                  {" "}
+                  <a href={letterUrl} target="_blank" rel="noopener noreferrer">
+                    Open the letter ↗
+                  </a>
+                </>
+              )}
+            </p>
+          ) : (
+            <>
+              <p className={letterLate ? a.error : undefined}>
+                {letterLate ? "Late: " : "Owed: "}
+                the writer declared written permission and chose to send the letter later, due{" "}
+                {new Date(r.permission_due_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}.
+                {letterLate ? " Until it arrives they can’t start another request with written permission." : ""}
+              </p>
+              <form action={letterReceivedByEmail} className={a.actions}>
+                <input type="hidden" name="id" value={id} />
+                <button type="submit" className={a.secondary}>
+                  Received by email
+                </button>
+              </form>
+            </>
+          )}
         </>
       )}
       <p className={a.mutedSmall}>

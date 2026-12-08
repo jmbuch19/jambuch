@@ -86,6 +86,15 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
         Origin: {opt("origin")}
         {answers.permission ? ` · permission: ${opt("permission")}` : ""}
       </p>
+      {(r.permission_due_at || r.permission_received_at) && (
+        <p>
+          Rights holder’s permission letter:{" "}
+          {r.permission_received_at
+            ? `received ${when(r.permission_received_at)} ${r.permission_via === "email" ? "by email (copy in the studio’s inbox)" : "as an upload (kept with this request’s evidence)"}`
+            : `not received; the customer chose to send it later, due ${when(r.permission_due_at)}`}
+          .
+        </p>
+      )}
 
       <h2 className={a.gapTop}>4. The approved plan and price</h2>
       <p>

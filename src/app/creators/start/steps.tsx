@@ -24,7 +24,8 @@ import {
   type ClientDraft,
 
 } from "./flow-actions";
-import { uploadPicture } from "./flow-actions";
+import { permissionLetterInfo, uploadPermissionLetter, uploadPicture, type LetterInfo } from "./flow-actions";
+import { letterWord } from "@/lib/creators/permission-words";
 import ConsentTicks, { allTicked, type Ticks } from "./consent-ticks";
 import PayButton from "./pay-button";
 import { SpamCheckBox, sendLabel, useSpamCheck } from "../../spam-check";
@@ -979,6 +980,83 @@ export function PicturesStep({ id, lang, cd, setCd, onDone }: StepProps) {
       <div className={c.nav}>
         <Next lang={lang} onClick={() => onDone()} />
       </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- 1.2b the permission letter
+
+// Upload the rights holder's letter now, or send it within 30 days (owner, 8 Dec 2026). A writer who owes an earlier
+// letter must upload this one; one whose earlier letter is over 30 days late can't go on until it arrives. The server
+// checks the same before the story check (letterGate in flow-actions), so this screen can't be skipped round.
+export function PermissionLetterStep({ id, lang, onDone }: StepProps) {
+  const [info, setInfo] = useState<LetterInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (id) permissionLetterInfo(id).then(setInfo, () => setInfo(null));
+  }, [id]);
+
+  async function upload() {
+    const f = fileRef.current?.files?.[0];
+    if (!id || !f) return;
+    setBusy(true);
+    setError("");
+    const form = new FormData();
+    form.set("file", f);
+    const res = await uploadPermissionLetter(id, form);
+    setBusy(false);
+    if (!res.ok) return setError(res.error ?? "");
+    setInfo((x) => (x ? { ...x, received: true } : x));
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  if (!info) return <Working text={t(UI.working, lang)} />;
+  const say = (k: Parameters<typeof letterWord>[0]) => letterWord(k, lang, info.email);
+
+  if (info.received)
+    return (
+      <>
+        <p className={h.ideaSent}>{say("received")}</p>
+        <div className={c.nav}>
+          <Next lang={lang} onClick={() => onDone()} />
+        </div>
+      </>
+    );
+  if (info.overdue)
+    return (
+      <p className={c.refused} role="alert">
+        {say("overdue")}
+      </p>
+    );
+  return (
+    <>
+      <p className={c.help}>{say("caveat")}</p>
+      <p className={c.small}>{say("emailIt")}</p>
+      {info.owes && (
+        <p className={h.ideaError} role="alert">
+          {say("owes")}
+        </p>
+      )}
+      <div className={c.nav}>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+        <button type="button" className={c.navBack} disabled={busy} onClick={upload}>
+          {busy ? w("saving", lang) : w("upload", lang)}
+        </button>
+      </div>
+      <p className={c.small}>{say("types")}</p>
+      {error && (
+        <p className={h.ideaError} role="alert">
+          {error}
+        </p>
+      )}
+      {!info.owes && (
+        <div className={c.nav}>
+          <Next lang={lang} label={say("later")} onClick={() => onDone()} />
+        </div>
+      )}
     </>
   );
 }

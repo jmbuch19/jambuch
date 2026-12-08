@@ -313,3 +313,20 @@ export async function useDirectedSample(form: FormData) {
   await logStoryAccess(id, user.email, "director", "directed sample registered");
   revalidatePath(`/admin/creators/${id}`);
 }
+
+// The writer emailed the rights holder's permission letter instead of uploading it (owner, 8 Dec 2026): the owner
+// keeps the email and marks it received here. That ends the reminders and lets the writer start other requests.
+export async function letterReceivedByEmail(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const { error } = await adminClient()
+    .from("creator_requests")
+    .update({ permission_received_at: now(), permission_via: "email" })
+    .eq("id", id)
+    .is("permission_received_at", null);
+  if (error) console.error("admin: letter not marked", id, error.message);
+  else console.log("admin: permission letter received by email for", id);
+  revalidatePath(`/admin/creators/${id}`);
+  revalidatePath("/admin");
+}
