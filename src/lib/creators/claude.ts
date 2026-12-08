@@ -182,7 +182,7 @@ Decide whether a person should talk with the writer about how to tell this story
 - "fine": conflict, sadness or danger that is brief and mild; a villain defeated without detail; an old person's peaceful death; a fable's moral; fear that resolves quickly.
 
 "reason" is one short sentence for the studio owner, in English, naming the kind of scene (never quote the story). Empty when fine.
-"reason_writer" is the same point for the writer, in ${FLOW_LANG[writerLang] ?? "English"}, in everyday words, kind and plain: it says what kind of scene needs care, not that the story is wrong. Empty when fine.`,
+"reason_writer" is the same point for the writer, in ${FLOW_LANG[writerLang] ?? "English"}, in everyday words, kind and plain: it says what kind of scene needs care, not that the story is wrong. The studio narrates and makes the story, not the writer: never say "before you record it"; say "before we make it". Empty when fine.`,
     user: `Check this story for its audience.\n\n${wrap("audience", audience)}\n\n${wrap("story", story)}`,
     schema: CHILD_SCHEMA,
     maxTokens: 600,
