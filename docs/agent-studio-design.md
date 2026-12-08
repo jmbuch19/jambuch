@@ -130,6 +130,7 @@ production agent); the taste is Jaydeep's ✓ / ✗ on the desk page; and the ev
 |---|---|---|---|---|---|
 | Baseline (brief as built) | 91% | 77% | 100% | 100% | US$0.84 |
 | v1 (four rules added) | **100%** | **100%** | 100% | 100% | US$0.88 |
+| v2 (8 Dec: child_audience holds; answers.lang is the site's language) | **100%** | **100%** | 100% | 100% | US$0.90 |
 
 The baseline's six misses were all gaps in the brief, not in the tests: it mentioned the sample payment in writer
 emails (2), wrote to the writer on a withdrawal (2), waited for the owner on an easy plan change, and remade a sample
