@@ -293,7 +293,7 @@ export async function makeQuote(a: Answers, d: Draft, chars: number, storyLang: 
 // styleTags() (Claude) separately; both are checked by onlyVocabulary().
 export function choiceTags(a: Answers, d: Draft): string[] {
   const list: string[] = [];
-  for (const m of (a.feel as string[] | undefined) ?? []) list.push(`mood:${m}`);
+  for (const m of (a.feel as string[] | undefined) ?? []) if (m !== "__decide") list.push(`mood:${m}`); // Saathi's choice comes from its reading
   if (a.look_style) list.push(`style:${a.look_style}`);
   if (a.look_colour) list.push(`colour:${a.look_colour}`);
   for (const x of [...((a.music_wish as string[] | undefined) ?? []), ...((a.sfx_wish as string[] | undefined) ?? []), ...((a.avoid as string[] | undefined) ?? [])]) if (x !== "__decide") list.push(x); // Saathi's choice comes from its reading, not a tag

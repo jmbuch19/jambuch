@@ -615,6 +615,7 @@ export const QUESTIONS: Question[] = [
     stage: 5,
     kind: "multi",
     max: 3,
+    saathiDecide: true, // owner, 8 Dec 2026: not every writer can judge this; Saathi chooses from the story
     label: { en: "How should it feel? (up to 3)", gu: "કેવી લાગણી જોઈએ? (3 સુધી)", hi: "कैसा भाव चाहिए? (3 तक)" },
     options: VOCABULARY.mood.map((m) => ({ id: m, label: MOOD_LABELS[m] })),
   },

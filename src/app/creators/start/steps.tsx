@@ -24,6 +24,8 @@ import {
   type ClientDraft,
 
 } from "./flow-actions";
+import { withdrawRequest } from "./actions";
+import { useRouter } from "next/navigation";
 import { permissionLetterInfo, uploadPermissionLetter, uploadPicture, type LetterInfo } from "./flow-actions";
 import { letterWord } from "@/lib/creators/permission-words";
 import ConsentTicks, { allTicked, type Ticks } from "./consent-ticks";
@@ -191,6 +193,17 @@ const W: Record<string, L> = {
   approve: { en: "Approve the plan", gu: "પ્લાન મંજૂર કરો", hi: "योजना स्वीकार करें" },
   approved: { en: "Thank you. Your plan is approved. Pay {s} for your sample below; it is made and checked automatically, and we email you when it is ready.", gu: "આભાર. તમારો પ્લાન મંજૂર થયો. નીચે તમારા સેમ્પલ માટે {s} ચૂકવો; તે આપમેળે બને અને ચકાસાય છે, અને તૈયાર થાય ત્યારે ઇમેઇલ કરીશું.", hi: "धन्यवाद। आपकी योजना स्वीकृत है। नीचे अपने सैंपल के लिए {s} चुकाएँ; यह अपने आप बनता और जाँचा जाता है, और तैयार होने पर हम ईमेल करेंगे।" },
   payLater: { en: "Online payment opens soon. We’ll email you as soon as you can pay for your sample.", gu: "ઑનલાઇન પેમેન્ટ ટૂંક સમયમાં શરૂ થશે. સેમ્પલ માટે ચૂકવી શકો ત્યારે અમે ઇમેઇલ કરીશું.", hi: "ऑनलाइन पेमेंट जल्द शुरू होगा। सैंपल के लिए पेमेंट कर सकें तब हम ईमेल करेंगे।" },
+  withdrawPlan: { en: "Withdraw my plan", gu: "મારો પ્લાન પાછો ખેંચો", hi: "मेरी योजना वापस लें" },
+  withdrawAsk: {
+    en: "Withdraw this request? Your story, your answers and this plan will be deleted within a day. Nothing has been charged. This can’t be undone.",
+    gu: "આ રિક્વેસ્ટ પાછી ખેંચવી છે? તમારી વાર્તા, તમારા જવાબો અને આ પ્લાન એક દિવસમાં ડિલીટ થઈ જશે. કોઈ ચાર્જ લાગ્યો નથી. આ પાછું ફેરવી શકાશે નહીં.",
+    hi: "यह रिक्वेस्ट वापस लेनी है? आपकी कहानी, आपके जवाब और यह योजना एक दिन में डिलीट हो जाएँगे। कोई चार्ज नहीं लगा है। इसे वापस नहीं बदला जा सकता।",
+  },
+  withdrawWhy: { en: "Would you tell us why? (optional; it helps us do better)", gu: "કેમ, તે કહેશો? (મરજિયાત; તેનાથી અમે વધુ સારું કરી શકીએ)", hi: "क्यों, बताएँगे? (वैकल्पिक; इससे हम बेहतर कर पाएँगे)" },
+  withdrawing: { en: "Withdrawing…", gu: "પાછું ખેંચીએ છીએ…", hi: "वापस ले रहे हैं…" },
+  withdrawKeep: { en: "Keep my plan", gu: "મારો પ્લાન રાખો", hi: "मेरी योजना रखें" },
+  withdrawYes: { en: "Yes, withdraw and delete", gu: "હા, પાછું ખેંચો અને ડિલીટ કરો", hi: "हाँ, वापस लें और डिलीट करें" },
+  withdrawFailed: { en: "We couldn’t withdraw it just now. Please try again in a minute.", gu: "હમણાં પાછું ખેંચી શક્યા નહીં. એક મિનિટ પછી ફરી પ્રયત્ન કરો.", hi: "अभी वापस नहीं ले पाए। एक मिनट बाद फिर कोशिश करें।" },
   discussed: { en: "Thank you. Our team will write to you to talk the plan through.", gu: "આભાર. પ્લાન વિશે વાત કરવા અમારી ટીમ તમને લખશે.", hi: "धन्यवाद। योजना पर बात करने के लिए हमारी टीम आपको लिखेगी।" },
   recording: { en: "Recording… speak now", gu: "રેકોર્ડિંગ… હવે બોલો", hi: "रिकॉर्डिंग… अब बोलिए" },
   tryAgain: { en: "Try again", gu: "ફરી પ્રયત્ન કરો", hi: "फिर कोशिश करें" },
@@ -1266,6 +1279,11 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
   const [change, setChange] = useState("");
   const [tick, setTick] = useState(false);
   const [paid, setPaid] = useState<{ amount: number; online: boolean } | null>(null);
+  // Withdraw beside Approve (owner, 8 Dec 2026): a writer who doesn't want to go on can say so here, with a confirm.
+  const [quit, setQuit] = useState(false);
+  const [why, setWhy] = useState("");
+  const [quitting, setQuitting] = useState(false);
+  const router = useRouter();
   const started = useRef(false);
 
   async function load(changeText?: string) {
@@ -1378,10 +1396,46 @@ export function PlanStep({ id, lang, onFinal }: StepProps) {
             {error}
           </p>
         )}
-        <button type="submit" className={h.ideaSend} disabled={!tick}>
-          {w("approve", lang)}
-        </button>
+        <span style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <button type="submit" className={h.ideaSend} disabled={!tick || quit}>
+            {w("approve", lang)}
+          </button>
+          {!quit && (
+            <button type="button" className={c.navBack} onClick={() => setQuit(true)}>
+              {w("withdrawPlan", lang)}
+            </button>
+          )}
+        </span>
       </form>
+      {quit && (
+        <div className={c.saathiSays} role="alertdialog" lang={lang}>
+          <p>{w("withdrawAsk", lang)}</p>
+          <label className={h.field}>
+            {w("withdrawWhy", lang)}
+            <textarea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} />
+          </label>
+          <span style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <button type="button" className={c.navBack} disabled={quitting} onClick={() => { setQuit(false); setWhy(""); }}>
+              {w("withdrawKeep", lang)}
+            </button>
+            <button
+              type="button"
+              className={c.navBack}
+              disabled={quitting}
+              onClick={async () => {
+                if (!id) return;
+                setQuitting(true);
+                const res = await withdrawRequest(id, why);
+                setQuitting(false);
+                if (res.ok) router.refresh();
+                else setError(w("withdrawFailed", lang));
+              }}
+            >
+              {quitting ? w("withdrawing", lang) : w("withdrawYes", lang)}
+            </button>
+          </span>
+        </div>
+      )}
     </>
   );
 }
