@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
-import { allRows, median, minutes, pct } from "@/lib/admin-stats";
+import { allRows, day, median, minutes, pct, weekByWeek } from "@/lib/admin-stats";
 import { bookOrder, entryLabel } from "@/lib/book-sections";
+import WeekTable from "../week-table";
 import a from "../../admin.module.css";
 
 // Anonymous reading activity (chapter_reads), book by book. Your own reading
@@ -99,6 +100,9 @@ export default async function ReadersPage() {
   const listenedPairs = new Set(listens.map((l) => `${l.chapter_id}:${l.reader_id}`));
   const listeners = new Set(listens.map((l) => l.reader_id));
   const readAndListened = new Set(reads.map((r) => r.reader_id).filter((id) => listeners.has(id))).size;
+  const totalVisits = reads.reduce((s, r) => s + r.visits, 0);
+  const firstEver = reads.reduce<string | null>((m, r) => (!m || r.first_seen < m ? r.first_seen : m), null);
+  const weeks = weekByWeek(reads);
 
   return (
     <>
@@ -109,18 +113,22 @@ export default async function ReadersPage() {
         reading while signed in is not counted.
       </p>
 
+      {/* Totals first, since reading began (Jaydeep, 9 Dec 2026: "not only weekly, the total") */}
+      <h2 className={a.readersSub}>
+        All time{firstEver ? <small className={a.mutedSmall}> · since {day(firstEver)}</small> : null}
+      </h2>
       <div className={a.tiles}>
-        <div className={a.tile}>
-          <span className={a.tileCount}>{readersSince(7)}</span>
-          <span>Readers this week</span>
-        </div>
-        <div className={a.tile}>
-          <span className={a.tileCount}>{readersSince(30)}</span>
-          <span>Readers this month</span>
-        </div>
         <div className={a.tile}>
           <span className={a.tileCount}>{allReaders}</span>
           <span>Readers so far</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{reads.length}</span>
+          <span>Chapters opened</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{totalVisits}</span>
+          <span>Visits (incl. returns)</span>
         </div>
         <div className={a.tile}>
           <span className={a.tileCount}>{finishedCount}</span>
@@ -135,6 +143,20 @@ export default async function ReadersPage() {
           <span>People who read and listened</span>
         </div>
       </div>
+
+      <h2 className={a.readersSub}>Recent</h2>
+      <div className={a.tiles}>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{readersSince(7)}</span>
+          <span>Readers this week</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{readersSince(30)}</span>
+          <span>Readers this month</span>
+        </div>
+      </div>
+
+      <WeekTable weeks={weeks} labels={{ people: "readers", opened: "Chapters opened", finished: "Chapters finished" }} />
 
       {reads.length === 0 && (
         <p className={a.notice}>

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { allRows, clock, hoursOrMinutes, median, minutes, pct } from "@/lib/admin-stats";
+import { allRows, clock, day, hoursOrMinutes, median, minutes, pct, weekByWeek } from "@/lib/admin-stats";
 import { bookOrder, entryLabel } from "@/lib/book-sections";
 import PlayFrom from "./play-from";
+import WeekTable from "../week-table";
 import a from "../../admin.module.css";
 
 // Anonymous listening of the audio plays (chapter_listens), book by book.
@@ -14,6 +15,7 @@ type Listen = {
   chapter_id: string;
   reader_id: string;
   work_id: string;
+  first_seen: string;
   last_seen: string;
   sessions: number;
   listened_seconds: number;
@@ -66,7 +68,7 @@ export default async function ListenersPage({ searchParams }: { searchParams: Pr
     allRows<Listen>(
       db,
       "chapter_listens",
-      "chapter_id, reader_id, work_id, last_seen, sessions, listened_seconds, duration, heard_minutes, rewinds, skips, speed_seconds, finished_at",
+      "chapter_id, reader_id, work_id, first_seen, last_seen, sessions, listened_seconds, duration, heard_minutes, rewinds, skips, speed_seconds, finished_at",
     ),
     db.from("works").select("id, title, title_gu").is("deleted_at", null).order("sort_order"),
     db.from("chapters").select("id, work_id, number, section, title").is("deleted_at", null),
@@ -84,6 +86,9 @@ export default async function ListenersPage({ searchParams }: { searchParams: Pr
   const totalSeconds = listens.reduce((s, r) => s + r.listened_seconds, 0);
   const shares = listens.filter((r) => r.duration > 0).map((r) => Math.min(1, r.listened_seconds / r.duration));
   const averageShare = shares.length ? shares.reduce((s, v) => s + v, 0) / shares.length : null;
+  const totalSessions = listens.reduce((s, r) => s + r.sessions, 0);
+  const firstEver = listens.reduce<string | null>((m, r) => (!m || r.first_seen < m ? r.first_seen : m), null);
+  const weeks = weekByWeek(listens);
 
   return (
     <>
@@ -96,18 +101,22 @@ export default async function ListenersPage({ searchParams }: { searchParams: Pr
       </p>
       <p className={a.notice}>YouTube episodes are measured in YouTube Studio, not here.</p>
 
+      {/* Totals first, since listening began (Jaydeep, 9 Dec 2026: "not only weekly, the total") */}
+      <h2 className={a.readersSub}>
+        All time{firstEver ? <small className={a.mutedSmall}> · since {day(firstEver)}</small> : null}
+      </h2>
       <div className={a.tiles}>
-        <div className={a.tile}>
-          <span className={a.tileCount}>{listenersSince(7)}</span>
-          <span>Listeners this week</span>
-        </div>
-        <div className={a.tile}>
-          <span className={a.tileCount}>{listenersSince(30)}</span>
-          <span>Listeners this month</span>
-        </div>
         <div className={a.tile}>
           <span className={a.tileCount}>{allListeners}</span>
           <span>Listeners so far</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{listens.length}</span>
+          <span>Episodes played</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{totalSessions}</span>
+          <span>Sessions (incl. returns)</span>
         </div>
         <div className={a.tile}>
           <span className={a.tileCount}>{finishedCount}</span>
@@ -122,6 +131,20 @@ export default async function ListenersPage({ searchParams }: { searchParams: Pr
           <span>Average share of an episode heard</span>
         </div>
       </div>
+
+      <h2 className={a.readersSub}>Recent</h2>
+      <div className={a.tiles}>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{listenersSince(7)}</span>
+          <span>Listeners this week</span>
+        </div>
+        <div className={a.tile}>
+          <span className={a.tileCount}>{listenersSince(30)}</span>
+          <span>Listeners this month</span>
+        </div>
+      </div>
+
+      <WeekTable weeks={weeks} labels={{ people: "listeners", opened: "Episodes played", finished: "Episodes finished" }} />
 
       {listens.length === 0 && (
         <p className={a.notice}>
