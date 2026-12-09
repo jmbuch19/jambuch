@@ -10,10 +10,28 @@ export function allQuestions(questions) {
   return questions.departments.flatMap((d) => d.questions.map((q) => ({ ...q, dept: d.id })));
 }
 
+/** Is a question or option shown for these answers? `when: { genre: [...] }` shows it only once the brief's genre
+ *  matches one of them (genre first, Jaydeep 9 Dec 2026); anything without `when` is always shown. */
+export function isShown(item, answers) {
+  const w = item && item.when;
+  if (!w) return true;
+  return Object.entries(w).every(([qid, ids]) => {
+    const a = answers && answers[qid];
+    return !!a && Array.isArray(a.choice) && a.choice.some((c) => ids.includes(c));
+  });
+}
+
+/** The questions to ask for these answers, each with only its options that apply. */
+export function visibleQuestions(questions, answers = {}) {
+  return allQuestions(questions).filter((q) => isShown(q, answers)).map((q) => (q.options ? { ...q, options: q.options.filter((o) => isShown(o, answers)) } : q)).filter((q) => q.type === "text" || q.options.length >= 2 || (q.options.length === 1 && q.type === "many"));
+}
+
 /** A brief made from the benchmark (the Podger film): every benchmark option picked. */
 export function benchmarkBrief(questions, film = "New film") {
   const answers = {};
-  for (const q of allQuestions(questions)) {
+  const g = allQuestions(questions).find((q) => q.id === "genre");
+  if (g) answers.genre = { choice: g.options.filter((o) => o.benchmark).map((o) => o.id), other: "", why: "", decides: g.default_owner || "" };
+  for (const q of visibleQuestions(questions, answers)) {
     if (q.type === "text") continue;
     const pick = (q.options || []).filter((o) => o.benchmark).map((o) => o.id);
     if (pick.length) answers[q.id] = { choice: q.type === "one" ? pick.slice(0, 1) : pick, other: "", why: "", decides: q.default_owner || "" };
@@ -35,42 +53,51 @@ export function checkBrief(questions, brief) {
   const errors = [], warnings = [];
   if (!brief || brief.schema !== BRIEF_SCHEMA) errors.push(`schema must be ${BRIEF_SCHEMA}`);
   if (!brief || typeof brief.film !== "string" || !brief.film.trim()) errors.push("film name missing");
-  const qs = allQuestions(questions);
-  const byId = new Map(qs.map((q) => [q.id, q]));
   const answers = (brief && brief.answers) || {};
+  const qs = visibleQuestions(questions, answers);
+  const byId = new Map(allQuestions(questions).map((q) => [q.id, q]));
+  const shown = new Set(qs.map((q) => q.id));
+  if (byId.has("genre") && !isAnswered(answers.genre)) warnings.push("genre: not answered yet (the questions depend on it)");
   for (const [id, a] of Object.entries(answers)) {
     const q = byId.get(id);
     if (!q) { errors.push(`unknown question ${id}`); continue; }
+    if (!shown.has(id)) { if (isAnswered(a)) warnings.push(`${id}: not asked for this genre; ignored`); continue; }
     const choice = Array.isArray(a.choice) ? a.choice : [];
     if (q.type === "text" && choice.length) errors.push(`${id}: a text question takes words, not choices`);
     if (q.type === "one" && choice.length > 1) errors.push(`${id}: pick one`);
     const ids = new Set((q.options || []).map((o) => o.id));
     for (const c of choice) if (!ids.has(c)) errors.push(`${id}: unknown option ${c}`);
-    for (const c of choice) { const opt = (q.options || []).find((o) => o.id === c); if (opt && opt.avoid) warnings.push(`${id}: "${opt.label}" is marked not recommended${opt.hint ? ` (${opt.hint})` : ""}`); }
+    for (const c of choice) { const opt = (q.options || []).find((o) => o.id === c); if (opt && !isShown(opt, answers)) warnings.push(`${id}: "${opt.label}" does not fit this genre`); if (opt && opt.avoid) warnings.push(`${id}: "${opt.label}" is marked not recommended${opt.hint ? ` (${opt.hint})` : ""}`); }
     if (a.decides && !questions.owners.includes(a.decides)) errors.push(`${id}: unknown owner ${a.decides}`);
   }
   // What a film cannot be made without.
-  for (const must of ["logline", "faith", "narr", "aud", "len", "style", "source", "musicRights"]) {
+  for (const must of ["genre", "form", "logline", "faith", "narr", "aud", "len", "style", "source", "musicRights"]) {
     if (byId.has(must) && !isAnswered(answers[must])) warnings.push(`${must}: not answered yet (needed before production)`);
   }
   const answered = qs.filter((q) => isAnswered(answers[q.id])).length;
   return { errors, warnings, answered, total: qs.length };
 }
 
-/** Turn a brief into the film's rules: one line per answered question, in the questions' order, plus the
- *  settings the kit acts on directly. */
+/** Turn a brief into the film's directives: compact, declarative, ids not prose.
+ *  { film, slug, genre, settings: { qid: optionId | [optionIds] | "text" }, by: { dept: [qid...] },
+ *    notes: { qid: { why?, decides? } } (only where given) }. The kit reads `settings`; nothing here is prose to obey. */
 export function compileRules(questions, brief) {
-  const lines = [], settings = {};
+  const settings = {}, by = {}, notes = {};
   const answers = (brief && brief.answers) || {};
-  for (const d of questions.departments) for (const q of d.questions) {
+  for (const q of visibleQuestions(questions, answers)) {
     const a = answers[q.id];
     if (!isAnswered(a)) continue;
-    const labels = (a.choice || []).map((c) => (q.options || []).find((o) => o.id === c)?.label).filter(Boolean);
-    const said = [...labels, ...(a.other && a.other.trim() ? [a.other.trim()] : [])].join("; ");
-    lines.push({ dept: d.id, id: q.id, rule: `${q.q}: ${said}`, why: a.why || "", decides: a.decides || q.default_owner || "", engine: q.engine });
-    settings[q.id] = q.type === "text" ? a.other.trim() : q.type === "one" ? (a.choice[0] ?? a.other) : [...(a.choice || []), ...(a.other ? [a.other] : [])];
+    const ok = new Set((q.options || []).map((o) => o.id));
+    const choice = (a.choice || []).filter((c) => ok.has(c));
+    const other = a.other && a.other.trim() ? a.other.trim() : "";
+    settings[q.id] = q.type === "text" ? other : q.type === "one" ? (choice[0] ?? other) : other ? [...choice, other] : choice;
+    (by[q.dept] = by[q.dept] || []).push(q.id);
+    const n = {};
+    if (a.why) n.why = a.why;
+    if (a.decides && a.decides !== q.default_owner) n.decides = a.decides;
+    if (Object.keys(n).length) notes[q.id] = n;
   }
-  return { film: brief.film, slug: brief.slug || slugOf(brief.film), lines, settings };
+  return { film: brief.film, slug: brief.slug || slugOf(brief.film), genre: settings.genre || [], settings, by, notes };
 }
 
 /** Scene sheet checks the kit runs before anything is paid for (presence, talking shots, clock, coverage).

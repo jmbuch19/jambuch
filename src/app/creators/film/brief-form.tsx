@@ -4,9 +4,11 @@ import { startTransition, useActionState, useEffect, useMemo, useState, type For
 import { submitBrief, type BriefState } from "./actions";
 import { SpamCheckBox, sendLabel, useSpamCheck } from "../../spam-check";
 import f from "./film.module.css";
+import { isShown } from "@/engine-mirror/engine/filmbrief.mjs";
 
-type Opt = { id: string; label: string; hint?: string; benchmark?: boolean; avoid?: boolean };
-type Q = { id: string; q: string; type: "one" | "many" | "text"; options?: Opt[]; ask_self: string; ask_crew: string; default_owner: string };
+type When = Record<string, string[]>;
+type Opt = { id: string; label: string; hint?: string; benchmark?: boolean; avoid?: boolean; when?: When };
+type Q = { id: string; q: string; type: "one" | "many" | "text"; options?: Opt[]; ask_self: string; ask_crew: string; default_owner: string; when?: When; examples?: string[] };
 type Dept = { id: string; name: string; why: string; questions: Q[] };
 type Answer = { choice: string[]; other: string; why: string; decides: string };
 const DRAFT = "film-brief-draft";
@@ -16,8 +18,10 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
   const check = useSpamCheck("film_brief");
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [film, setFilm] = useState("");
-  const total = useMemo(() => departments.reduce((n, d) => n + d.questions.length, 0), [departments]);
-  const done = Object.values(answers).filter((a) => a.choice.length || a.other.trim()).length;
+  // Genre first: a question or option with `when` shows only once the chosen genre matches (engine/filmbrief.mjs).
+  const shown = useMemo(() => departments.map((d) => ({ ...d, questions: d.questions.filter((q) => isShown(q, answers)).map((q) => (q.options ? { ...q, options: q.options.filter((o) => isShown(o, answers)) } : q)) })).filter((d) => d.questions.length), [departments, answers]);
+  const total = shown.reduce((n, d) => n + d.questions.length, 0);
+  const done = shown.reduce((n, d) => n + d.questions.filter((q) => { const a = answers[q.id]; return a && (a.choice.length || a.other.trim()); }).length, 0);
 
   // The visitor's draft stays in this browser until it is sent.
   useEffect(() => {
@@ -41,10 +45,13 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
   };
   const useBenchmark = () => {
     const next = { ...answers };
+    const g = departments.flatMap((d) => d.questions).find((q) => q.id === "genre");
+    if (g && !(next.genre && next.genre.choice.length)) next.genre = { choice: (g.options || []).filter((o) => o.benchmark).map((o) => o.id), other: "", why: "", decides: "" };
     for (const d of departments) for (const q of d.questions) {
+      if (!isShown(q, next)) continue;
       const a = next[q.id];
       if (a && (a.choice.length || a.other.trim())) continue;
-      const pick = (q.options || []).filter((o) => o.benchmark).map((o) => o.id);
+      const pick = (q.options || []).filter((o) => o.benchmark && isShown(o, next)).map((o) => o.id);
       if (pick.length) next[q.id] = { choice: q.type === "one" ? pick.slice(0, 1) : pick, other: "", why: "", decides: "" };
     }
     setAnswers(next);
@@ -81,7 +88,7 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
         <input name="film" value={film} onChange={(e) => setFilm(e.target.value)} maxLength={200} required />
       </label>
 
-      {departments.map((d) => (
+      {shown.map((d) => (
         <section key={d.id} className={f.dept} aria-labelledby={`d-${d.id}`}>
           <h2 id={`d-${d.id}`}>{d.name}</h2>
           <p className={f.why}>{d.why}</p>
@@ -102,7 +109,7 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
                     ))}
                   </div>
                 )}
-                <input className={f.other} aria-label={q.type === "text" ? q.q : "In your own words"} placeholder={q.type === "text" ? "Write it here" : "Or in your own words"} value={a.other} onChange={(e) => put(q.id, { other: e.target.value })} maxLength={2000} />
+                <input className={f.other} aria-label={q.type === "text" ? q.q : "In your own words"} placeholder={q.type === "text" ? (q.examples ? `e.g. ${q.examples[0]}` : "Write it here") : "Or in your own words"} value={a.other} onChange={(e) => put(q.id, { other: e.target.value })} maxLength={2000} />
                 <details className={f.more}>
                   <summary>Ask yourself · Ask your team · Why</summary>
                   <p><b>Ask yourself.</b> {q.ask_self}</p>

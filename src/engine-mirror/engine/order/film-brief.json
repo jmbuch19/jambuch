@@ -1,7 +1,7 @@
 {
  "schema": "jambuch.film-brief-questions/1",
- "version": "2026-12-09",
- "note": "The Director's Brief: the questions a director, the crew and every stakeholder answer before a film is made (Jaydeep, 9 Dec 2026). One source for the engine's film kit, the jambuch.in 'Direct your film' page and the studio's own Brief page. Change it here first, with its test (engine/filmbrief.test.mjs).",
+ "version": "2026-12-09b",
+ "note": "The Director's Brief: the questions a director, the crew and every stakeholder answer before a film is made (Jaydeep, 9 Dec 2026). One source for the engine's film kit, the jambuch.in 'Direct your film' page and the studio's own Brief page. Change it here first, with its test (engine/filmbrief.test.mjs). Genre first: a question or option with `when: {genre:[...]}` is shown only when the brief's genre matches (Jaydeep, 9 Dec 2026).",
  "owners": [
   "Director",
   "Writer",
@@ -10,6 +10,89 @@
   "Audience test"
  ],
  "departments": [
+  {
+   "id": "genre",
+   "name": "Genre and form",
+   "why": "The genre decides which questions matter: a farce, a devotional film and a documentary are directed differently.",
+   "questions": [
+    {
+     "id": "genre",
+     "q": "Genre",
+     "type": "many",
+     "ask_self": "Which shelf would a viewer find this film on? Pick one, or two at most.",
+     "ask_crew": "Does every department know what this genre promises the audience and what it never does?",
+     "engine": "Shows only the questions and options that fit the genre; chooses the music palette, pacing and checks.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "comedy",
+       "label": "Comedy or farce",
+       "benchmark": true
+      },
+      {
+       "id": "drama",
+       "label": "Family drama"
+      },
+      {
+       "id": "myth",
+       "label": "Mythological or devotional"
+      },
+      {
+       "id": "suspense",
+       "label": "Mystery or suspense"
+      },
+      {
+       "id": "adventure",
+       "label": "Adventure or action"
+      },
+      {
+       "id": "romance",
+       "label": "Romance"
+      },
+      {
+       "id": "fable",
+       "label": "Children's fable"
+      },
+      {
+       "id": "doc",
+       "label": "Documentary or explainer"
+      },
+      {
+       "id": "music",
+       "label": "Music video"
+      }
+     ]
+    },
+    {
+     "id": "form",
+     "q": "Form",
+     "type": "one",
+     "ask_self": "Who tells the story: the actors, a narrator, or the song?",
+     "ask_crew": "Writer: does the source have enough dialogue to play it without a narrator?",
+     "engine": "Sets the voice plan (cast only, narrator, or song-led) and the screenplay format.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "play",
+       "label": "A play on screen: actors only",
+       "benchmark": true
+      },
+      {
+       "id": "narrated",
+       "label": "A narrated story with acted lines"
+      },
+      {
+       "id": "told",
+       "label": "Told by a narrator over pictures"
+      },
+      {
+       "id": "song",
+       "label": "Song-led: the music carries it"
+      }
+     ]
+    }
+   ]
+  },
   {
    "id": "vision",
    "name": "Vision",
@@ -22,7 +105,11 @@
      "ask_self": "Can a stranger repeat it after hearing it once?",
      "ask_crew": "Writer: does every scene serve this sentence?",
      "engine": "Printed on every scene sheet; prompts and cuts are checked against it.",
-     "default_owner": "Director"
+     "default_owner": "Director",
+     "examples": [
+      "A proud uncle insists on hanging a picture himself and wrecks the house doing it.",
+      "A boy who fears the dark must cross the forest to fetch medicine."
+     ]
     },
     {
      "id": "theme",
@@ -31,7 +118,11 @@
      "ask_self": "What will the audience understand about people after the last laugh?",
      "ask_crew": "Everyone: which scene says it without saying it?",
      "engine": "Recorded in the brief; guides which moments get a held beat.",
-     "default_owner": "Director"
+     "default_owner": "Director",
+     "examples": [
+      "Pride that will not ask for help",
+      "Courage is acting while afraid"
+     ]
     },
     {
      "id": "feelEnd",
@@ -78,7 +169,11 @@
      "ask_self": "What exactly do I admire in each: the timing, the light, the music?",
      "ask_crew": "Crew: name one technique from each, never a shot to copy.",
      "engine": "Technique notes go into prompts; no names of studios or films are ever put in a prompt.",
-     "default_owner": "Director"
+     "default_owner": "Director",
+     "examples": [
+      "Laurel and Hardy's domestic disasters",
+      "Satyajit Ray's quiet family scenes"
+     ]
     },
     {
      "id": "arc",
@@ -93,7 +188,14 @@
        "id": "escalation-to-collapse",
        "label": "Escalation to collapse",
        "hint": "each try worse than the last",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "suspense",
+         "adventure"
+        ]
+       }
       },
       {
        "id": "quiet-to-storm-and-back",
@@ -110,6 +212,44 @@
       {
        "id": "two-worlds-collide",
        "label": "Two worlds collide"
+      },
+      {
+       "id": "trial-and-triumph",
+       "label": "Trial and triumph",
+       "when": {
+        "genre": [
+         "myth",
+         "adventure",
+         "fable"
+        ]
+       }
+      },
+      {
+       "id": "mystery-solved",
+       "label": "A question hidden, then solved",
+       "when": {
+        "genre": [
+         "suspense"
+        ]
+       }
+      },
+      {
+       "id": "question-to-answer",
+       "label": "A question asked, then answered",
+       "when": {
+        "genre": [
+         "doc"
+        ]
+       }
+      },
+      {
+       "id": "verse-chorus",
+       "label": "Verse and chorus building to the last chorus",
+       "when": {
+        "genre": [
+         "music"
+        ]
+       }
       }
      ]
     }
@@ -196,37 +336,129 @@
        "id": "farce",
        "label": "Farce",
        "hint": "escalating domestic chaos",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy"
+        ]
+       }
       },
       {
        "id": "warm-family-comedy",
        "label": "Warm family comedy",
        "hint": "fond, never cruel",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable",
+         "drama"
+        ]
+       }
       },
       {
        "id": "satire",
-       "label": "Satire"
+       "label": "Satire",
+       "when": {
+        "genre": [
+         "comedy"
+        ]
+       }
       },
       {
        "id": "gentle-melancholy",
-       "label": "Gentle melancholy"
+       "label": "Gentle melancholy",
+       "when": {
+        "genre": [
+         "drama",
+         "romance",
+         "doc"
+        ]
+       }
       },
       {
        "id": "tragedy",
-       "label": "Tragedy"
+       "label": "Tragedy",
+       "when": {
+        "genre": [
+         "drama",
+         "myth",
+         "romance"
+        ]
+       }
       },
       {
        "id": "adventure",
-       "label": "Adventure"
+       "label": "Adventure",
+       "when": {
+        "genre": [
+         "adventure",
+         "fable",
+         "myth"
+        ]
+       }
       },
       {
        "id": "devotional",
-       "label": "Devotional"
+       "label": "Devotional",
+       "when": {
+        "genre": [
+         "myth",
+         "music"
+        ]
+       }
       },
       {
        "id": "mystery-or-suspense",
-       "label": "Mystery or suspense"
+       "label": "Mystery or suspense",
+       "when": {
+        "genre": [
+         "suspense",
+         "adventure"
+        ]
+       }
+      },
+      {
+       "id": "heroic",
+       "label": "Heroic and grand",
+       "when": {
+        "genre": [
+         "myth",
+         "adventure"
+        ]
+       }
+      },
+      {
+       "id": "tender",
+       "label": "Tender",
+       "when": {
+        "genre": [
+         "romance",
+         "drama",
+         "music"
+        ]
+       }
+      },
+      {
+       "id": "curious",
+       "label": "Curious and clear",
+       "when": {
+        "genre": [
+         "doc",
+         "fable"
+        ]
+       }
+      },
+      {
+       "id": "lyrical",
+       "label": "Lyrical",
+       "when": {
+        "genre": [
+         "music",
+         "romance",
+         "myth"
+        ]
+       }
       }
      ]
     },
@@ -266,8 +498,9 @@
       },
       {
        "id": "the-clock-as-a-timer",
-       "label": "The clock as a timer",
-       "benchmark": true
+       "label": "A ticking deadline",
+       "benchmark": true,
+       "hint": "a clock, a train, a guest arriving"
       },
       {
        "id": "silence-before-the-punch",
@@ -276,10 +509,19 @@
       },
       {
        "id": "character-irony-he-never-notices",
-       "label": "Character irony: he never notices",
+       "label": "Character irony: the hero never notices",
        "benchmark": true
       }
-     ]
+     ],
+     "when": {
+      "genre": [
+       "comedy",
+       "fable",
+       "drama",
+       "romance",
+       "adventure"
+      ]
+     }
     },
     {
      "id": "aud",
@@ -353,8 +595,9 @@
       },
       {
        "id": "kathiyawadi-for-the-comic-characters",
-       "label": "Kathiyawadi for the comic characters",
-       "benchmark": true
+       "label": "A regional dialect for some characters",
+       "benchmark": true,
+       "hint": "e.g. Kathiyawadi for the comic ones"
       },
       {
        "id": "mixed-by-character",
@@ -381,7 +624,15 @@
      "options": [
       {
        "id": "a-button-joke",
-       "label": "A button joke"
+       "label": "A button joke",
+       "when": {
+        "genre": [
+         "comedy",
+         "fable",
+         "drama",
+         "romance"
+        ]
+       }
       },
       {
        "id": "a-quiet-tag-after-the-title",
@@ -396,6 +647,181 @@
       {
        "id": "a-cliffhanger",
        "label": "A cliffhanger"
+      },
+      {
+       "id": "reveal",
+       "label": "A last reveal",
+       "when": {
+        "genre": [
+         "suspense"
+        ]
+       }
+      },
+      {
+       "id": "blessing",
+       "label": "A blessing or invocation",
+       "when": {
+        "genre": [
+         "myth"
+        ]
+       }
+      },
+      {
+       "id": "call",
+       "label": "A call to action",
+       "when": {
+        "genre": [
+         "doc"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "scripture",
+     "q": "Which text and version",
+     "type": "one",
+     "when": {
+      "genre": [
+       "myth"
+      ]
+     },
+     "ask_self": "Whose telling will devotees hold it against?",
+     "ask_crew": "Writer: which passages are sacred and may not be changed?",
+     "engine": "Names the source in the screenplay; marks verses that must be kept word for word.",
+     "default_owner": "Writer",
+     "options": [
+      {
+       "id": "valmiki",
+       "label": "Valmiki"
+      },
+      {
+       "id": "tulsidas",
+       "label": "Tulsidas (Ramcharitmanas)"
+      },
+      {
+       "id": "regional",
+       "label": "A regional retelling",
+       "hint": "name it"
+      },
+      {
+       "id": "ours",
+       "label": "Our own retelling, faithful in spirit"
+      }
+     ]
+    },
+    {
+     "id": "knows",
+     "q": "Who knows more",
+     "type": "one",
+     "when": {
+      "genre": [
+       "suspense"
+      ]
+     },
+     "ask_self": "Do I want dread or surprise?",
+     "ask_crew": "Editor: where exactly is each clue seen?",
+     "engine": "Orders the screenplay's reveals; checks that every clue is shown before it is used.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "ahead",
+       "label": "The audience knows more than the hero",
+       "hint": "suspense"
+      },
+      {
+       "id": "with",
+       "label": "The audience learns with the hero",
+       "hint": "mystery"
+      },
+      {
+       "id": "fooled",
+       "label": "The audience is misled until the reveal",
+       "hint": "twist"
+      }
+     ]
+    },
+    {
+     "id": "clues",
+     "q": "Clues",
+     "type": "one",
+     "when": {
+      "genre": [
+       "suspense"
+      ]
+     },
+     "ask_self": "Will the viewer feel cheated?",
+     "ask_crew": "Camera: which inserts carry the clues?",
+     "engine": "Adds a clue insert per clue and checks it comes before the reveal.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "fair",
+       "label": "Every clue seen before the reveal"
+      },
+      {
+       "id": "herring",
+       "label": "One red herring"
+      },
+      {
+       "id": "none",
+       "label": "No clues: pure surprise"
+      }
+     ]
+    },
+    {
+     "id": "facts",
+     "q": "Facts",
+     "type": "one",
+     "when": {
+      "genre": [
+       "doc"
+      ]
+     },
+     "ask_self": "Which claim could be challenged?",
+     "ask_crew": "Writer: is every number checked against a source?",
+     "engine": "Each line of narration carries its source; unsourced lines are flagged.",
+     "default_owner": "Writer",
+     "options": [
+      {
+       "id": "cited",
+       "label": "Every claim has its source on screen"
+      },
+      {
+       "id": "desc",
+       "label": "Sources in the description"
+      },
+      {
+       "id": "kids",
+       "label": "Simplified for children, still true"
+      }
+     ]
+    },
+    {
+     "id": "moral",
+     "q": "The moral",
+     "type": "one",
+     "when": {
+      "genre": [
+       "fable"
+      ]
+     },
+     "ask_self": "Will a child repeat it the next day?",
+     "ask_crew": "Writer: does the ending earn it?",
+     "engine": "Adds or forbids a closing moral line.",
+     "default_owner": "Writer",
+     "options": [
+      {
+       "id": "said",
+       "label": "Said aloud at the end"
+      },
+      {
+       "id": "shown",
+       "label": "Shown, never said"
+      },
+      {
+       "id": "none",
+       "label": "No moral"
       }
      ]
     }
@@ -466,11 +892,26 @@
        "id": "everyone-mildly-frustrated-everyone-fond",
        "label": "Everyone mildly frustrated, everyone fond",
        "hint": "mixed in every line",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable",
+         "drama"
+        ]
+       }
       },
       {
        "id": "a-clear-villain-and-victims",
-       "label": "A clear villain and victims"
+       "label": "A clear villain and victims",
+       "when": {
+        "genre": [
+         "adventure",
+         "suspense",
+         "myth",
+         "fable"
+        ]
+       }
       },
       {
        "id": "everyone-sincere",
@@ -671,8 +1112,8 @@
      "options": [
       {
        "id": "warm-and-bright-then-dimmer-and-later-th",
-       "label": "Warm and bright, then dimmer and later, then moonlight",
-       "hint": "the evening wears on",
+       "label": "The light follows the time of day",
+       "hint": "warm evening, later dimmer, then moonlight",
        "benchmark": true
       },
       {
@@ -696,17 +1137,17 @@
      "options": [
       {
        "id": "the-clock",
-       "label": "The clock",
+       "label": "A clock or time device",
        "benchmark": true
       },
       {
        "id": "the-picture-itself",
-       "label": "The picture itself",
+       "label": "The object at the heart of the story",
        "benchmark": true
       },
       {
        "id": "a-prop-that-travels-the-coat-the-hammer",
-       "label": "A prop that travels (the coat, the hammer)",
+       "label": "A prop that travels from scene to scene",
        "benchmark": true
       },
       {
@@ -804,6 +1245,62 @@
       {
        "id": "a-square-cover",
        "label": "A square cover"
+      }
+     ]
+    },
+    {
+     "id": "divine",
+     "q": "How the divine is shown",
+     "type": "one",
+     "when": {
+      "genre": [
+       "myth"
+      ]
+     },
+     "ask_self": "What would a devout grandmother accept?",
+     "ask_crew": "Picture: which iconography is fixed (colour, weapons, ornaments)?",
+     "engine": "Adds the iconography to every prompt of that figure; forbids the rest.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "glow",
+       "label": "In human form with a soft glow"
+      },
+      {
+       "id": "symbol",
+       "label": "By symbol only: light, lotus, a footprint"
+      },
+      {
+       "id": "never",
+       "label": "Never shown directly"
+      }
+     ]
+    },
+    {
+     "id": "archive",
+     "q": "Pictures for facts",
+     "type": "many",
+     "when": {
+      "genre": [
+       "doc"
+      ]
+     },
+     "ask_self": "Where would a picture mislead?",
+     "ask_crew": "Producer: licences for each archive item?",
+     "engine": "Routes each beat to painting, diagram or a licensed archive item; credits listed.",
+     "default_owner": "Producer",
+     "options": [
+      {
+       "id": "recon",
+       "label": "Reconstructions in the film's style"
+      },
+      {
+       "id": "maps",
+       "label": "Maps and diagrams"
+      },
+      {
+       "id": "photos",
+       "label": "Archive photos, licensed"
       }
      ]
     }
@@ -1020,7 +1517,14 @@
        "id": "the-camera-reacts",
        "label": "The camera reacts"
       }
-     ]
+     ],
+     "when": {
+      "genre": [
+       "comedy",
+       "fable",
+       "adventure"
+      ]
+     }
     },
     {
      "id": "impact",
@@ -1210,6 +1714,64 @@
        "label": "Left to the model"
       }
      ]
+    },
+    {
+     "id": "stunts",
+     "q": "Action",
+     "type": "one",
+     "when": {
+      "genre": [
+       "adventure",
+       "myth"
+      ]
+     },
+     "ask_self": "Is the action telling the story or filling time?",
+     "ask_crew": "Camera: where does each blow land, and what does it show?",
+     "engine": "Splits fights into one-move clips with result inserts.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "cuts",
+       "label": "Told by cuts and results"
+      },
+      {
+       "id": "moves",
+       "label": "Short clean clips, one move each"
+      },
+      {
+       "id": "take",
+       "label": "One long take"
+      }
+     ]
+    },
+    {
+     "id": "silence",
+     "q": "Big feelings are shown by",
+     "type": "many",
+     "when": {
+      "genre": [
+       "drama",
+       "romance"
+      ]
+     },
+     "ask_self": "Where would a word spoil the moment?",
+     "ask_crew": "Editor: how long can a silent look hold?",
+     "engine": "Marks silent beats in the screenplay; the cut holds on faces there.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "words",
+       "label": "Words"
+      },
+      {
+       "id": "looks",
+       "label": "Looks and silence"
+      },
+      {
+       "id": "music",
+       "label": "Music"
+      }
+     ]
     }
    ]
   },
@@ -1255,7 +1817,14 @@
       {
        "id": "after-a-crash",
        "label": "After a crash",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable",
+         "adventure"
+        ]
+       }
       },
       {
        "id": "after-a-punchline",
@@ -1323,6 +1892,34 @@
        "label": "Dissolves"
       }
      ]
+    },
+    {
+     "id": "lyric",
+     "q": "Pictures follow",
+     "type": "one",
+     "when": {
+      "genre": [
+       "music"
+      ]
+     },
+     "ask_self": "Is the song telling the story, or the pictures?",
+     "ask_crew": "Editor: cut on the beat or on the line?",
+     "engine": "Builds the cut from the song's timing (lines or beats).",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "lines",
+       "label": "Every lyric line"
+      },
+      {
+       "id": "beat",
+       "label": "The beat"
+      },
+      {
+       "id": "story",
+       "label": "A story beside the song"
+      }
+     ]
     }
    ]
   },
@@ -1374,22 +1971,47 @@
       {
        "id": "scramble-romp",
        "label": "Scramble romp",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable"
+        ]
+       }
       },
       {
        "id": "tinker-mischief",
        "label": "Tinker mischief",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable"
+        ]
+       }
       },
       {
        "id": "crash-galop",
        "label": "Crash galop",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable"
+        ]
+       }
       },
       {
        "id": "midnight-lullaby",
        "label": "Midnight lullaby",
-       "benchmark": true
+       "benchmark": true,
+       "when": {
+        "genre": [
+         "comedy",
+         "fable",
+         "drama"
+        ]
+       }
       },
       {
        "id": "tender",
@@ -1397,11 +2019,52 @@
       },
       {
        "id": "suspense",
-       "label": "Suspense"
+       "label": "Suspense",
+       "when": {
+        "genre": [
+         "suspense",
+         "adventure"
+        ]
+       }
       },
       {
        "id": "devotional",
-       "label": "Devotional"
+       "label": "Devotional",
+       "when": {
+        "genre": [
+         "myth",
+         "music"
+        ]
+       }
+      },
+      {
+       "id": "heroic",
+       "label": "Heroic",
+       "when": {
+        "genre": [
+         "myth",
+         "adventure"
+        ]
+       }
+      },
+      {
+       "id": "romantic",
+       "label": "Romantic",
+       "when": {
+        "genre": [
+         "romance",
+         "music"
+        ]
+       }
+      },
+      {
+       "id": "underscore",
+       "label": "Neutral underscore",
+       "when": {
+        "genre": [
+         "doc"
+        ]
+       }
       }
      ]
     },
@@ -1470,7 +2133,13 @@
        "id": "a-sting-on-the-punch",
        "label": "A sting on the punch"
       }
-     ]
+     ],
+     "when": {
+      "genre": [
+       "comedy",
+       "fable"
+      ]
+     }
     },
     {
      "id": "sfx",
@@ -1514,6 +2183,35 @@
       {
        "id": "silence-for-effect",
        "label": "Silence for effect"
+      }
+     ]
+    },
+    {
+     "id": "shloka",
+     "q": "Verses",
+     "type": "one",
+     "when": {
+      "genre": [
+       "myth",
+       "music"
+      ]
+     },
+     "ask_self": "Which verse is the heart of the film?",
+     "ask_crew": "Sound: who sings or recites, in which raga or metre?",
+     "engine": "Plans the verse recordings and their place in the cut.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "sung",
+       "label": "Sung"
+      },
+      {
+       "id": "recited",
+       "label": "Recited"
+      },
+      {
+       "id": "none",
+       "label": "Not used"
       }
      ]
     }
