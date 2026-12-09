@@ -350,6 +350,28 @@ export const TABLES: TableConfig[] = [
     canDelete: false,
   },
   {
+    // The Director's Brief as a film order (owner, 9 Dec 2026): /creators/film. The brief is the engine's format
+    // (jambuch.film-brief/1); the studio's film kit reads it as the film's rules.
+    table: "film_briefs",
+    label: "Film briefs",
+    key: "id",
+    fields: [
+      { name: "created_at", label: "Received", type: "text", readOnly: true },
+      { name: "film", label: "Film", type: "text", readOnly: true },
+      { name: "name", label: "Name", type: "text", readOnly: true },
+      { name: "email", label: "Email", type: "text", readOnly: true },
+      { name: "phone", label: "Phone", type: "text", readOnly: true },
+      { name: "answered", label: "Decisions made", type: "text", readOnly: true },
+      { name: "brief", label: "The brief (JSON)", type: "textarea", readOnly: true },
+      { name: "state", label: "State (new, read, quoted, ordered, declined)", type: "text" },
+      { name: "note", label: "Our note", type: "textarea" },
+    ],
+    list: ["film", "name", "answered", "state", "created_at"],
+    order: [{ column: "created_at", ascending: false }],
+    canCreate: false,
+    canDelete: true,
+  },
+  {
     table: "ideas",
     label: "Ideas inbox",
     key: "id",
@@ -446,6 +468,7 @@ export const ITEM_META: Record<
   notebook: { title: "title", thumb: "image_url" },
   books: { title: "title" },
   ideas: { title: "message" },
+  film_briefs: { title: "film" },
   courtyard_invites: { title: "name" },
   courtyard_submissions: { title: "title" },
   courtyard_series: { title: "title", children: [{ table: "courtyard_submissions", fk: "series_id" }] },

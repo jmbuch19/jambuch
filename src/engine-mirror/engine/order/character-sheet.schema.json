@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jambuch.in/engine/order/character-sheet.schema.json",
+  "title": "Master character sheet and style of one story (3 Dec 2026)",
+  "description": "Made at the start of every project, BEFORE any scene is painted, by READING the story (the upload, or its core) first and then deciding who must look the same everywhere. Every character and every look is proved with quotes from the story (checked word for word by engine/charsheet.mjs). The painting tool takes its anchors, written descriptions, standing rules and style from here, never from copies in a chapter plan. Rules: docs/character-sheet.md.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "unit",
+    "reading",
+    "style",
+    "characters",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "e.g. ramayana, bhadrambhadra, an order id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "raised on every approved change; each painting records the version it used"
+    },
+    "unit": {
+      "enum": [
+        "paragraph",
+        "chapter"
+      ],
+      "description": "what `from`/`to` and `appears` count: ¶ numbers of the script (1-based) or chapter numbers"
+    },
+    "legacy": {
+      "type": "boolean",
+      "description": "true only for a sheet gathered from a project made before this rule (the Ramayana): quotes may be missing"
+    },
+    "reading": {
+      "type": "object",
+      "description": "What the reader understood BEFORE deciding anything: the story's core in a few lines, its world, and the reader's honest doubts.",
+      "required": [
+        "core",
+        "period_place"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "type": "string",
+          "minLength": 20,
+          "description": "the story's core in 2-4 sentences, in English"
+        },
+        "period_place": {
+          "type": "string"
+        },
+        "audience": {
+          "enum": [
+            "children",
+            "family",
+            "adults"
+          ]
+        },
+        "doubts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "what the story does not say (an age, a colour) and the reader had to choose: asked of the writer on the board"
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "required": [
+        "suffix"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "a style card id from assets/cards/style, when one is used"
+        },
+        "suffix": {
+          "type": "string",
+          "minLength": 40,
+          "description": "the MASTER STYLE SUFFIX: the same words in every painting's prompt"
+        },
+        "period": {
+          "type": "string",
+          "description": "the period block every prompt carries (dress, buildings, objects)"
+        },
+        "reference": {
+          "$ref": "#/$defs/image",
+          "description": "the style reference picture (palette and detail only, never composition)"
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "description": "standing rules every prompt carries (e.g. 'only the hero is ever blue-skinned'); `unique` names a mark only one character may have",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 8
+          },
+          "unique": {
+            "type": "object",
+            "required": [
+              "mark"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "mark": {
+                "type": "string"
+              },
+              "character": {
+                "type": "string"
+              },
+              "characters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "one person under several entries (rama, rama-young, rama-prince)"
+              }
+            },
+            "description": "a mark only this character may carry: `character`, or `characters` when one person has several entries"
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "description": "kinds of beings or crowds drawn the same way everywhere (vanaras, rakshasas, the townspeople)",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "names_in_story",
+          "looks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "names_in_story": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "how the story names this character, in its own script; each must occur in the text"
+          },
+          "role": {
+            "enum": [
+              "hero",
+              "heroine",
+              "main",
+              "supporting",
+              "minor",
+              "divine",
+              "group"
+            ]
+          },
+          "appears": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "the ¶ (or chapter) numbers the character is in"
+          },
+          "voice": {
+            "type": "string",
+            "description": "the voice card id, when cast"
+          },
+          "real_person": {
+            "type": "boolean",
+            "description": "a real person (the author, a family member): only their own photos, cropped or panned, never painted from imagination unless they agree"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/quote"
+            },
+            "description": "the story's words that fix who this is"
+          },
+          "looks": {
+            "type": "array",
+            "minItems": 1,
+            "description": "one look per stage of the story (exile, then crowned; Daulatshankar, then Bhadrambhadra); in order, not overlapping",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "from",
+                "entry"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "entry": {
+                  "type": "string",
+                  "minLength": 30,
+                  "description": "the written description every prompt with this character carries, word for word"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/quote"
+                  },
+                  "description": "the story's words for this look (a dress, an age, a change)"
+                },
+                "anchor": {
+                  "$ref": "#/$defs/image",
+                  "description": "the SOLO anchor painting of this look: one character alone, approved before any scene shows them"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "draft",
+            "anchors-painting",
+            "approved"
+          ]
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quote": {
+      "type": "object",
+      "required": [
+        "quote",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "type": "string",
+          "minLength": 12,
+          "description": "word for word from the story, its own script"
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the ¶ (or chapter) it is in"
+        },
+        "shows": {
+          "type": "string"
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "path under the engine home, e.g. video/ch37/img/K21.png"
+        },
+        "uri": {
+          "type": "string",
+          "pattern": "^r2://",
+          "description": "the copy in the engine's private bucket (r2://bucket/key), set by `charsheet.mjs publish`"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "painted",
+            "approved"
+          ]
+        },
+        "solo": {
+          "type": "boolean",
+          "description": "true: the character alone in the picture (a two-character anchor gets copied wrongly: ch58)"
+        }
+      }
+    }
+  }
+}

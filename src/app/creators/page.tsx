@@ -62,6 +62,9 @@ export default async function CreatorsPage() {
             <a href="#examples" className={h.btnOutline}>
               Hear and see our work
             </a>
+            <Link href="/creators/film" className={h.btnOutline}>
+              Direct your film
+            </Link>
           </div>
           {launch && (
             <p className={c.small}>
@@ -70,6 +73,23 @@ export default async function CreatorsPage() {
               time, while this month’s launch places last.
             </p>
           )}
+        </section>
+
+        {/* The Director's Brief (owner, 9 Dec 2026): anyone can direct a film here first. */}
+        <section className={c.block} aria-labelledby="direct">
+          <p className={h.eyebrow}>The Director’s Brief</p>
+          <h2 id="direct" className={c.h2}>Think like a director. You can make a film now.</h2>
+          <p lang="gu" className={`gu ${c.text}`}>ડિરેક્ટરની જેમ વિચારો. હવે તમે પણ ફિલ્મ બનાવી શકો છો.</p>
+          <p className={c.text}>
+            The story, the cast, the look, the camera, the sound, the ending: answer the questions a director answers
+            before a film is made, the same ones our studio uses for its own films, and send us your brief. We reply with a
+            plan and a price.
+          </p>
+          <div className={h.buttons}>
+            <Link href="/creators/film" className={h.btnAccent}>
+              Direct your film
+            </Link>
+          </div>
         </section>
 
         {/* StudioSaathi intro (draft, 30 Nov 2026, branch only until the owner approves the copy).

@@ -1,0 +1,2015 @@
+{
+ "schema": "jambuch.film-brief-questions/1",
+ "version": "2026-12-09",
+ "note": "The Director's Brief: the questions a director, the crew and every stakeholder answer before a film is made (Jaydeep, 9 Dec 2026). One source for the engine's film kit, the jambuch.in 'Direct your film' page and the studio's own Brief page. Change it here first, with its test (engine/filmbrief.test.mjs).",
+ "owners": [
+  "Director",
+  "Writer",
+  "Claude crew",
+  "Producer",
+  "Audience test"
+ ],
+ "departments": [
+  {
+   "id": "vision",
+   "name": "Vision",
+   "why": "Before anything is made, the director knows what the film is about and how it should feel.",
+   "questions": [
+    {
+     "id": "logline",
+     "q": "The film in one sentence (who wants what, what stands in the way)",
+     "type": "text",
+     "ask_self": "Can a stranger repeat it after hearing it once?",
+     "ask_crew": "Writer: does every scene serve this sentence?",
+     "engine": "Printed on every scene sheet; prompts and cuts are checked against it.",
+     "default_owner": "Director"
+    },
+    {
+     "id": "theme",
+     "q": "What it is really about, underneath",
+     "type": "text",
+     "ask_self": "What will the audience understand about people after the last laugh?",
+     "ask_crew": "Everyone: which scene says it without saying it?",
+     "engine": "Recorded in the brief; guides which moments get a held beat.",
+     "default_owner": "Director"
+    },
+    {
+     "id": "feelEnd",
+     "q": "What the audience feels at the very end",
+     "type": "many",
+     "ask_self": "Which ten seconds create that feeling?",
+     "ask_crew": "Editor and sound: what is the last sound we hear?",
+     "engine": "Sets the ending's music cue and hold length.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "laughing-out-loud",
+       "label": "Laughing out loud",
+       "benchmark": true
+      },
+      {
+       "id": "warmth-and-fondness",
+       "label": "Warmth and fondness",
+       "benchmark": true
+      },
+      {
+       "id": "a-lump-in-the-throat",
+       "label": "A lump in the throat"
+      },
+      {
+       "id": "awe",
+       "label": "Awe"
+      },
+      {
+       "id": "thoughtful-silence",
+       "label": "Thoughtful silence"
+      },
+      {
+       "id": "excited-for-more",
+       "label": "Excited for more",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "refs",
+     "q": "Films or works whose feel inspires this one (inspiration, never copying)",
+     "type": "text",
+     "ask_self": "What exactly do I admire in each: the timing, the light, the music?",
+     "ask_crew": "Crew: name one technique from each, never a shot to copy.",
+     "engine": "Technique notes go into prompts; no names of studios or films are ever put in a prompt.",
+     "default_owner": "Director"
+    },
+    {
+     "id": "arc",
+     "q": "The shape of the story",
+     "type": "one",
+     "ask_self": "Where is the peak, and how far from the end?",
+     "ask_crew": "Editor: does the pace quicken towards the peak?",
+     "engine": "Orders the music cues (calm, mischief, scramble, crash, wind-down).",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "escalation-to-collapse",
+       "label": "Escalation to collapse",
+       "hint": "each try worse than the last",
+       "benchmark": true
+      },
+      {
+       "id": "quiet-to-storm-and-back",
+       "label": "Quiet to storm and back"
+      },
+      {
+       "id": "rise-and-fall",
+       "label": "Rise and fall"
+      },
+      {
+       "id": "a-circle-ends-where-it-began",
+       "label": "A circle: ends where it began"
+      },
+      {
+       "id": "two-worlds-collide",
+       "label": "Two worlds collide"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "name": "Story and adaptation",
+   "why": "The source, the narrator and the laugh.",
+   "questions": [
+    {
+     "id": "faith",
+     "q": "How faithful to the source",
+     "type": "one",
+     "ask_self": "Which three moments must survive whatever else goes?",
+     "ask_crew": "Writer: what does the source say that no actor can show? How will we show it instead?",
+     "engine": "Scene list and lines come from the screenplay; nothing invented beyond the chosen freedom.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "every-beat-kept-told-by-actors",
+       "label": "Every beat kept, told by actors",
+       "hint": "the source's order and jokes intact",
+       "benchmark": true
+      },
+      {
+       "id": "faithful-but-trimmed",
+       "label": "Faithful but trimmed",
+       "hint": "drop repeats, keep the spine"
+      },
+      {
+       "id": "free-adaptation",
+       "label": "Free adaptation",
+       "hint": "new scenes allowed"
+      },
+      {
+       "id": "set-piece-only",
+       "label": "Set-piece only",
+       "hint": "one famous episode as its own film",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "narr",
+     "q": "Narrator",
+     "type": "one",
+     "ask_self": "If the narrator goes, who tells the time, the place and the joke?",
+     "ask_crew": "Camera and sound: which narrator lines become a clock, a cut, a sound?",
+     "engine": "No narrator: time devices and inserts are required in every scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "none-a-play-on-screen",
+       "label": "None: a play on screen",
+       "hint": "characters carry everything",
+       "benchmark": true
+      },
+      {
+       "id": "opening-line-only",
+       "label": "Opening line only"
+      },
+      {
+       "id": "between-scenes",
+       "label": "Between scenes"
+      },
+      {
+       "id": "full-narration",
+       "label": "Full narration",
+       "hint": "the audio play with pictures"
+      }
+     ]
+    },
+    {
+     "id": "tone",
+     "q": "Tone",
+     "type": "many",
+     "ask_self": "What should never happen in this film?",
+     "ask_crew": "Music: which two moods carry this tone, which never appears?",
+     "engine": "Chooses the music palette and forbids cues outside it.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "farce",
+       "label": "Farce",
+       "hint": "escalating domestic chaos",
+       "benchmark": true
+      },
+      {
+       "id": "warm-family-comedy",
+       "label": "Warm family comedy",
+       "hint": "fond, never cruel",
+       "benchmark": true
+      },
+      {
+       "id": "satire",
+       "label": "Satire"
+      },
+      {
+       "id": "gentle-melancholy",
+       "label": "Gentle melancholy"
+      },
+      {
+       "id": "tragedy",
+       "label": "Tragedy"
+      },
+      {
+       "id": "adventure",
+       "label": "Adventure"
+      },
+      {
+       "id": "devotional",
+       "label": "Devotional"
+      },
+      {
+       "id": "mystery-or-suspense",
+       "label": "Mystery or suspense"
+      }
+     ]
+    },
+    {
+     "id": "humour",
+     "q": "Where the laugh comes from",
+     "type": "many",
+     "ask_self": "Which laugh is the biggest, and is everything before it a set-up?",
+     "ask_crew": "Editor: where do we hold a beat, where do we cut early?",
+     "engine": "Marks punchlines; the cut builder stops music 0.8 s before each.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "rule-of-three",
+       "label": "Rule of three",
+       "benchmark": true
+      },
+      {
+       "id": "set-up-before-pay-off",
+       "label": "Set-up before pay-off",
+       "benchmark": true
+      },
+      {
+       "id": "deadpan-reaction",
+       "label": "Deadpan reaction",
+       "benchmark": true
+      },
+      {
+       "id": "slapstick",
+       "label": "Slapstick",
+       "benchmark": true
+      },
+      {
+       "id": "wordplay-and-proverbs",
+       "label": "Wordplay and proverbs",
+       "benchmark": true
+      },
+      {
+       "id": "the-clock-as-a-timer",
+       "label": "The clock as a timer",
+       "benchmark": true
+      },
+      {
+       "id": "silence-before-the-punch",
+       "label": "Silence before the punch",
+       "benchmark": true
+      },
+      {
+       "id": "character-irony-he-never-notices",
+       "label": "Character irony: he never notices",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "aud",
+     "q": "Audience",
+     "type": "one",
+     "ask_self": "Would a grandmother and a nine-year-old laugh at the same moment?",
+     "ask_crew": "Producer: anything a family audience must not see or hear?",
+     "engine": "Family: no gore, no cruelty, swearing only implied (a piano chord covers it).",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "children",
+       "label": "Children"
+      },
+      {
+       "id": "family",
+       "label": "Family",
+       "hint": "children and grandparents together",
+       "benchmark": true
+      },
+      {
+       "id": "adults",
+       "label": "Adults"
+      }
+     ]
+    },
+    {
+     "id": "len",
+     "q": "Length of the play",
+     "type": "one",
+     "ask_self": "What is the shortest version that keeps every laugh?",
+     "ask_crew": "Producer: cost at about $7 a minute; does it fit?",
+     "engine": "Budget check before production; the cut builder warns past the target.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "up-to-3-min",
+       "label": "Up to 3 min",
+       "hint": "a Short"
+      },
+      {
+       "id": "5-7-min",
+       "label": "5–7 min",
+       "hint": "one set piece",
+       "benchmark": true
+      },
+      {
+       "id": "10-15-min",
+       "label": "10–15 min",
+       "hint": "a short story"
+      },
+      {
+       "id": "20-min-or-more",
+       "label": "20 min or more",
+       "hint": "a chapter"
+      }
+     ]
+    },
+    {
+     "id": "lang",
+     "q": "Language and dialect",
+     "type": "one",
+     "ask_self": "Whose voice is rustic, whose polished, and why?",
+     "ask_crew": "Writer: which words need a pronunciation check?",
+     "engine": "Voice tags and the speakable pass per character.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "standard-gujarati",
+       "label": "Standard Gujarati"
+      },
+      {
+       "id": "kathiyawadi-for-the-comic-characters",
+       "label": "Kathiyawadi for the comic characters",
+       "benchmark": true
+      },
+      {
+       "id": "mixed-by-character",
+       "label": "Mixed by character"
+      },
+      {
+       "id": "hindi",
+       "label": "Hindi"
+      },
+      {
+       "id": "english",
+       "label": "English"
+      }
+     ]
+    },
+    {
+     "id": "ending",
+     "q": "The ending",
+     "type": "one",
+     "ask_self": "What does the last shot show, and what does it promise?",
+     "ask_crew": "Editor: does the tag land in under ten seconds?",
+     "engine": "Places the title card and the tag.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "a-button-joke",
+       "label": "A button joke"
+      },
+      {
+       "id": "a-quiet-tag-after-the-title",
+       "label": "A quiet tag after the title",
+       "hint": "the late arrival, the slow turn",
+       "benchmark": true
+      },
+      {
+       "id": "a-moral",
+       "label": "A moral"
+      },
+      {
+       "id": "a-cliffhanger",
+       "label": "A cliffhanger"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "name": "Characters and cast",
+   "why": "Who they are, what they want, how they sound and move.",
+   "questions": [
+    {
+     "id": "presence",
+     "q": "Who is in the room, scene by scene",
+     "type": "one",
+     "ask_self": "Who is away, and does the ending depend on it?",
+     "ask_crew": "Crew: read the whole script before scene one and table it.",
+     "engine": "Pre-flight refuses any shot listing a person absent from that scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "a-presence-table-from-the-whole-script-f",
+       "label": "A presence table from the whole script, first",
+       "hint": "who leaves, who returns, when",
+       "benchmark": true
+      },
+      {
+       "id": "decide-scene-by-scene",
+       "label": "Decide scene by scene",
+       "hint": "avoid: an absent character appears",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "wants",
+     "q": "Each character's want in every scene",
+     "type": "one",
+     "ask_self": "What does each one want from the hero right now?",
+     "ask_crew": "Voice and picture: does the face show the want?",
+     "engine": "Feeds the delivery tag and the gesture of every shot.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "written-per-scene-in-the-screenplay",
+       "label": "Written per scene in the screenplay",
+       "benchmark": true
+      },
+      {
+       "id": "only-for-the-hero",
+       "label": "Only for the hero"
+      },
+      {
+       "id": "not-written",
+       "label": "Not written"
+      }
+     ]
+    },
+    {
+     "id": "feel",
+     "q": "The feeling rule for the ensemble",
+     "type": "one",
+     "ask_self": "Does anyone ever simply hate the hero?",
+     "ask_crew": "Voice: which delivery tags carry the mix?",
+     "engine": "Every voice tag and talking prompt carries two feelings.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "everyone-mildly-frustrated-everyone-fond",
+       "label": "Everyone mildly frustrated, everyone fond",
+       "hint": "mixed in every line",
+       "benchmark": true
+      },
+      {
+       "id": "a-clear-villain-and-victims",
+       "label": "A clear villain and victims"
+      },
+      {
+       "id": "everyone-sincere",
+       "label": "Everyone sincere"
+      },
+      {
+       "id": "ironic-distance",
+       "label": "Ironic distance"
+      }
+     ]
+    },
+    {
+     "id": "cast",
+     "q": "How voices are cast",
+     "type": "many",
+     "ask_self": "Do I hear the character in the first three words?",
+     "ask_crew": "Voice: audition two lines per character, one calm, one at the peak.",
+     "engine": "Voices file per film; previews never reach a cut.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "designed-voices-auditioned",
+       "label": "Designed voices, auditioned",
+       "benchmark": true
+      },
+      {
+       "id": "library-voices",
+       "label": "Library voices",
+       "hint": "free to add",
+       "benchmark": true
+      },
+      {
+       "id": "children-voiced-by-young-adult-library-v",
+       "label": "Children voiced by young-adult library voices",
+       "hint": "design refuses child voices",
+       "benchmark": true
+      },
+      {
+       "id": "the-engine-s-route-only",
+       "label": "The engine's route only",
+       "hint": "eleven_v4, gu, speakable; never a design preview",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "tableRead",
+     "q": "A table read before any picture",
+     "type": "one",
+     "ask_self": "Does the scene play as sound alone?",
+     "ask_crew": "Editor: timings from the table read set every clip's length.",
+     "engine": "Voices are made before pictures; clip lengths come from them.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "yes-all-lines-voiced-first-timed-heard-t",
+       "label": "Yes: all lines voiced first, timed, heard together",
+       "benchmark": true
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "q": "How lines are delivered",
+     "type": "one",
+     "ask_self": "Which line is said through the teeth?",
+     "ask_crew": "Voice: re-tag flat lines before recording.",
+     "engine": "Tag style for the voice script.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "mixed-feelings-in-every-tag",
+       "label": "Mixed feelings in every tag",
+       "benchmark": true
+      },
+      {
+       "id": "one-emotion-per-line",
+       "label": "One emotion per line"
+      },
+      {
+       "id": "theatrical-big",
+       "label": "Theatrical, big"
+      },
+      {
+       "id": "naturalistic-small",
+       "label": "Naturalistic, small"
+      }
+     ]
+    },
+    {
+     "id": "body",
+     "q": "Body language",
+     "type": "one",
+     "ask_self": "What is each character's signature gesture?",
+     "ask_crew": "Picture: is any figure standing plain?",
+     "engine": "Gesture vocabulary required in every prompt.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "broad-and-cartoon-clear",
+       "label": "Broad and cartoon-clear",
+       "hint": "every gesture named",
+       "benchmark": true
+      },
+      {
+       "id": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "id": "subtle",
+       "label": "Subtle"
+      }
+     ]
+    },
+    {
+     "id": "builds",
+     "q": "Builds and gaits written down",
+     "type": "one",
+     "ask_self": "Who is tallest, smallest, who walks how?",
+     "ask_crew": "Picture: check heights in every group shot.",
+     "engine": "Heights and gaits go into every prompt naming that person.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "height-build-and-walk-for-each-character",
+       "label": "Height, build and walk for each character",
+       "benchmark": true
+      },
+      {
+       "id": "leave-it-to-the-model",
+       "label": "Leave it to the model",
+       "hint": "avoid: heights drift",
+       "avoid": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "look",
+   "name": "Look and design",
+   "why": "The visual world: style, colour, period, sets and costumes.",
+   "questions": [
+    {
+     "id": "style",
+     "q": "Visual style",
+     "type": "one",
+     "ask_self": "Which look makes the joke funnier, not prettier?",
+     "ask_crew": "Picture: a three-look test on one moment (about $5).",
+     "engine": "Style line at the head of every prompt.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "stylised-3d-animation",
+       "label": "Stylised 3D animation",
+       "hint": "strongest acting and lip-sync",
+       "benchmark": true
+      },
+      {
+       "id": "clay-or-stop-motion-look",
+       "label": "Clay or stop-motion look"
+      },
+      {
+       "id": "painted-storybook",
+       "label": "Painted storybook",
+       "hint": "faces soften in lip-sync"
+      },
+      {
+       "id": "ink-and-watercolour",
+       "label": "Ink and watercolour"
+      },
+      {
+       "id": "anime",
+       "label": "Anime",
+       "hint": "avoid for Victorian or Gujarati comedy",
+       "avoid": true
+      },
+      {
+       "id": "photoreal",
+       "label": "Photoreal",
+       "hint": "avoid: uncanny, harsh slapstick",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "colour",
+     "q": "Colour script across the film",
+     "type": "one",
+     "ask_self": "How does colour tell the time and the mood?",
+     "ask_crew": "Picture: a frame from each scene side by side before production.",
+     "engine": "Light and palette words per scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "warm-and-bright-then-dimmer-and-later-th",
+       "label": "Warm and bright, then dimmer and later, then moonlight",
+       "hint": "the evening wears on",
+       "benchmark": true
+      },
+      {
+       "id": "one-palette-throughout",
+       "label": "One palette throughout"
+      },
+      {
+       "id": "a-colour-per-act",
+       "label": "A colour per act"
+      }
+     ]
+    },
+    {
+     "id": "motifs",
+     "q": "Visual motifs that recur",
+     "type": "many",
+     "ask_self": "What object tells the story without words?",
+     "ask_crew": "Picture: where does the motif appear in each scene?",
+     "engine": "Motifs are written into each scene's wide shot.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "the-clock",
+       "label": "The clock",
+       "benchmark": true
+      },
+      {
+       "id": "the-picture-itself",
+       "label": "The picture itself",
+       "benchmark": true
+      },
+      {
+       "id": "a-prop-that-travels-the-coat-the-hammer",
+       "label": "A prop that travels (the coat, the hammer)",
+       "benchmark": true
+      },
+      {
+       "id": "a-window",
+       "label": "A window"
+      },
+      {
+       "id": "none",
+       "label": "None"
+      }
+     ]
+    },
+    {
+     "id": "period",
+     "q": "Period accuracy",
+     "type": "one",
+     "ask_self": "Which modern things would break the spell?",
+     "ask_crew": "Picture: the anachronism list for every check.",
+     "engine": "Negative list appended to every prompt.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "strict-name-what-is-not-there",
+       "label": "Strict: name what is NOT there",
+       "benchmark": true
+      },
+      {
+       "id": "loose",
+       "label": "Loose"
+      }
+     ]
+    },
+    {
+     "id": "sets",
+     "q": "Sets and dressing",
+     "type": "one",
+     "ask_self": "What must be within reach for each gag?",
+     "ask_crew": "Picture: is the plan honoured in every shot?",
+     "engine": "The stage plan is quoted in every wide and checked.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "one-room-as-a-stage-plan-with-sizes-and-",
+       "label": "One room as a stage plan with sizes and reasons",
+       "benchmark": true
+      },
+      {
+       "id": "several-sets-each-with-a-plan",
+       "label": "Several sets, each with a plan"
+      },
+      {
+       "id": "free",
+       "label": "Free"
+      }
+     ]
+    },
+    {
+     "id": "costume",
+     "q": "Costumes",
+     "type": "one",
+     "ask_self": "Does anyone change clothes, and when?",
+     "ask_crew": "Picture: name every costume in group shots.",
+     "engine": "Costume words per person per scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "one-anchor-per-character-named-in-every-",
+       "label": "One anchor per character, named in every prompt",
+       "benchmark": true
+      },
+      {
+       "id": "changes-per-scene-listed",
+       "label": "Changes per scene, listed"
+      }
+     ]
+    },
+    {
+     "id": "format",
+     "q": "Formats",
+     "type": "many",
+     "ask_self": "Where will most people watch?",
+     "ask_crew": "Editor: which moments make a Short?",
+     "engine": "Output sizes for the programme builder.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "16-9-1080p",
+       "label": "16:9, 1080p",
+       "benchmark": true
+      },
+      {
+       "id": "9-16-shorts-cut-downs",
+       "label": "9:16 Shorts cut-downs"
+      },
+      {
+       "id": "a-square-cover",
+       "label": "A square cover"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "space",
+   "name": "Space, time and continuity",
+   "why": "The world holds together from cut to cut.",
+   "questions": [
+    {
+     "id": "timeTell",
+     "q": "How the audience knows the time",
+     "type": "many",
+     "ask_self": "What changes between scenes, and what stays?",
+     "ask_crew": "Picture: check the clock in every picture.",
+     "engine": "Each scene sheet states its time; prompts carry it; checks look for it.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "a-visible-clock-right-in-every-picture",
+       "label": "A visible clock, right in every picture",
+       "benchmark": true
+      },
+      {
+       "id": "the-window-dark-at-night-bright-by-day",
+       "label": "The window: dark at night, bright by day",
+       "benchmark": true
+      },
+      {
+       "id": "candles-burning-lower",
+       "label": "Candles burning lower",
+       "benchmark": true
+      },
+      {
+       "id": "wounds-and-props-carried-through",
+       "label": "Wounds and props carried through",
+       "benchmark": true
+      },
+      {
+       "id": "no-device",
+       "label": "No device"
+      }
+     ]
+    },
+    {
+     "id": "cont",
+     "q": "What continuity is tracked",
+     "type": "many",
+     "ask_self": "What would a sharp viewer notice between two cuts?",
+     "ask_crew": "Crew: a chart from each scene's passed wide shot.",
+     "engine": "Scene sheets carry these fields; pre-flight compares them.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "who-is-present",
+       "label": "Who is present",
+       "benchmark": true
+      },
+      {
+       "id": "seating-and-places",
+       "label": "Seating and places",
+       "benchmark": true
+      },
+      {
+       "id": "faces-and-costumes",
+       "label": "Faces and costumes",
+       "benchmark": true
+      },
+      {
+       "id": "props-in-hand",
+       "label": "Props in hand",
+       "benchmark": true
+      },
+      {
+       "id": "wounds-and-bandages",
+       "label": "Wounds and bandages",
+       "benchmark": true
+      },
+      {
+       "id": "damage-and-marks",
+       "label": "Damage and marks",
+       "benchmark": true
+      },
+      {
+       "id": "weather-and-season",
+       "label": "Weather and season"
+      }
+     ]
+    },
+    {
+     "id": "axis",
+     "q": "Screen direction (the 180-degree line)",
+     "type": "one",
+     "ask_self": "From which side do we watch each conversation?",
+     "ask_crew": "Camera: left and right named in the picture's own terms.",
+     "engine": "Prompts say left and right as the picture shows them.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "kept-left-stays-left-between-cuts",
+       "label": "Kept: left stays left between cuts",
+       "benchmark": true
+      },
+      {
+       "id": "broken-on-purpose-for-a-jolt",
+       "label": "Broken on purpose for a jolt"
+      }
+     ]
+    },
+    {
+     "id": "wideFirst",
+     "q": "Each scene's wide shot first, everything built from it",
+     "type": "one",
+     "ask_self": "Is the room right before any close-up?",
+     "ask_crew": "Picture: edit the previous scene's wide for continuity.",
+     "engine": "The kit blocks close-ups until the scene's wide is marked passed.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "yes-passed-by-the-director-first",
+       "label": "Yes, passed by the Director first",
+       "benchmark": true
+      },
+      {
+       "id": "no",
+       "label": "No",
+       "hint": "avoid: places drift",
+       "avoid": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "camera",
+   "name": "Camera and coverage",
+   "why": "Where the audience sits, what they see, and when.",
+   "questions": [
+    {
+     "id": "grammar",
+     "q": "Camera grammar",
+     "type": "one",
+     "ask_self": "Where is the audience sitting?",
+     "ask_crew": "Camera: name the camera places for the set.",
+     "engine": "Shot types per scene sheet.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "stage-like-wide-for-gags-close-for-words",
+       "label": "Stage-like: wide for gags, close for words",
+       "benchmark": true
+      },
+      {
+       "id": "cinematic-moving",
+       "label": "Cinematic, moving"
+      },
+      {
+       "id": "handheld",
+       "label": "Handheld"
+      }
+     ]
+    },
+    {
+     "id": "coverage",
+     "q": "Coverage per scene",
+     "type": "many",
+     "ask_self": "What will I need in the edit that I might forget?",
+     "ask_crew": "Editor: list the shots before painting.",
+     "engine": "Scene sheet shot list; pre-flight warns if a speaker has no close-up.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "a-master-wide",
+       "label": "A master wide",
+       "benchmark": true
+      },
+      {
+       "id": "close-ups-for-every-speaker",
+       "label": "Close-ups for every speaker",
+       "benchmark": true
+      },
+      {
+       "id": "reaction-shots-for-listeners",
+       "label": "Reaction shots for listeners",
+       "benchmark": true
+      },
+      {
+       "id": "inserts-clock-props-hands",
+       "label": "Inserts: clock, props, hands",
+       "benchmark": true
+      },
+      {
+       "id": "point-of-view-shots",
+       "label": "Point-of-view shots"
+      }
+     ]
+    },
+    {
+     "id": "gag",
+     "q": "During a gag",
+     "type": "one",
+     "ask_self": "Does the frame show cause and effect together?",
+     "ask_crew": "Camera: is it readable at phone size?",
+     "engine": "Static camera words in action prompts.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "locked-off-the-camera-never-helps",
+       "label": "Locked-off: the camera never helps",
+       "benchmark": true
+      },
+      {
+       "id": "the-camera-reacts",
+       "label": "The camera reacts"
+      }
+     ]
+    },
+    {
+     "id": "impact",
+     "q": "Big impacts",
+     "type": "one",
+     "ask_self": "Is the laugh in the impact or in what it leaves?",
+     "ask_crew": "Editor: which sound lands on the cut?",
+     "engine": "Impacts become a swing clip, a cut, and a living still.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "told-by-a-cut-and-a-still-of-the-result",
+       "label": "Told by a cut and a still of the result",
+       "hint": "safer for bodies, funnier",
+       "benchmark": true
+      },
+      {
+       "id": "shown-whole-in-a-clip",
+       "label": "Shown whole in a clip",
+       "hint": "avoid: bodies melt",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "moves",
+     "q": "Moves",
+     "type": "many",
+     "ask_self": "Which one moment earns a move?",
+     "ask_crew": "Camera: one move per scene at most.",
+     "engine": "Move words in prompts; the kit limits them per scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "slow-push-in-on-a-line",
+       "label": "Slow push-in on a line",
+       "benchmark": true
+      },
+      {
+       "id": "fast-push-for-a-shock",
+       "label": "Fast push for a shock"
+      },
+      {
+       "id": "rack-focus-speaker-to-reaction",
+       "label": "Rack focus speaker to reaction"
+      },
+      {
+       "id": "slow-pull-back-to-end",
+       "label": "Slow pull-back to end"
+      },
+      {
+       "id": "whip-pan",
+       "label": "Whip pan"
+      }
+     ]
+    },
+    {
+     "id": "previz",
+     "q": "Storyboard before paid shots",
+     "type": "one",
+     "ask_self": "Have I seen every shot before money is spent?",
+     "ask_crew": "Crew: send the scene's sheet before clips.",
+     "engine": "The kit prints a sheet of first frames for approval.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "frame-sheets-of-every-first-frame-approv",
+       "label": "Frame sheets of every first frame, approved",
+       "benchmark": true
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "perf",
+   "name": "Performance on screen",
+   "why": "How AI actors are directed so they act, not pose.",
+   "questions": [
+    {
+     "id": "talk",
+     "q": "Talking shots",
+     "type": "one",
+     "ask_self": "Whose face must we see for this line?",
+     "ask_crew": "Picture: paint talking close-ups with no one else.",
+     "engine": "Pre-flight refuses a talking shot whose picture lists other people.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "the-speaker-alone-in-frame",
+       "label": "The speaker alone in frame",
+       "hint": "the lip-sync model freezes others",
+       "benchmark": true
+      },
+      {
+       "id": "two-shots-allowed",
+       "label": "Two-shots allowed",
+       "hint": "avoid",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "listen",
+     "q": "Listeners",
+     "type": "one",
+     "ask_self": "How does each listener feel?",
+     "ask_crew": "Video: 'seated but alive', never 'stays in place'.",
+     "engine": "The alive clause in every action prompt.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "always-alive",
+       "label": "Always alive",
+       "benchmark": true
+      },
+      {
+       "id": "still-for-held-beats-only",
+       "label": "Still for held beats only",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "speech",
+     "q": "Long speeches",
+     "type": "one",
+     "ask_self": "Who suffers most during this speech?",
+     "ask_crew": "Editor: a reaction every five to six seconds.",
+     "engine": "The cut builder inserts reaction shots in lines over 10 s.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "cut-aways-to-reactions-while-the-voice-r",
+       "label": "Cut-aways to reactions while the voice runs on",
+       "benchmark": true
+      },
+      {
+       "id": "stay-on-the-speaker",
+       "label": "Stay on the speaker"
+      }
+     ]
+    },
+    {
+     "id": "action",
+     "q": "Action clips",
+     "type": "one",
+     "ask_self": "What is the one movement this shot exists for?",
+     "ask_crew": "Video: name the prop exactly; chain from the last frame.",
+     "engine": "Clip length cap and the chain runner.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "one-clear-action-4-5-s-cut-before-anythi",
+       "label": "One clear action, 4–5 s, cut before anything breaks",
+       "benchmark": true
+      },
+      {
+       "id": "long-clips-with-several-actions",
+       "label": "Long clips with several actions",
+       "hint": "avoid",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "faces",
+     "q": "Faces in talking clips",
+     "type": "one",
+     "ask_self": "What is the face doing on the key word?",
+     "ask_crew": "Video: check the face at the punch word.",
+     "engine": "Face words required in talking prompts.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "the-face-named-in-every-prompt",
+       "label": "The face named in every prompt",
+       "hint": "a talking face drifts to a smile",
+       "benchmark": true
+      },
+      {
+       "id": "left-to-the-model",
+       "label": "Left to the model"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Editing and rhythm",
+   "why": "Comedy lives in the cut.",
+   "questions": [
+    {
+     "id": "pace",
+     "q": "Pace",
+     "type": "one",
+     "ask_self": "Where does the film breathe?",
+     "ask_crew": "Editor: trim each talking clip to its line plus a third of a second.",
+     "engine": "Trim rule in the cut builder.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "brisk-tight-to-every-line",
+       "label": "Brisk: tight to every line",
+       "benchmark": true
+      },
+      {
+       "id": "leisurely",
+       "label": "Leisurely"
+      },
+      {
+       "id": "builds-faster-to-the-peak",
+       "label": "Builds faster to the peak",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "holds",
+     "q": "Held beats",
+     "type": "many",
+     "ask_self": "Where does silence do the work?",
+     "ask_crew": "Editor and sound: hold length per beat.",
+     "engine": "Holds use living stills; music stops.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "after-a-crash",
+       "label": "After a crash",
+       "benchmark": true
+      },
+      {
+       "id": "after-a-punchline",
+       "label": "After a punchline",
+       "benchmark": true
+      },
+      {
+       "id": "before-a-reveal",
+       "label": "Before a reveal"
+      },
+      {
+       "id": "none",
+       "label": "None"
+      }
+     ]
+    },
+    {
+     "id": "broken",
+     "q": "A broken frame in a clip",
+     "type": "one",
+     "ask_self": "Would anyone notice the cut?",
+     "ask_crew": "Editor: never jump time inside a beat.",
+     "engine": "The kit's hold tool.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "cut-before-it-or-hold-the-clean-frame-be",
+       "label": "Cut before it or hold the clean frame before it",
+       "benchmark": true
+      },
+      {
+       "id": "cut-the-time-out",
+       "label": "Cut the time out",
+       "hint": "avoid: reads as a glitch",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "transitions",
+     "q": "Transitions",
+     "type": "many",
+     "ask_self": "How does the audience know time has passed?",
+     "ask_crew": "Editor: one kind of transition per purpose.",
+     "engine": "The programme builder's frame.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "hard-cuts",
+       "label": "Hard cuts",
+       "benchmark": true
+      },
+      {
+       "id": "curtain-up-and-down-at-the-start-and-end",
+       "label": "Curtain up and down at the start and end",
+       "benchmark": true
+      },
+      {
+       "id": "clock-inserts-between-scenes",
+       "label": "Clock inserts between scenes",
+       "benchmark": true
+      },
+      {
+       "id": "dissolves",
+       "label": "Dissolves"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "name": "Sound and music",
+   "why": "Sound is half the picture.",
+   "questions": [
+    {
+     "id": "musicSrc",
+     "q": "Where the music comes from",
+     "type": "many",
+     "ask_self": "Will people hum it afterwards?",
+     "ask_crew": "Sound: a song for the opening and the end, cues for the scenes.",
+     "engine": "Music list and licences per film.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "our-own-song",
+       "label": "Our own song",
+       "benchmark": true
+      },
+      {
+       "id": "composed-cues",
+       "label": "Composed cues",
+       "benchmark": true
+      },
+      {
+       "id": "library-tracks",
+       "label": "Library tracks",
+       "hint": "licence checked"
+      }
+     ]
+    },
+    {
+     "id": "moods",
+     "q": "Music moods",
+     "type": "many",
+     "ask_self": "Which scene has no music at all?",
+     "ask_crew": "Sound: a sampler before cues go under scenes.",
+     "engine": "Cue prompts and per-scene assignment.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "soft-gathered-bed",
+       "label": "Soft gathered bed",
+       "benchmark": true
+      },
+      {
+       "id": "scramble-romp",
+       "label": "Scramble romp",
+       "benchmark": true
+      },
+      {
+       "id": "tinker-mischief",
+       "label": "Tinker mischief",
+       "benchmark": true
+      },
+      {
+       "id": "crash-galop",
+       "label": "Crash galop",
+       "benchmark": true
+      },
+      {
+       "id": "midnight-lullaby",
+       "label": "Midnight lullaby",
+       "benchmark": true
+      },
+      {
+       "id": "tender",
+       "label": "Tender"
+      },
+      {
+       "id": "suspense",
+       "label": "Suspense"
+      },
+      {
+       "id": "devotional",
+       "label": "Devotional"
+      }
+     ]
+    },
+    {
+     "id": "leitmotif",
+     "q": "A tune for a character",
+     "type": "one",
+     "ask_self": "Whose entrance needs a tune?",
+     "ask_crew": "Sound: a two-bar motif in the cues.",
+     "engine": "Adds a motif line to cue prompts.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "yes-the-hero-s-own-phrase",
+       "label": "Yes: the hero's own phrase"
+      },
+      {
+       "id": "no",
+       "label": "No",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "level",
+     "q": "Music level",
+     "type": "one",
+     "ask_self": "Close your eyes: can you follow the mood?",
+     "ask_crew": "Sound: about -10 dB under the voices.",
+     "engine": "Mix levels and side-chain ducking.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "clearly-heard-ducking-on-every-line",
+       "label": "Clearly heard, ducking on every line",
+       "benchmark": true
+      },
+      {
+       "id": "barely-there",
+       "label": "Barely there",
+       "hint": "avoid",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "punch",
+     "q": "At a punchline",
+     "type": "many",
+     "ask_self": "Where is the silence?",
+     "ask_crew": "Editor: mark every punchline.",
+     "engine": "Punch marks in the scene sheet.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "music-cut-0-8-s-before",
+       "label": "Music cut 0.8 s before",
+       "benchmark": true
+      },
+      {
+       "id": "a-dead-stop-on-a-shout",
+       "label": "A dead stop on a shout",
+       "benchmark": true
+      },
+      {
+       "id": "a-sting-on-the-punch",
+       "label": "A sting on the punch"
+      }
+     ]
+    },
+    {
+     "id": "sfx",
+     "q": "Sound effects",
+     "type": "one",
+     "ask_self": "Which sound is the joke?",
+     "ask_crew": "Sound: list the effects per scene; make the missing ones.",
+     "engine": "Effects list per scene; missing ones are generated.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "every-action-has-its-sound",
+       "label": "Every action has its sound",
+       "benchmark": true
+      },
+      {
+       "id": "key-moments-only",
+       "label": "Key moments only"
+      }
+     ]
+    },
+    {
+     "id": "ambience",
+     "q": "Room sound",
+     "type": "many",
+     "ask_self": "What does the room sound like at each hour?",
+     "ask_crew": "Sound: ambience per scene.",
+     "engine": "Ambience beds per scene.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "room-tone-always",
+       "label": "Room tone always",
+       "benchmark": true
+      },
+      {
+       "id": "fire-clock-street-outside",
+       "label": "Fire, clock, street outside",
+       "benchmark": true
+      },
+      {
+       "id": "silence-for-effect",
+       "label": "Silence for effect"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "frame",
+   "name": "Frame, brand and promotion",
+   "why": "How the film opens, closes and travels.",
+   "questions": [
+    {
+     "id": "intro",
+     "q": "Before the film",
+     "type": "many",
+     "ask_self": "What keeps someone past the first ten seconds?",
+     "ask_crew": "Editor: montage shots that do not spoil the jokes.",
+     "engine": "Programme builder: the opening.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "story-tube-intro-4-s",
+       "label": "Story Tube intro (4 s)",
+       "benchmark": true
+      },
+      {
+       "id": "our-song-over-a-fast-montage",
+       "label": "Our song over a fast montage",
+       "hint": "big gags kept back",
+       "benchmark": true
+      },
+      {
+       "id": "a-cold-open-with-the-best-gag",
+       "label": "A cold open with the best gag"
+      },
+      {
+       "id": "straight-in",
+       "label": "Straight in"
+      }
+     ]
+    },
+    {
+     "id": "theatre",
+     "q": "A theatre frame",
+     "type": "one",
+     "ask_self": "Is this a play or a film?",
+     "ask_crew": "Picture: one curtain painting serves every play.",
+     "engine": "Curtain and wipes in the programme builder.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "curtain-footlights-title-on-the-curtain",
+       "label": "Curtain, footlights, title on the curtain",
+       "benchmark": true
+      },
+      {
+       "id": "no-frame",
+       "label": "No frame"
+      }
+     ]
+    },
+    {
+     "id": "after",
+     "q": "After the film",
+     "type": "many",
+     "ask_self": "What should the viewer do next?",
+     "ask_crew": "Producer: wording of every card.",
+     "engine": "Programme builder: the ending.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "the-tag-after-the-title",
+       "label": "The tag after the title",
+       "benchmark": true
+      },
+      {
+       "id": "an-announcement-card",
+       "label": "An announcement card",
+       "benchmark": true
+      },
+      {
+       "id": "a-curtain-call-with-names",
+       "label": "A curtain call with names",
+       "benchmark": true
+      },
+      {
+       "id": "the-song-s-ending",
+       "label": "The song's ending",
+       "benchmark": true
+      },
+      {
+       "id": "a-project-closing-card",
+       "label": "A project closing card",
+       "benchmark": true
+      },
+      {
+       "id": "the-brand-outro",
+       "label": "The brand outro",
+       "hint": "only where it fits the series"
+      }
+     ]
+    },
+    {
+     "id": "titleLine",
+     "q": "Title card wording",
+     "type": "text",
+     "ask_self": "How does the series name itself?",
+     "ask_crew": "Writer: spelling of every name on screen.",
+     "engine": "Drawn with the engine's Gujarati text.",
+     "default_owner": "Director"
+    },
+    {
+     "id": "announce",
+     "q": "Announcement wording",
+     "type": "text",
+     "ask_self": "A date, or soon?",
+     "ask_crew": "Producer: is the date certain enough to print?",
+     "engine": "Drawn on the announcement card.",
+     "default_owner": "Director"
+    },
+    {
+     "id": "thumb",
+     "q": "Thumbnail",
+     "type": "one",
+     "ask_self": "What would make me click at phone size?",
+     "ask_crew": "Producer: the reason behind it, written down.",
+     "engine": "Thumbnail task after the cut.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "one-face-one-feeling-1-4-big-words",
+       "label": "One face, one feeling, 1–4 big words",
+       "benchmark": true
+      },
+      {
+       "id": "a-scene-still",
+       "label": "A scene still"
+      },
+      {
+       "id": "decide-later",
+       "label": "Decide later"
+      }
+     ]
+    },
+    {
+     "id": "teaser",
+     "q": "Teaser or trailer",
+     "type": "one",
+     "ask_self": "Where will it be posted?",
+     "ask_crew": "Editor: no spoilers of the biggest gag.",
+     "engine": "Optional teaser from the montage.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "a-30-s-teaser-from-the-montage",
+       "label": "A 30 s teaser from the montage"
+      },
+      {
+       "id": "none-for-now",
+       "label": "None for now",
+       "benchmark": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prod",
+   "name": "Production, money and review",
+   "why": "Making it on time, on budget, and right.",
+   "questions": [
+    {
+     "id": "budget",
+     "q": "Budget per scene (video and pictures)",
+     "type": "one",
+     "ask_self": "Which scene deserves more?",
+     "ask_crew": "Producer: the cap, and who approves going over.",
+     "engine": "The kit stops a scene at its cap and asks.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "about-5",
+       "label": "About $5"
+      },
+      {
+       "id": "about-8",
+       "label": "About $8",
+       "hint": "the Podger average",
+       "benchmark": true
+      },
+      {
+       "id": "about-12",
+       "label": "About $12"
+      }
+     ]
+    },
+    {
+     "id": "retake",
+     "q": "Re-takes",
+     "type": "one",
+     "ask_self": "When do I stop fighting a shot?",
+     "ask_crew": "Crew: say what failed and why before re-taking.",
+     "engine": "The clip runner counts tries per shot.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "two-tries-then-change-the-shot",
+       "label": "Two tries, then change the shot",
+       "benchmark": true
+      },
+      {
+       "id": "retry-within-the-scene-budget",
+       "label": "Retry within the scene budget"
+      }
+     ]
+    },
+    {
+     "id": "gates",
+     "q": "Review gates",
+     "type": "many",
+     "ask_self": "Which mistakes am I best at catching?",
+     "ask_crew": "Crew: frame-check every clip first.",
+     "engine": "Gates in the kit's scene status.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "director-passes-each-scene-s-wide",
+       "label": "Director passes each scene's wide",
+       "benchmark": true
+      },
+      {
+       "id": "director-passes-each-scene-s-cut",
+       "label": "Director passes each scene's cut",
+       "benchmark": true
+      },
+      {
+       "id": "claude-checks-in-the-director-s-place-wh",
+       "label": "Claude checks in the Director's place when away",
+       "benchmark": true
+      },
+      {
+       "id": "final-review-only",
+       "label": "Final review only"
+      }
+     ]
+    },
+    {
+     "id": "fixes",
+     "q": "How pictures are fixed",
+     "type": "one",
+     "ask_self": "Is the fault small enough to patch?",
+     "ask_crew": "Picture: crops inside, soft edges, tight at heads.",
+     "engine": "The patch tool.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "patch-the-faulty-region-and-paste-it-bac",
+       "label": "Patch the faulty region and paste it back",
+       "benchmark": true
+      },
+      {
+       "id": "edit-the-whole-picture",
+       "label": "Edit the whole picture",
+       "hint": "avoid: drift",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "risks",
+     "q": "Shots likely to fail, planned in advance",
+     "type": "many",
+     "ask_self": "Which shots need a plan B?",
+     "ask_crew": "Crew: a still or a cut as the fallback for each.",
+     "engine": "Risk flags per shot; the kit suggests the fallback.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "fast-physical-action",
+       "label": "Fast physical action",
+       "benchmark": true
+      },
+      {
+       "id": "figures-seen-from-behind",
+       "label": "Figures seen from behind",
+       "benchmark": true
+      },
+      {
+       "id": "crowded-group-shots",
+       "label": "Crowded group shots",
+       "benchmark": true
+      },
+      {
+       "id": "hands-with-props",
+       "label": "Hands with props",
+       "benchmark": true
+      },
+      {
+       "id": "clocks-and-text",
+       "label": "Clocks and text",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "test",
+     "q": "A test before the whole film",
+     "type": "one",
+     "ask_self": "What would I learn from one scene?",
+     "ask_crew": "Producer: the cost of the test.",
+     "engine": "Production order.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "one-full-test-scene-first",
+       "label": "One full test scene first",
+       "benchmark": true
+      },
+      {
+       "id": "straight-to-production",
+       "label": "Straight to production"
+      }
+     ]
+    },
+    {
+     "id": "dest",
+     "q": "Where it goes",
+     "type": "many",
+     "ask_self": "Who is the first audience?",
+     "ask_crew": "Producer: the thumbnail and its reason.",
+     "engine": "Delivery list.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "youtube-full-film",
+       "label": "YouTube, full film",
+       "benchmark": true
+      },
+      {
+       "id": "youtube-shorts",
+       "label": "YouTube Shorts"
+      },
+      {
+       "id": "jambuch-in",
+       "label": "jambuch.in"
+      },
+      {
+       "id": "spotify-audio",
+       "label": "Spotify (audio)"
+      }
+     ]
+    },
+    {
+     "id": "stake",
+     "q": "Who is involved",
+     "type": "many",
+     "ask_self": "Who sees it before the public?",
+     "ask_crew": "Everyone: what does each need from the others, and by when?",
+     "engine": "Sign-off list.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "director",
+       "label": "Director",
+       "benchmark": true
+      },
+      {
+       "id": "writer-and-translator",
+       "label": "Writer and translator",
+       "benchmark": true
+      },
+      {
+       "id": "claude-crew-picture-camera-editor-sound",
+       "label": "Claude crew: picture, camera, editor, sound",
+       "benchmark": true
+      },
+      {
+       "id": "a-family-audience-test",
+       "label": "A family audience test"
+      },
+      {
+       "id": "platform-rules-and-licences",
+       "label": "Platform rules and licences",
+       "benchmark": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rights",
+   "name": "Rights and care",
+   "why": "What we may use, and how we treat people.",
+   "questions": [
+    {
+     "id": "source",
+     "q": "The story's rights",
+     "type": "one",
+     "ask_self": "Can we show the permission if asked?",
+     "ask_crew": "Producer: the record in the licences list.",
+     "engine": "A brief without rights is not produced.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "public-domain",
+       "label": "Public domain",
+       "benchmark": true
+      },
+      {
+       "id": "written-permission-held",
+       "label": "Written permission held"
+      },
+      {
+       "id": "our-own-story",
+       "label": "Our own story"
+      }
+     ]
+    },
+    {
+     "id": "musicRights",
+     "q": "Music rights",
+     "type": "one",
+     "ask_self": "Is every track in the licences list?",
+     "ask_crew": "Sound: the licence row for each cue.",
+     "engine": "The programme builder refuses an unlisted track.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "our-own-or-composed-for-us",
+       "label": "Our own or composed for us",
+       "benchmark": true
+      },
+      {
+       "id": "licensed-library-recorded",
+       "label": "Licensed library, recorded"
+      },
+      {
+       "id": "unknown",
+       "label": "Unknown",
+       "hint": "avoid",
+       "avoid": true
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "q": "Care in portrayal",
+     "type": "many",
+     "ask_self": "Would the people portrayed laugh with us?",
+     "ask_crew": "Everyone: flag anything that could hurt.",
+     "engine": "Care rules appended to the brief's checks.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "children-shown-kindly-no-harm-beyond-com",
+       "label": "Children shown kindly, no harm beyond comic bumps",
+       "benchmark": true
+      },
+      {
+       "id": "no-mockery-of-a-community-or-faith",
+       "label": "No mockery of a community or faith",
+       "benchmark": true
+      },
+      {
+       "id": "elders-treated-with-affection",
+       "label": "Elders treated with affection",
+       "benchmark": true
+      }
+     ]
+    },
+    {
+     "id": "credits",
+     "q": "Credits",
+     "type": "many",
+     "ask_self": "Who must be named?",
+     "ask_crew": "Producer: the description text.",
+     "engine": "Credits for the description and the closing card.",
+     "default_owner": "Director",
+     "options": [
+      {
+       "id": "original-author-and-translator",
+       "label": "Original author and translator",
+       "benchmark": true
+      },
+      {
+       "id": "voices-and-music-sources",
+       "label": "Voices and music sources",
+       "benchmark": true
+      },
+      {
+       "id": "studio-and-director",
+       "label": "Studio and director",
+       "benchmark": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jambuch.in/schema/film-brief.schema.json",
+  "title": "A filled Director's Brief (jambuch.film-brief/1)",
+  "description": "The answers to engine/order/film-brief.json for one film. Checked by engine/filmbrief.mjs checkBrief; turned into the film's rules by compileRules. Written by the jambuch.in 'Direct your film' page, the studio's Brief page, or by hand.",
+  "type": "object",
+  "required": ["schema", "film", "answers"],
+  "properties": {
+    "schema": { "const": "jambuch.film-brief/1" },
+    "film": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]{1,80}$" },
+    "updated": { "type": "string" },
+    "contact": {
+      "type": "object",
+      "description": "Who sent it (website orders only).",
+      "properties": { "name": { "type": "string", "maxLength": 120 }, "email": { "type": "string", "maxLength": 200 }, "phone": { "type": "string", "maxLength": 40 } },
+      "additionalProperties": false
+    },
+    "answers": {
+      "type": "object",
+      "description": "Keyed by question id.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "choice": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+          "other": { "type": "string", "maxLength": 2000 },
+          "why": { "type": "string", "maxLength": 2000 },
+          "decides": { "type": "string", "maxLength": 40 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
