@@ -444,6 +444,14 @@
   font-size: 18px;
   color: var(--muted);
 }
+.episodeLink {
+  margin: 20px 0 0;
+}
+.episodeLink a {
+  display: inline-block;
+  font-size: 14px;
+  padding: 8px 16px;
+}
 .audio {
   margin: 32px 0 0;
   background: var(--surface);

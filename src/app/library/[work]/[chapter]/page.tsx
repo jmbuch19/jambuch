@@ -138,6 +138,14 @@ export default async function ChapterPage({ params }: Props) {
           {chapter.title}
         </h1>
         {chapter.title_original && <p className={l.original}>{chapter.title_original}</p>}
+        {/* This Part's own Spotify episode, for a book whose episodes are uploaded by hand (Three Men). */}
+        {chapter.spotify_episode_url?.startsWith("https://open.spotify.com/") && (
+          <p className={l.episodeLink}>
+            <a href={chapter.spotify_episode_url} target="_blank" rel="noopener noreferrer" className={l.btnGhost}>
+              <span className="gu">આ ભાગ Spotify પર સાંભળો</span> · Listen on Spotify ↗
+            </a>
+          </p>
+        )}
 
         {chapter.opening_image_url && (
           // The chapter picture always opens the chapter, right under its title.

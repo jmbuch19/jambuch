@@ -34,6 +34,7 @@ export type ChapterFull = Chapter & {
   body: string | null;
   translator_note: string | null;
   audio_url: string | null;
+  spotify_episode_url: string | null;
   opening_image_url: string | null;
   opening_caption: string | null;
 };
@@ -88,7 +89,7 @@ async function loadEntry(workSlug: string, key: string) {
 
   const { data: chapter, error } = await publicClient()
     .from("chapters")
-    .select(`${CHAPTER_COLS}, body, translator_note, audio_url, opening_image_url, opening_caption`)
+    .select(`${CHAPTER_COLS}, body, translator_note, audio_url, spotify_episode_url, opening_image_url, opening_caption`)
     .eq("id", entry.id)
     .maybeSingle<ChapterFull>();
   if (error) throw new Error(`Could not load chapter: ${error.message}`);
