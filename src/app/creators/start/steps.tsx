@@ -324,6 +324,7 @@ export function StoryStep({
             <button
               key={l}
               type="button"
+              aria-pressed={saved.lang === l}
               className={`${c.opt} ${saved.lang === l ? c.optOn : ""}`}
               onClick={async () => {
                 if (!id) return;
@@ -702,7 +703,7 @@ export function LevelStep({ id, lang, answers, onDone }: StepProps) {
     <>
       <div className={c.levelCards}>
         {(["basic", "standard", "premium"] as const).map((l) => (
-          <button key={l} type="button" className={`${c.opt} ${answers.level === l ? c.optOn : ""}`} onClick={() => onDone({ level: l, ...LEVEL_PRESETS[l] })}>
+          <button key={l} type="button" aria-pressed={answers.level === l} className={`${c.opt} ${answers.level === l ? c.optOn : ""}`} onClick={() => onDone({ level: l, ...LEVEL_PRESETS[l] })}>
             <b>{t(names[l], lang)}</b>
             {answers.level === l && custom && <span className={c.badge}>{t(UI.custom, lang)}</span>}
             <span className={c.optHint}>{w(desc[l], lang)}</span>
@@ -732,7 +733,7 @@ export function LengthCheck({ lang, answers, onDone, chars, storyLang }: StepPro
       <p className={c.text}>{w("lengthIs", lang, { m, t: target })}</p>
       <div className={c.opts}>
         {opts.map(([k, label]) => (
-          <button key={k} type="button" className={`${c.opt} ${answers.length_check === k ? c.optOn : ""}`} onClick={() => onDone({ length_check: k })}>
+          <button key={k} type="button" aria-pressed={answers.length_check === k} className={`${c.opt} ${answers.length_check === k ? c.optOn : ""}`} onClick={() => onDone({ length_check: k })}>
             {label}
           </button>
         ))}
@@ -767,10 +768,10 @@ export function LookStep({ id, lang, answers, cd, setCd, onDone }: StepProps) {
   return (
     <>
       <div className={c.nav}>
-        <button type="button" className={`${c.opt} ${mode === "suggest" ? c.optOn : ""}`} style={{ width: "auto" }} onClick={suggest}>
+        <button type="button" aria-pressed={mode === "suggest"} className={`${c.opt} ${mode === "suggest" ? c.optOn : ""}`} style={{ width: "auto" }} onClick={suggest}>
           {t(UI.suggest, lang)}
         </button>
-        <button type="button" className={`${c.opt} ${mode === "choose" ? c.optOn : ""}`} style={{ width: "auto" }} onClick={() => setMode("choose")}>
+        <button type="button" aria-pressed={mode === "choose"} className={`${c.opt} ${mode === "choose" ? c.optOn : ""}`} style={{ width: "auto" }} onClick={() => setMode("choose")}>
           {w("chooseMyself", lang)}
         </button>
       </div>
@@ -782,6 +783,7 @@ export function LookStep({ id, lang, answers, cd, setCd, onDone }: StepProps) {
             <button
               key={`${l.style}-${l.colour}`}
               type="button"
+              aria-pressed={style === l.style && colour === l.colour}
               className={`${c.opt} ${style === l.style && colour === l.colour ? c.optOn : ""}`}
               onClick={() => onDone({ look_style: l.style, look_colour: l.colour })}
             >
@@ -798,7 +800,7 @@ export function LookStep({ id, lang, answers, cd, setCd, onDone }: StepProps) {
           <p className={c.stageName}>{w("style", lang)}</p>
           <div className={c.opts}>
             {Object.keys(STYLE_LABELS).map((s) => (
-              <button key={s} type="button" className={`${c.opt} ${style === s ? c.optOn : ""}`} onClick={() => setStyle(s)}>
+              <button key={s} type="button" aria-pressed={style === s} className={`${c.opt} ${style === s ? c.optOn : ""}`} onClick={() => setStyle(s)}>
                 {t(STYLE_LABELS[s], lang)}
               </button>
             ))}
@@ -806,7 +808,7 @@ export function LookStep({ id, lang, answers, cd, setCd, onDone }: StepProps) {
           <p className={c.stageName}>{w("colour", lang)}</p>
           <div className={c.opts}>
             {Object.keys(COLOUR_LABELS).map((s) => (
-              <button key={s} type="button" className={`${c.opt} ${colour === s ? c.optOn : ""}`} onClick={() => setColour(s)}>
+              <button key={s} type="button" aria-pressed={colour === s} className={`${c.opt} ${colour === s ? c.optOn : ""}`} onClick={() => setColour(s)}>
                 {t(COLOUR_LABELS[s], lang)}
               </button>
             ))}
@@ -1192,7 +1194,7 @@ export function FollowUpsStep({ id, lang, cd, setCd, onDone, onFinal }: StepProp
             {q.why && <p className={c.formNote}>{w("whyAsk", lang, { s: q.why })}</p>}
             <div className={c.opts}>
               {[...q.options, "__decide"].map((o) => (
-                <button key={o} type="button" className={`${c.opt} ${picks[q.id] === o ? c.optOn : ""}`} onClick={() => setPicks({ ...picks, [q.id]: o })}>
+                <button key={o} type="button" aria-pressed={picks[q.id] === o} className={`${c.opt} ${picks[q.id] === o ? c.optOn : ""}`} onClick={() => setPicks({ ...picks, [q.id]: o })}>
                   {o === "__decide" ? t(UI.decide, lang) : o}
                 </button>
               ))}
