@@ -23,9 +23,10 @@
         "type": "object",
         "properties": {
           "choice": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
-          "other": { "type": "string", "maxLength": 2000 },
+          "other": { "type": "string", "maxLength": 6000 },
           "why": { "type": "string", "maxLength": 2000 },
-          "decides": { "type": "string", "maxLength": 40 }
+          "decides": { "type": "string", "maxLength": 40 },
+          "skip": { "type": "boolean", "description": "Marked not needed for this film (never on a required question)." }
         },
         "additionalProperties": false
       }

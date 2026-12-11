@@ -1,7 +1,7 @@
 {
  "schema": "jambuch.film-brief-questions/1",
- "version": "2026-12-09b",
- "note": "The Director's Brief: the questions a director, the crew and every stakeholder answer before a film is made (Jaydeep, 9 Dec 2026). One source for the engine's film kit, the jambuch.in 'Direct your film' page and the studio's own Brief page. Change it here first, with its test (engine/filmbrief.test.mjs). Genre first: a question or option with `when: {genre:[...]}` is shown only when the brief's genre matches (Jaydeep, 9 Dec 2026).",
+ "version": "2026-12-11",
+ "note": "The Director's Brief: the questions a director, the crew and every stakeholder answer before a film is made (Jaydeep, 9 Dec 2026). One source for the engine's film kit, the jambuch.in 'Direct your film' page and the studio's own Brief page. Change it here first, with its test (engine/filmbrief.test.mjs). Genre first: a question or option with `when: {genre:[...]}` is shown only when the brief's genre matches (Jaydeep, 9 Dec 2026). Directed through by Claude as a test drama (Ali, the Post Office, 11 Dec 2026): the film's own world (characters, places, scenes, must-keep moments) added as written lists; `long` text questions get a big box; `required` marks what a film cannot be made without (it can never be marked not needed); any other question may be marked not needed (`skip`).",
  "owners": [
   "Director",
   "Writer",
@@ -61,7 +61,8 @@
        "id": "music",
        "label": "Music video"
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "form",
@@ -89,7 +90,8 @@
        "id": "song",
        "label": "Song-led: the music carries it"
       }
-     ]
+     ],
+     "required": true
     }
    ]
   },
@@ -109,7 +111,9 @@
      "examples": [
       "A proud uncle insists on hanging a picture himself and wrecks the house doing it.",
       "A boy who fears the dark must cross the forest to fetch medicine."
-     ]
+     ],
+     "long": true,
+     "required": true
     },
     {
      "id": "theme",
@@ -122,7 +126,8 @@
      "examples": [
       "Pride that will not ask for help",
       "Courage is acting while afraid"
-     ]
+     ],
+     "long": true
     },
     {
      "id": "feelEnd",
@@ -173,7 +178,8 @@
      "examples": [
       "Laurel and Hardy's domestic disasters",
       "Satyajit Ray's quiet family scenes"
-     ]
+     ],
+     "long": true
     },
     {
      "id": "arc",
@@ -291,7 +297,8 @@
        "hint": "one famous episode as its own film",
        "benchmark": true
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "narr",
@@ -321,7 +328,8 @@
        "label": "Full narration",
        "hint": "the audio play with pictures"
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "tone",
@@ -546,11 +554,12 @@
        "id": "adults",
        "label": "Adults"
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "len",
-     "q": "Length of the play",
+     "q": "Length of the film",
      "type": "one",
      "ask_self": "What is the shortest version that keeps every laugh?",
      "ask_crew": "Producer: cost at about $7 a minute; does it fit?",
@@ -578,7 +587,8 @@
        "label": "20 min or more",
        "hint": "a chapter"
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "lang",
@@ -672,6 +682,20 @@
        "when": {
         "genre": [
          "doc"
+        ]
+       }
+      },
+      {
+       "id": "silent-last-shot",
+       "label": "A silent last shot, held",
+       "hint": "no music, no words",
+       "when": {
+        "genre": [
+         "drama",
+         "romance",
+         "doc",
+         "myth",
+         "music"
         ]
        }
       }
@@ -823,6 +847,69 @@
        "id": "none",
        "label": "No moral"
       }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "name": "The film's own world",
+   "why": "The rules above say how; these lists say what: who is in the film, where it happens, and what must never be cut.",
+   "questions": [
+    {
+     "id": "keep",
+     "q": "Three moments that must survive",
+     "type": "text",
+     "long": true,
+     "ask_self": "If the film had to be one minute long, which three moments would stay?",
+     "ask_crew": "Editor: are these three never trimmed? Writer: is each one set up earlier?",
+     "engine": "Marked must-keep in the screenplay; the cut builder never trims them.",
+     "default_owner": "Director",
+     "examples": [
+      "Ali at the post office window every morning",
+      "The postmaster's change of heart",
+      "The letter that comes too late"
+     ]
+    },
+    {
+     "id": "characters",
+     "q": "The characters, one line each (name, age, build, walk, costume, signature gesture)",
+     "type": "text",
+     "long": true,
+     "ask_self": "Could a painter draw each one from this line alone?",
+     "ask_crew": "Picture: are heights and costumes the same in every shot? Voice: does the voice fit the build and age?",
+     "engine": "Starts the character sheet; height, walk and costume go into every prompt that names the person.",
+     "default_owner": "Director",
+     "examples": [
+      "Ali: old, thin, stooped; a slow shuffle with a stick; a worn white kurta and cap; shades his eyes with his hand",
+      "Postmaster: middle-aged, heavy; brisk; khaki coat; taps his pen when impatient"
+     ]
+    },
+    {
+     "id": "places",
+     "q": "The places, one line each (how it looks, the light, what must be within reach)",
+     "type": "text",
+     "long": true,
+     "ask_self": "What does each place say about the people in it?",
+     "ask_crew": "Picture: a stage plan for each place before any wide shot.",
+     "engine": "Starts the stage plan per set; quoted in every wide shot and checked.",
+     "default_owner": "Director",
+     "examples": [
+      "The village post office: one counter with bars, a bench by the wall, a clock, dawn light through the door"
+     ]
+    },
+    {
+     "id": "scenes",
+     "q": "The scenes in order, one line each (where, when, who is there)",
+     "type": "text",
+     "long": true,
+     "ask_self": "Does every scene change something?",
+     "ask_crew": "Writer: does the screenplay follow this list? Editor: where does each scene end?",
+     "engine": "Starts the presence table and the scene list; checked against the screenplay.",
+     "default_owner": "Director",
+     "examples": [
+      "1. Post office, before dawn, winter: Ali, the clerks",
+      "2. Ali's hut, night: Ali alone"
      ]
     }
    ]
@@ -1099,7 +1186,8 @@
        "hint": "avoid: uncanny, harsh slapstick",
        "avoid": true
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "colour",
@@ -2627,7 +2715,8 @@
        "id": "our-own-story",
        "label": "Our own story"
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "musicRights",
@@ -2653,7 +2742,8 @@
        "hint": "avoid",
        "avoid": true
       }
-     ]
+     ],
+     "required": true
     },
     {
      "id": "care",

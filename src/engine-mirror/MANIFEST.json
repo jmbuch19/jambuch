@@ -1,9 +1,9 @@
 {
   "note": "Copied unchanged from the engine by scripts/engine-sync.mjs. Do not edit; run the sync instead.",
   "engine_repo": "jmbuch19/jambuch-audio-pilot",
-  "engine_commit": "522fc834433d6f9c3f6c1d047342a39ea54ee436",
-  "engine_commit_subject": "Director's Brief genre-first (branching questions and options, 86 in all), compact directives, source text to screenplay with checks and scene skeletons; docs/STATE.md digest read first (parity 50-52)",
-  "synced_at": "2026-12-09T15:21:37.060Z",
+  "engine_commit": "57713f99b470e2f7da8e4042faa188ba92ee4686",
+  "engine_commit_subject": "Director's Brief page: search description tag; republished to the studio artifact (11 Dec); parity row 64 notes Not needed clears picks",
+  "synced_at": "2026-12-11T08:16:02.593Z",
   "files": {
     "engine/genres.mjs": "53a0b9e5e5ac2bf0418f41d22c03e599abe4699b5b541471bc816465296f0205",
     "engine/saathi.mjs": "81d796a984d56b4946ae9402ce07ef1e520f0b9d264c3ecb0f20cbf804b2473e",
@@ -16,9 +16,9 @@
     "engine/order/labels.json": "0576539d3bf17da1f937abcc03a63b93d667ec5a26201db962e14715ba87e5a7",
     "engine/order/soundwords.json": "ee8fbb40631fef3e93775a369377f30a0007c5d62a3f732eee9884505a763b1b",
     "engine/order/character-sheet.schema.json": "b4ad6f141bd96620c7a7e8eafc812c5fd0eeadcdec25e58bbb4ad88e1dd7c82c",
-    "engine/filmbrief.mjs": "596328a72c928ec95299d5987617aacdd744c895237abc1f234561cff2abace2",
-    "engine/order/film-brief.json": "046d359fed78ab2bf2ec9176e9a017aeda4e93194f611ce27f0700cb973101e2",
-    "engine/order/film-brief.schema.json": "f29f3db056c8c3e9f52069902d53df8aea00eec8af9813ebae0d7b984bc6d8ce",
+    "engine/filmbrief.mjs": "38353b1b8c5ac946651a98ee0e1bc9b0725946c9aa831e60d441c624688fc54f",
+    "engine/order/film-brief.json": "61fbfb2d851a13fd21cc0811c68325c9e618b8080220d0d4d67fed28eb97982f",
+    "engine/order/film-brief.schema.json": "ea093f81d4eec09f0eb7f6e34fc35f71f02bdfc37812e8451476f717ba7804d2",
     "docs/agent/card-result.schema.json": "514dca53737d46db9b2953c6fa49fca4a3b6b0f782be539204c1d0ddcf6b6fcc",
     "docs/agent/feedback-report.schema.json": "98ab2a0d4d96670488b6d953f7e2fa06da6da51df24e54ab570b043e0c92f5c4",
     "docs/pricing-calibration.json": "483c6195fe9cb175de3a085c135e3c827bdbaee1f967ea91d84a0344838ee120"

@@ -48,6 +48,12 @@ export function isAnswered(a) {
   return !!a && ((Array.isArray(a.choice) && a.choice.length > 0) || (typeof a.other === "string" && a.other.trim() !== ""));
 }
 
+/** Is a question settled: answered, or marked not needed for this film (`skip`, 11 Dec 2026)? A required question
+ *  (`required: true` in the questions) is never settled by a skip. */
+export function isSettled(a, q) {
+  return isAnswered(a) || (!!a && a.skip === true && !(q && q.required));
+}
+
 /** Check a filled brief against the questions: returns { errors, warnings, answered, total }. */
 export function checkBrief(questions, brief) {
   const errors = [], warnings = [];
@@ -62,6 +68,7 @@ export function checkBrief(questions, brief) {
     const q = byId.get(id);
     if (!q) { errors.push(`unknown question ${id}`); continue; }
     if (!shown.has(id)) { if (isAnswered(a)) warnings.push(`${id}: not asked for this genre; ignored`); continue; }
+    if (a.skip === true && q.required) errors.push(`${id}: needed for every film; it cannot be marked not needed`);
     const choice = Array.isArray(a.choice) ? a.choice : [];
     if (q.type === "text" && choice.length) errors.push(`${id}: a text question takes words, not choices`);
     if (q.type === "one" && choice.length > 1) errors.push(`${id}: pick one`);
@@ -71,22 +78,21 @@ export function checkBrief(questions, brief) {
     if (a.decides && !questions.owners.includes(a.decides)) errors.push(`${id}: unknown owner ${a.decides}`);
   }
   // What a film cannot be made without.
-  for (const must of ["genre", "form", "logline", "faith", "narr", "aud", "len", "style", "source", "musicRights"]) {
-    if (byId.has(must) && !isAnswered(answers[must])) warnings.push(`${must}: not answered yet (needed before production)`);
-  }
-  const answered = qs.filter((q) => isAnswered(answers[q.id])).length;
+  for (const q of qs) if (q.required && !isAnswered(answers[q.id])) warnings.push(`${q.id}: not answered yet (needed before production)`);
+  const answered = qs.filter((q) => isSettled(answers[q.id], q)).length;
   return { errors, warnings, answered, total: qs.length };
 }
 
 /** Turn a brief into the film's directives: compact, declarative, ids not prose.
  *  { film, slug, genre, settings: { qid: optionId | [optionIds] | "text" }, by: { dept: [qid...] },
- *    notes: { qid: { why?, decides? } } (only where given) }. The kit reads `settings`; nothing here is prose to obey. */
+ *    notes: { qid: { why?, decides? } } (only where given), skipped: [qid...] (marked not needed) }.
+ *  The kit reads `settings`; nothing here is prose to obey. */
 export function compileRules(questions, brief) {
-  const settings = {}, by = {}, notes = {};
+  const settings = {}, by = {}, notes = {}, skipped = [];
   const answers = (brief && brief.answers) || {};
   for (const q of visibleQuestions(questions, answers)) {
     const a = answers[q.id];
-    if (!isAnswered(a)) continue;
+    if (!isAnswered(a)) { if (isSettled(a, q)) skipped.push(q.id); continue; }
     const ok = new Set((q.options || []).map((o) => o.id));
     const choice = (a.choice || []).filter((c) => ok.has(c));
     const other = a.other && a.other.trim() ? a.other.trim() : "";
@@ -97,7 +103,7 @@ export function compileRules(questions, brief) {
     if (a.decides && a.decides !== q.default_owner) n.decides = a.decides;
     if (Object.keys(n).length) notes[q.id] = n;
   }
-  return { film: brief.film, slug: brief.slug || slugOf(brief.film), genre: settings.genre || [], settings, by, notes };
+  return { film: brief.film, slug: brief.slug || slugOf(brief.film), genre: settings.genre || [], settings, by, notes, skipped };
 }
 
 /** Scene sheet checks the kit runs before anything is paid for (presence, talking shots, clock, coverage).

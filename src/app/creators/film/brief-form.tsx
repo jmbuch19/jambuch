@@ -4,14 +4,16 @@ import { startTransition, useActionState, useEffect, useMemo, useState, type For
 import { submitBrief, type BriefState } from "./actions";
 import { SpamCheckBox, sendLabel, useSpamCheck } from "../../spam-check";
 import f from "./film.module.css";
-import { isShown } from "@/engine-mirror/engine/filmbrief.mjs";
+import { isSettled, isShown } from "@/engine-mirror/engine/filmbrief.mjs";
 
 type When = Record<string, string[]>;
 type Opt = { id: string; label: string; hint?: string; benchmark?: boolean; avoid?: boolean; when?: When };
-type Q = { id: string; q: string; type: "one" | "many" | "text"; options?: Opt[]; ask_self: string; ask_crew: string; default_owner: string; when?: When; examples?: string[] };
+type Q = { id: string; q: string; type: "one" | "many" | "text"; options?: Opt[]; ask_self: string; ask_crew: string; default_owner: string; when?: When; examples?: string[]; long?: boolean; required?: boolean };
 type Dept = { id: string; name: string; why: string; questions: Q[] };
-type Answer = { choice: string[]; other: string; why: string; decides: string };
+type Answer = { choice: string[]; other: string; why: string; decides: string; skip?: boolean };
 const DRAFT = "film-brief-draft";
+// The craft departments: what the benchmark film (a comedy) can lend a film of another genre (engine, 11 Dec 2026).
+const CRAFT = ["people", "space", "camera", "perf", "prod", "rights"];
 
 export default function BriefForm({ departments, owners }: { departments: Dept[]; owners: string[] }) {
   const [state, action, pending] = useActionState<BriefState, FormData>(submitBrief, { status: "idle" });
@@ -19,9 +21,10 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [film, setFilm] = useState("");
   // Genre first: a question or option with `when` shows only once the chosen genre matches (engine/filmbrief.mjs).
-  const shown = useMemo(() => departments.map((d) => ({ ...d, questions: d.questions.filter((q) => isShown(q, answers)).map((q) => (q.options ? { ...q, options: q.options.filter((o) => isShown(o, answers)) } : q)) })).filter((d) => d.questions.length), [departments, answers]);
+  const shown = useMemo(() => departments.map((d) => ({ ...d, questions: d.questions.filter((q) => isShown(q, answers)).map((q) => (q.options ? { ...q, options: q.options.filter((o) => isShown(o, answers)) } : q)).filter((q) => q.type === "text" || (q.options || []).length >= 2 || ((q.options || []).length === 1 && q.type === "many")) })).filter((d) => d.questions.length), [departments, answers]);
   const total = shown.reduce((n, d) => n + d.questions.length, 0);
-  const done = shown.reduce((n, d) => n + d.questions.filter((q) => { const a = answers[q.id]; return a && (a.choice.length || a.other.trim()); }).length, 0);
+  // Settled: answered, or marked not needed (a question every film needs can never be skipped).
+  const done = shown.reduce((n, d) => n + d.questions.filter((q) => isSettled(answers[q.id], q)).length, 0);
 
   // The visitor's draft stays in this browser until it is sent.
   useEffect(() => {
@@ -41,16 +44,21 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
   const put = (id: string, patch: Partial<Answer>) => setAnswers((a) => ({ ...a, [id]: { ...get(id), ...patch } }));
   const toggle = (q: Q, opt: string) => {
     const c = get(q.id).choice;
-    put(q.id, { choice: q.type === "one" ? (c.includes(opt) ? [] : [opt]) : c.includes(opt) ? c.filter((x) => x !== opt) : [...c, opt] });
+    put(q.id, { choice: q.type === "one" ? (c.includes(opt) ? [] : [opt]) : c.includes(opt) ? c.filter((x) => x !== opt) : [...c, opt], skip: false });
   };
+  // Not needed clears what was given, as a pick or words clear Not needed.
+  const skip = (q: Q) => { const on = !get(q.id).skip; put(q.id, on ? { skip: true, choice: [], other: "" } : { skip: false }); };
   const useBenchmark = () => {
     const next = { ...answers };
     const g = departments.flatMap((d) => d.questions).find((q) => q.id === "genre");
-    if (g && !(next.genre && next.genre.choice.length)) next.genre = { choice: (g.options || []).filter((o) => o.benchmark).map((o) => o.id), other: "", why: "", decides: "" };
+    const benchGenre = (g?.options || []).filter((o) => o.benchmark).map((o) => o.id);
+    if (g && !(next.genre && next.genre.choice.length)) next.genre = { choice: benchGenre, other: "", why: "", decides: "" };
+    // The benchmark is a comedy: a film of another genre takes only its craft choices, never its story or tone.
+    const sameGenre = (next.genre?.choice || []).some((c) => benchGenre.includes(c));
     for (const d of departments) for (const q of d.questions) {
-      if (!isShown(q, next)) continue;
+      if (q.id === "genre" || !isShown(q, next) || (!sameGenre && !CRAFT.includes(d.id))) continue;
       const a = next[q.id];
-      if (a && (a.choice.length || a.other.trim())) continue;
+      if (a && (a.choice.length || a.other.trim() || a.skip)) continue;
       const pick = (q.options || []).filter((o) => o.benchmark && isShown(o, next)).map((o) => o.id);
       if (pick.length) next[q.id] = { choice: q.type === "one" ? pick.slice(0, 1) : pick, other: "", why: "", decides: "" };
     }
@@ -60,8 +68,18 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    // Only what this film is asked is sent: answers to questions hidden by the genre, and picks that do not fit it, stay
+    // in the draft but never reach the brief (the studio page does the same, 11 Dec 2026).
     const clean: Record<string, Answer> = {};
-    for (const [k, a] of Object.entries(answers)) if (a.choice.length || a.other.trim() || a.why.trim()) clean[k] = { ...a, other: a.other.trim(), why: a.why.trim() };
+    for (const q of shown.flatMap((d) => d.questions)) {
+      const a = answers[q.id];
+      if (!a) continue;
+      const ok = new Set((q.options || []).map((o) => o.id));
+      const choice = q.type === "text" ? [] : a.choice.filter((c) => ok.has(c));
+      const other = a.other.trim(), why = a.why.trim(), skipped = a.skip === true && !q.required && !choice.length && !other;
+      if (!choice.length && !other && !why && !skipped) continue;
+      clean[q.id] = { choice, other, why, decides: a.decides || q.default_owner || "", ...(skipped && { skip: true }) };
+    }
     data.set("answers", JSON.stringify(clean));
     startTransition(() => action(data));
   }
@@ -94,9 +112,15 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
           <p className={f.why}>{d.why}</p>
           {d.questions.map((q) => {
             const a = get(q.id);
+            const skipped = !!a.skip && !q.required;
+            const placeholder = q.type === "text" ? (q.examples ? `e.g. ${q.examples[0]}` : q.long ? "Write it here, one line each" : "Write it here") : "Or in your own words";
+            const onOther = (v: string) => put(q.id, v.trim() ? { other: v, skip: false } : { other: v });
             return (
-              <fieldset key={q.id} className={f.q}>
+              <fieldset key={q.id} className={`${f.q}${skipped ? ` ${f.skipped}` : ""}`}>
                 <legend>{q.q}</legend>
+                <div className={f.qmeta}>
+                  {q.required ? <span className={f.need}>Needed for every film</span> : <button type="button" className={f.skip} aria-pressed={skipped} onClick={() => skip(q)}>Not needed</button>}
+                </div>
                 {q.type !== "text" && (
                   <div className={f.chips}>
                     {(q.options || []).map((o) => (
@@ -109,14 +133,16 @@ export default function BriefForm({ departments, owners }: { departments: Dept[]
                     ))}
                   </div>
                 )}
-                <input className={f.other} aria-label={q.type === "text" ? q.q : "In your own words"} placeholder={q.type === "text" ? (q.examples ? `e.g. ${q.examples[0]}` : "Write it here") : "Or in your own words"} value={a.other} onChange={(e) => put(q.id, { other: e.target.value })} maxLength={2000} />
+                {q.long
+                  ? <textarea className={`${f.other} ${f.long}`} aria-label={q.q} placeholder={placeholder} value={a.other} onChange={(e) => onOther(e.target.value)} rows={q.id === "logline" || q.id === "theme" ? 3 : 5} maxLength={6000} />
+                  : <input className={f.other} aria-label={q.type === "text" ? q.q : "In your own words"} placeholder={placeholder} value={a.other} onChange={(e) => onOther(e.target.value)} maxLength={2000} />}
                 <details className={f.more}>
                   <summary>Ask yourself · Ask your team · Why</summary>
                   <p><b>Ask yourself.</b> {q.ask_self}</p>
                   <p><b>Ask your team.</b> {q.ask_crew}</p>
                   <div className={f.row}>
                     <textarea aria-label="Why this choice" placeholder="Why this choice (optional)" value={a.why} onChange={(e) => put(q.id, { why: e.target.value })} maxLength={2000} />
-                    <select aria-label="Who decides" value={a.decides} onChange={(e) => put(q.id, { decides: e.target.value })}>
+                    <select aria-label="Who decides" value={a.decides || q.default_owner || ""} onChange={(e) => put(q.id, { decides: e.target.value })}>
                       <option value="">Who decides</option>
                       {owners.map((o) => <option key={o}>{o}</option>)}
                     </select>
