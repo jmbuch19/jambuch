@@ -1,0 +1,13 @@
+/* The corrections form (11 Dec 2026). Uses the site's tokens from globals.css and the Brief form's pieces. */
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.small, .grow, .block { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: var(--ink); font-size: 0.95rem; }
+.small { flex: 0 0 110px; }
+.grow { flex: 1 1 220px; min-width: 0; }
+.block { margin: 8px 0; }
+.small input, .grow select, .block input, .block textarea { font: inherit; font-weight: 400; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--paper); color: var(--ink); min-width: 0; }
+.small input:disabled { opacity: 0.5; }
+.small input[aria-invalid] { border-color: #b3261e; }
+.err { color: #b3261e; margin: 2px 0; font-size: 0.9rem; }
+.note { padding: 12px 14px; border-radius: 8px; background: var(--paper-alt); color: var(--ink-mid); }
+.done { padding: 20px; border-radius: 10px; background: var(--paper-alt); color: var(--ink); line-height: 1.6; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
