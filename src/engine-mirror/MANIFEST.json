@@ -1,9 +1,9 @@
 {
   "note": "Copied unchanged from the engine by scripts/engine-sync.mjs. Do not edit; run the sync instead.",
   "engine_repo": "jmbuch19/jambuch-audio-pilot",
-  "engine_commit": "57713f99b470e2f7da8e4042faa188ba92ee4686",
-  "engine_commit_subject": "Director's Brief page: search description tag; republished to the studio artifact (11 Dec); parity row 64 notes Not needed clears picks",
-  "synced_at": "2026-12-11T08:16:02.593Z",
+  "engine_commit": "dd4a9052b49b5c0b9823e58bc71debae6cd81b7e",
+  "engine_commit_subject": "Line endings restored in STATE and parity (no text change)",
+  "synced_at": "2026-12-11T17:25:09.458Z",
   "files": {
     "engine/genres.mjs": "53a0b9e5e5ac2bf0418f41d22c03e599abe4699b5b541471bc816465296f0205",
     "engine/saathi.mjs": "81d796a984d56b4946ae9402ce07ef1e520f0b9d264c3ecb0f20cbf804b2473e",
@@ -19,6 +19,8 @@
     "engine/filmbrief.mjs": "38353b1b8c5ac946651a98ee0e1bc9b0725946c9aa831e60d441c624688fc54f",
     "engine/order/film-brief.json": "61fbfb2d851a13fd21cc0811c68325c9e618b8080220d0d4d67fed28eb97982f",
     "engine/order/film-brief.schema.json": "ea093f81d4eec09f0eb7f6e34fc35f71f02bdfc37812e8451476f717ba7804d2",
+    "engine/corrections.mjs": "4ddb071c1c9971f50e6462d6cd241f7682222d3996d6ed2b0b0dc00b9638aaf9",
+    "engine/order/correction.schema.json": "f7186dbcb4514a4aacb6fcb6521cf8625ce8ceca521f4b821b4cf152e07db7fb",
     "docs/agent/card-result.schema.json": "514dca53737d46db9b2953c6fa49fca4a3b6b0f782be539204c1d0ddcf6b6fcc",
     "docs/agent/feedback-report.schema.json": "98ab2a0d4d96670488b6d953f7e2fa06da6da51df24e54ab570b043e0c92f5c4",
     "docs/pricing-calibration.json": "483c6195fe9cb175de3a085c135e3c827bdbaee1f967ea91d84a0344838ee120"
