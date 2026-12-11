@@ -42,6 +42,7 @@ ${list.length ? list.join("\n") : "- See the Library section of the home page."}
 - [Creator's Space](${BASE}/creators): writers turn their own stories into narrated audio stories or illustrated videos, in Gujarati, Hindi or English, with StudioSaathi as production companion. Starts with a short sample.
 - [Questions and answers](${BASE}/creators/faq): prices, timing, rights, refunds.
 - [Start a story](${BASE}/creators/start): a guided form, one question per screen.
+- [Direct your film](${BASE}/creators/film): the Director's Brief. Answer the decisions every film needs, from the story to the camera and the sound, and send the brief; the studio replies with a plan and a price and makes the film together with whoever sent it. Open to anyone who wants a film made.
 - [Open projects](${BASE}/creators/projects): classic public-domain stories anyone can make with Studio Saathi for free, credited by name.
 - [Terms](${BASE}/creators/terms) and [privacy](${BASE}/creators/privacy).
 

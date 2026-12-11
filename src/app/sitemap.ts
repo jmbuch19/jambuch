@@ -16,6 +16,7 @@ const BASE = "https://jambuch.in";
 const STATIC: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/creators", priority: 0.9 },
+  { path: "/creators/film", priority: 0.8 },
   { path: "/creators/projects", priority: 0.8 },
   { path: "/courtyard", priority: 0.8 },
   { path: "/creators/faq", priority: 0.6 },
